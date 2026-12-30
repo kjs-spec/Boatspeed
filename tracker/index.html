@@ -87,7 +87,16 @@ h1,h2,p{margin:0}
 #compose input{flex:1;min-width:0;background:var(--soft);border:0;border-radius:99px;padding:12px 17px;font-size:16px}
 #compose button{width:47px;height:47px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none}
 
-#callbar{padding:12px 14px}
+#compose #att{background:var(--soft);color:var(--ink)}#cSend:disabled{opacity:.5}
+#pend{display:flex;gap:10px;padding:10px 14px 2px;overflow-x:auto}#pend div{position:relative;flex:none}#pend img{width:70px;height:70px;object-fit:cover;border-radius:12px;display:block}#pend.busy img{opacity:.5}
+#pend button{position:absolute;right:-6px;top:-6px;width:30px;height:30px;border-radius:50%;background:#171a20;color:#fff;display:grid;place-items:center;border:2px solid var(--bg)}#pend button svg{width:16px;height:16px}
+.m>p.hp{padding:5px 5px 9px;width:fit-content;max-width:240px}.hp:not(.np){padding-left:9px!important}.hp:not(.np) .ph{margin-left:-4px}.own>p.hp{margin-left:auto}.m>p.np{padding-bottom:5px;position:relative}.hp time{padding-right:8px}.np time{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.6);color:#fff;border-radius:99px;padding:2px 8px;opacity:1;margin:0}
+.ph{display:block}.ph img{display:block;width:230px;max-width:56vw;height:auto;max-height:300px;object-fit:cover;border-radius:14px}.hp:not(.np) .ph{margin-bottom:7px}.hp{text-indent:0}
+.pop>img{width:62px;height:62px;object-fit:cover;border-radius:12px;flex:none}
+#view{position:fixed;inset:0;z-index:25;background:#0c0d0f;color:#fff;display:flex;flex-direction:column;padding:var(--t) 0 var(--b)}#view header{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 20px}#view b{flex:1}#view header button:not(.x),#view a{padding:12px;color:#fff;text-decoration:none;font-weight:600}#view img{flex:1;min-height:0;width:100%;object-fit:contain}
+#callbar{padding:12px 14px}#cName{font-weight:700;padding:2px 7px 4px}
+h3{margin:0;padding:14px 18px 4px;font-size:14px;color:var(--mut);font-weight:600}.row+h3{border-top:1px solid var(--line)}
+.hall{background:var(--soft);color:var(--ink)}.gin{background:var(--green);color:#fff;border-radius:99px;padding:11px 17px;font-weight:700;font-size:15px;white-space:nowrap}.gin:disabled{opacity:.5}
 #who{display:flex;gap:10px;overflow-x:auto;padding:7px 7px 10px;scrollbar-width:none}
 .pt{display:grid;justify-items:center;gap:4px;font-size:12px;width:58px;flex:none;color:var(--mut)}
 .pt .av{width:44px;height:44px;position:relative;transition:box-shadow .12s}.pt.talk .av{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #18b45c}
@@ -179,9 +188,9 @@ label,.lb{display:block;font-size:14px;color:var(--mut);margin:16px 0 7px}
     <div class="foot" id="vis"><span id="visT">Kollegorna ser mig</span><button class="sw" id="visS" role="switch" aria-labelledby="visT"></button></div>
     <div class="foot" id="all"><button class="btn" id="allB" style="margin:0;padding:13px"></button></div>
     <div class="scroll" id="cwrap"><div id="msgs"></div></div>
-    <div id="cfoot"><div id="quick"></div><form id="compose"><input id="txt" maxlength="500" placeholder="Skriv till alla" aria-label="Meddelande" autocomplete="off" enterkeyhint="send"><button aria-label="Skicka"><svg viewBox="0 0 24 24"><path d="M12 19V5M5.500 11.500 12 5l6.500 6.500"/></svg></button></form></div>
+    <div id="cfoot"><div id="quick"></div><div id="pend" hidden></div><form id="compose"><input type="file" id="file" accept="image/*" multiple hidden><button type="button" id="att" aria-label="Bifoga bild"><svg viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.600"/><path d="m4 17 5-4 3.500 2.800L16 12l4.500 4"/></svg></button><input id="txt" maxlength="500" placeholder="Skriv till alla" aria-label="Meddelande" autocomplete="off" enterkeyhint="send"><button id="cSend" aria-label="Skicka"><svg viewBox="0 0 24 24"><path d="M12 19V5M5.500 11.500 12 5l6.500 6.500"/></svg></button></form></div>
   </section>
-  <section id="callbar" hidden aria-label="Samtal"><div id="who"></div><div class="cb">
+  <section id="callbar" hidden aria-label="Samtal"><div id="cName" hidden></div><div id="who"></div><div class="cb">
     <button id="cMic" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500V21"/><path class="cut" d="M4 4l16 16"/></svg><span></span></button>
     <button id="cSpk" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="cut" d="M4 4l16 16"/></svg><span></span></button>
     <button id="cAdd"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.500"/><path d="M3.500 20a6.500 6.500 0 0 1 11-4.700M18 14v6M15 17h6"/></svg><span>Lägg till</span></button>
@@ -192,6 +201,8 @@ label,.lb{display:block;font-size:14px;color:var(--mut);margin:16px 0 7px}
     <button id="dT" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M6 3.500h3l1.700 4.300-2.200 1.600a12 12 0 0 0 6.100 6.100l1.600-2.200 4.300 1.700v3a2 2 0 0 1-2.200 2A16.500 16.500 0 0 1 4 5.700a2 2 0 0 1 2-2.200z"/></svg><span id="dTt">Ring</span></button>
   </nav>
 </div>
+
+<div id="view" hidden role="dialog" aria-label="Bild"><header><b id="vT"></b><button id="vD">Ta bort</button><a id="vS" hidden>Spara</a><button class="x" id="vX" aria-label="Stäng"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><img id="vImg" alt=""></div>
 
 <div class="full" id="settings" hidden><div class="in"><header><h1>Inställningar</h1><button class="x" id="setX" aria-label="Stäng"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div id="setB"></div></div></div>
 
@@ -387,6 +398,8 @@ const now=()=>Date.now()+skew;
 const ink=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.substr(i,2),16));return r*.3+g*.59+b*.11>150?"#171a20":"#fff"};
 const inits=n=>n.trim().split(/\s+/).slice(0,2).map(w=>[...w][0]||"").join("").toUpperCase()||"?";
 function avatar(n,c){const a=el("span","av",inits(n));a.style.background=c;a.style.color=ink(c);return a}
+const HALL0={m1:{n:"Mötesrummet"}},isHall=k=>!!k&&k.startsWith("h_");let halls=HALL0,hallMem={};   // öppna mötesrum
+const hallName=k=>String(halls[k.slice(2)]?.n||"Mötesrummet").slice(0,30),hallIn=id=>Object.keys(hallMem[id]?.in||{}),hallOf=u=>Object.keys(hallMem).find(id=>hallMem[id]?.in?.[u]);
 let here={};                          // alla som är inne just nu: id -> {n,c,b}
 const okCol=c=>/^#[0-9a-f]{6}$/i.test(c)?c:"#8f959c";
 const colOf=u=>okCol(u===uid?me?.c:here[u]?.c||cars.get(u)?.c),nameOf=u=>String(here[u]?.n||call.mem[u]?.n||cars.get(u)?.n||"Kollega").slice(0,20);
@@ -395,8 +408,8 @@ function dist(a,b,c,d){const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)
 function bearing(a,b,c,d){const r=Math.PI/180;return(Math.atan2((d-b)*Math.cos(a*r),c-a)/r+360)%360}
 
 /* Rutor som glider in vid sidan */
-function pop({n,c,x,sys,go,ms}){
-  const p=el("div","pop"+(sys?" sys":"")),d=el("div");if(!sys)p.append(avatar(n,c));if(n)d.append(el("b","",n));d.append(el("p","",x));p.append(d);
+function pop({n,c,x,sys,go,ms,i}){
+  const p=el("div","pop"+(sys?" sys":"")),d=el("div");if(!sys)p.append(avatar(n,c));if(n)d.append(el("b","",n));d.append(el("p","",x));p.append(d);if(i){const g=el("img");g.src=i;g.alt="";p.append(g)}
   const end=()=>{clearTimeout(t);p.remove()},t=setTimeout(end,ms||5500);
   if(go){const b=el("button","go",go[0]);b.onclick=e=>{e.stopPropagation();end();go[1]()};d.append(b)}
   p.onclick=()=>{end();if(!sys&&!go)openSheet("chat")};
@@ -505,13 +518,14 @@ $("lgS").onclick=()=>{const p=$("lgP"),s=p.type==="password";p.type=s?"text":"pa
 
 function live(){
   const {d,db}=fb,r=p=>d.ref(db,p),err=e=>{console.error(e);toast(why(e))},mineCar=r("cars/"+uid);
-  let off=null;const seat=k=>r("rooms/"+k+"/in/"+uid),mineHere=r("online/"+uid);
+  let off=null;const base=k=>isHall(k)?"halls/"+k.slice(2):"rooms/"+k,seat=k=>r(base(k)+"/in/"+uid),mineHere=r("online/"+uid);
   net={car:o=>{o.p.t=d.serverTimestamp();d.set(mineCar,o).catch(err)},hide:()=>d.remove(mineCar).catch(err),
-    chat:x=>d.set(d.push(r("chat")),{u:uid,n:me.n,x,t:d.serverTimestamp()}),
+    async chat(x,p){const k=d.push(r("chat")).key,t=d.serverTimestamp(),o={u:uid,n:me.n,t};if(x)o.x=x;if(p){await d.set(r("img/"+k),{u:uid,t,d:p.d});Object.assign(o,{i:p.i,w:p.w,h:p.h})}await d.set(r("chat/"+k),o)},
+    img:async k=>(await d.get(r("img/"+k))).val()?.d,del:async(k)=>{await d.remove(r("chat/"+k));await d.remove(r("img/"+k))},
     here:()=>{d.onDisconnect(mineHere).remove();return d.set(mineHere,{n:me.n,c:me.c,b:call.on?1:0}).catch(err)},away:()=>d.remove(mineHere).catch(()=>{}),
-    async join(k,o,ny){if(ny)await d.set(r("rooms/"+k+"/ok/"+uid),true);d.onDisconnect(seat(k)).remove();await d.set(seat(k),o);if(!off)off=d.onValue(r("rooms/"+k+"/in"),s=>callMembers(k,s.val()||{}),e=>console.error(e))},
-    leave(k,last){if(off)off();off=null;d.onDisconnect(seat(k)).cancel();d.remove(last?r("rooms/"+k):seat(k)).catch(()=>{})},
-    async ring(k,u,g){await d.set(r("rooms/"+k+"/ok/"+u),true);await d.set(r("ring/"+u+"/"+k),{f:uid,n:me.n,c:me.c,g,t:d.serverTimestamp()})},
+    async join(k,o,ny){if(ny)await d.set(r("rooms/"+k+"/ok/"+uid),true);d.onDisconnect(seat(k)).remove();await d.set(seat(k),o);if(!off)off=d.onValue(r(base(k)+"/in"),s=>callMembers(k,s.val()||{}),e=>console.error(e))},
+    leave(k,last){if(off)off();off=null;d.onDisconnect(seat(k)).cancel();d.remove(last&&!isHall(k)?r(base(k)):seat(k)).catch(()=>{})},
+    async ring(k,u,g,h){if(!isHall(k))await d.set(r("rooms/"+k+"/ok/"+u),true);await d.set(r("ring/"+u+"/"+k),{f:uid,n:me.n,c:me.c,g,h:h||null,t:d.serverTimestamp()})},
     unring:(k,u)=>d.remove(r("ring/"+u+"/"+k)).catch(()=>{}),
     sig:(to,o)=>d.set(d.push(r("sig/"+to)),o).catch(e=>console.error(e))};
   d.onValue(r(".info/serverTimeOffset"),s=>{skew=s.val()||0});
@@ -519,15 +533,16 @@ function live(){
   const on=s=>{const o=s.val();if(s.key===uid||!o||!o.p)return;const p=o.p;if(now()-p.t>GONE){d.remove(s.ref).catch(()=>{});return}
     put(s.key,{n:o.n,m:o.m,c:o.c,lat:p.a,lng:p.o,h:p.h||0,s:(p.s||0)/3.6,t:p.t});ui()};
   d.onChildAdded(r("cars"),on,err);d.onChildChanged(r("cars"),on);d.onChildRemoved(r("cars"),s=>{if(s.key!==uid){drop(s.key);ui()}});
-  d.onChildAdded(d.query(r("chat"),d.orderByChild("t"),d.limitToLast(100)),s=>gotMsg(s.key,s.val()),err);
+  d.onChildAdded(d.query(r("chat"),d.orderByChild("t"),d.limitToLast(100)),s=>gotMsg(s.key,s.val()),err);d.onChildRemoved(d.query(r("chat"),d.orderByChild("t"),d.limitToLast(100)),s=>lostMsg(s.key));
   d.onValue(r("online"),s=>{here=s.val()||{};ui()},err);
   const rg=s=>gotRing(s.key,s.val());d.onChildAdded(r("ring/"+uid),rg,err);d.onChildChanged(r("ring/"+uid),rg);d.onChildRemoved(r("ring/"+uid),s=>stopRing(s.key));
   d.onChildAdded(r("sig/"+uid),s=>{const o=s.val();d.remove(s.ref).catch(()=>{});chain=chain.then(()=>gotSig(o)).catch(e=>console.error(e))},err);
   d.onValue(r("members/"+uid),s=>{const m=s.val();if(!m||!m.on)logout()});
   d.onValue(r("members"),s=>{members=s.val()||{};if(!$("settings").hidden)drawUsers()},()=>{});
+  d.onValue(r("halls"),s=>{hallMem=s.val()||{};ui()},err);d.onValue(r("config/halls"),s=>{halls=s.val()||HALL0;if(!$("settings").hidden)drawHalls();ui()},()=>{});
   d.onValue(r("config/turn"),s=>{turn=s.val()},()=>{});
   // meddelanden äldre än 30 dagar städas bort
-  const lim=Date.now()-30*864e5;d.get(d.query(r("chat"),d.orderByChild("t"),d.endAt(lim),d.limitToFirst(50))).then(s=>s.forEach(c=>{if(c.val().t<lim)d.remove(c.ref).catch(()=>{})})).catch(()=>{});
+  const lim=Date.now()-30*864e5;d.get(d.query(r("chat"),d.orderByChild("t"),d.endAt(lim),d.limitToFirst(50))).then(s=>s.forEach(c=>{if(c.val().t<lim){if(c.val().i)d.remove(r("img/"+c.key)).catch(()=>{});d.remove(c.ref).catch(()=>{})}})).catch(()=>{});
 }
 async function logout(){
   leaveCall();if(LIVE){try{await Promise.race([Promise.all([net.hide(),net.away()]),new Promise(r=>setTimeout(r,1500))]);await fb.b.signOut(fb.auth)}catch{}}
@@ -541,12 +556,12 @@ const QUICK=["På väg","Framme om 5 min","Framme om 15 min","Kör nu, svarar se
 addEventListener("pointerdown",()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch{}},true);
 function ding(f=[660,880]){if(!S.sound||!AC)return;f.forEach((q,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.13;o.frequency.value=q;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.13,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.35)})}
 function gotMsg(id,m){
-  if(!m||seen.has(id))return;seen.add(id);m={u:m.u,n:String(m.n||"?").slice(0,20),x:String(m.x||"").slice(0,500),t:+m.t||now()};
+  if(!m||seen.has(id))return;seen.add(id);const pic=okPic(m.i);m={id,u:m.u,n:String(m.n||"?").slice(0,20),x:String(m.x||"").slice(0,500),t:+m.t||now(),i:pic?m.i:null,w:Math.min(4000,Math.max(1,+m.w||4)),h:Math.min(4000,Math.max(1,+m.h||3))};
   msgs.push(m);if(msgs.length>1&&msgs[msgs.length-2].t>m.t)msgs.sort((a,b)=>a.t-b.t);if(msgs.length>300)msgs.shift();
   const open=sheet==="chat"&&!document.hidden,fresh=now()-m.t<20000;
   if(m.u!==uid&&m.t>readT){if(open){readT=m.t;store.set("readT",readT)}else unread++;
-    if(fresh){if(!open&&S.pop)pop({n:m.n,c:colOf(m.u),x:m.x,ms:+S.popTime*1000});if(!open||S.read)ding();
-      if(S.read&&window.speechSynthesis){const s=new SpeechSynthesisUtterance(m.n+" skriver: "+m.x);s.lang="sv-SE";speechSynthesis.speak(s)}}}
+    if(fresh){if(!open&&S.pop)pop({n:m.n,c:colOf(m.u),x:m.x||"Skickade en bild",i:m.i,ms:+S.popTime*1000});if(!open||S.read)ding();
+      if(S.read&&window.speechSynthesis){const s=new SpeechSynthesisUtterance(m.x?m.n+" skriver: "+m.x:m.n+" skickade en bild");s.lang="sv-SE";speechSynthesis.speak(s)}}}
   if(sheet==="chat")drawChat();ui();
 }
 function drawChat(){
@@ -555,16 +570,47 @@ function drawChat(){
   let p=null,day="";for(const m of msgs){
     const D=new Date(m.t),k=D.toDateString();if(k!==day){day=k;p=null;L.append(el("div","day",k===new Date().toDateString()?"I dag":D.toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"})))}
     const own=m.u===uid,same=p&&p.u===m.u&&m.t-p.t<3e5,b=el("div","m"+(own?" own":"")+(same?" same":""));if(!own&&!same)b.append(el("i","",m.n));
-    const x=el("p","",m.x);x.append(el("time","",D.toLocaleTimeString("sv-SE",{hour:"2-digit",minute:"2-digit"})));b.append(x);L.append(b);p=m}
+    const x=el("p","",m.x);if(m.i){const g=el("button","ph"),im=el("img");im.src=m.i;im.width=m.w;im.height=m.h;im.alt="Bild från "+(own?"dig":m.n);g.append(im);g.onclick=()=>show(m);x.prepend(g);x.className="hp"+(m.x?"":" np")}x.append(el("time","",D.toLocaleTimeString("sv-SE",{hour:"2-digit",minute:"2-digit"})));b.append(x);L.append(b);p=m}
   if(end)w.scrollTop=1e9;
 }
-async function say(x){x=x.trim();if(!x||!net)return false;if(LIVE&&!online){toast("Ingen kontakt med servern just nu.");return false}
-  try{const r=net.chat(x);$("cwrap").scrollTop=1e9;await r;return true}catch(e){console.error(e);toast("Meddelandet skickades inte. "+why(e));return false}}
-$("compose").onsubmit=async e=>{e.preventDefault();const v=$("txt").value;$("txt").value="";if(!await say(v)&&!$("txt").value)$("txt").value=v};
+async function say(x,p){x=x.trim();if(!x&&!p||!net)return false;if(LIVE&&!online){toast("Ingen kontakt med servern just nu.");return false}
+  try{const r=net.chat(x,p);$("cwrap").scrollTop=1e9;await r;return true}catch(e){console.error(e);toast((p?"Bilden":"Meddelandet")+" skickades inte. "+why(e));return false}}
+function lostMsg(k){const i=msgs.findIndex(m=>m.id===k);if(i<0)return;msgs.splice(i,1);if(view===k)hideView();if(sheet==="chat")drawChat()}
+
+/* Bilder: förminskas i telefonen. Platsinformation i bilden följer inte med. */
+const okPic=d=>typeof d==="string"&&d.length<1400000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d);
+let pend=[],sending=false,view=null;
+async function shrink(f){
+  const u=URL.createObjectURL(f),im=new Image();
+  try{im.src=u;await im.decode();const W=im.naturalWidth,H=im.naturalHeight;if(!W||!H)throw Error("tom");
+    const make=(max,q)=>{const k=Math.min(1,max/Math.max(W,H)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return[c.toDataURL("image/jpeg",q),c.width,c.height]};
+    let m=1600,q=.8,d=make(m,q)[0];while(d.length>700000&&m>500){m*=.8;q=Math.max(.55,q-.07);d=make(m,q)[0]}
+    let t=make(360,.6);if(t[0].length>45000)t=make(240,.5);return{d,i:t[0],w:t[1],h:t[2]}
+  }finally{URL.revokeObjectURL(u)}
+}
+async function attach(fs){
+  for(const f of [...fs].filter(f=>f.type.startsWith("image/")||/\.(heic|jpe?g|png|webp)$/i.test(f.name))){if(pend.length>=5){toast("Du kan skicka högst fem bilder åt gången.");break}
+    try{pend.push(await shrink(f))}catch(e){console.error(e);toast("Bilden kunde inte läsas. Prova en annan bild.")}}
+  drawPend();
+}
+function drawPend(){const P=$("pend");P.hidden=!pend.length;P.textContent="";pend.forEach((p,i)=>{const w=el("div"),g=el("img"),b=el("button","");g.src=p.i;g.alt="Bifogad bild "+(i+1);b.innerHTML='<svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg>';b.type="button";b.setAttribute("aria-label","Ta bort bild "+(i+1));b.disabled=sending;b.onclick=()=>{pend.splice(i,1);drawPend()};w.append(g,b);P.append(w)});P.classList.toggle("busy",sending);$("cSend").disabled=sending}
+$("att").onclick=()=>$("file").click();$("file").onchange=async()=>{const f=[...$("file").files];$("file").value="";await attach(f)};
+$("txt").addEventListener("paste",e=>{const f=[...e.clipboardData.files].filter(f=>f.type.startsWith("image/"));if(f.length){e.preventDefault();attach(f)}});
+$("compose").onsubmit=async e=>{
+  e.preventDefault();if(sending)return;const v=$("txt").value;$("txt").value="";
+  if(!pend.length){if(v.trim()&&!await say(v)&&!$("txt").value)$("txt").value=v;return}
+  sending=true;drawPend();let x=v;while(pend.length){if(!await say(x,pend[0])){if(!$("txt").value)$("txt").value=x;break}x="";pend.shift()}sending=false;drawPend();
+};
+async function show(m){
+  view=m.id;$("vImg").src=m.i;$("vImg").alt="Bild från "+m.n;$("vT").textContent=m.u===uid?"Du":m.n;$("view").hidden=false;$("vS").hidden=true;$("vD").hidden=m.u!==uid;$("vD").onclick=async()=>{if(!confirm("Ta bort bilden för alla?"))return;try{await net.del(m.id);hideView()}catch(e){toast(why(e))}};
+  try{const d=await net.img(m.id);if(view!==m.id)return;if(okPic(d)){$("vImg").src=d;$("vS").href=d;$("vS").download="tracker-bild.jpg";$("vS").hidden=false}else toast("Den stora bilden finns inte kvar.")}catch(e){toast("Bilden kunde inte hämtas.")}
+}
+function hideView(){view=null;$("view").hidden=true;$("vImg").removeAttribute("src")}
+$("vX").onclick=hideView;addEventListener("keydown",e=>{if(e.key==="Escape"&&view)hideView()});
 for(const q of QUICK){const b=el("button","",q);b.onclick=()=>say(q);$("quick").append(b)}
 
 /* ================= SAMTAL (WebRTC, alla till alla) ================= */
-const call={on:false,busy:false,room:null,sid:"",stream:null,peers:new Map(),mem:{},ring:new Map(),mic:true,spk:true,hold:false};
+const call={on:false,busy:false,room:null,back:null,sid:"",stream:null,peers:new Map(),mem:{},ring:new Map(),mic:true,spk:true,hold:false};
 let chain=Promise.resolve(),turn=null,alone=null;const rings=new Map(),RING=35000;
 const rid=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,"0")).join("");
 const others=()=>Object.keys(call.mem).filter(k=>k!==uid);
@@ -577,12 +623,12 @@ async function dial(ids){
   if(!call.on&&!await openRoom(rid(),true))return;
   for(const u of ids){if(call.mem[u]||call.ring.has(u))continue;
     call.ring.set(u,setTimeout(()=>{if(noRing(u))lost(nameOf(u)+" svarade inte.")},RING));
-    net.ring(call.room,u,others().length+call.ring.size>1?1:0).catch(e=>{noRing(u);lost(why(e))})}
+    net.ring(call.room,u,others().length+call.ring.size>1?1:0,isHall(call.room)?hallName(call.room):null).catch(e=>{noRing(u);lost(why(e))})}
   if(sheet==="talk")openSheet("talk");ui();
 }
 function noRing(u){if(!call.ring.has(u))return false;clearTimeout(call.ring.get(u));call.ring.delete(u);net.unring(call.room,u);return true}
 function lost(x){toast(x);checkAlone(0);ui()}
-function checkAlone(ms){clearTimeout(alone);if(call.on&&!call.busy&&!others().length&&!call.ring.size)alone=setTimeout(()=>{if(call.on&&!others().length&&!call.ring.size){leaveCall();if(ms)toast("Samtalet är avslutat.")}},ms)}
+function checkAlone(ms){clearTimeout(alone);if(isHall(call.room))return;if(call.on&&!call.busy&&!others().length&&!call.ring.size)alone=setTimeout(()=>{if(call.on&&!others().length&&!call.ring.size){const b=call.back;leaveCall();if(ms&&!b)toast("Samtalet är avslutat.")}},ms)}
 async function openRoom(room,ny){
   if(call.on||call.busy)return false;call.busy=true;ui();
   if(LIVE){
@@ -596,29 +642,32 @@ async function openRoom(room,ny){
 function callMembers(room,m){
   if(!call.on||room!==call.room)return;const had=others().length;call.mem=m;
   for(const u of others())if(call.ring.has(u)){clearTimeout(call.ring.get(u));call.ring.delete(u)}
-  if(had&&!others().length)checkAlone(4000);sync();ui();
+  if(isHall(room)&&others().length>had&&m[uid]&&!call.busy)ding([590]);if(had&&!others().length)checkAlone(4000);sync();ui();
 }
 function applyMic(){if(call.stream)call.stream.getAudioTracks().forEach(t=>t.enabled=live2())}
 function micChanged(){applyMic();if(call.on)net.join(call.room,state()).catch(()=>{});ui()}
 function rejoin(){for(const u of [...call.peers.keys()])closePeer(u);call.sid=rid();net.join(call.room,state()).catch(()=>leaveCall())}
-function leaveCall(){
-  if(!call.on)return;clearTimeout(alone);for(const u of [...call.ring.keys()])noRing(u);call.on=false;for(const u of [...call.peers.keys()])closePeer(u);
+function leaveCall(quiet){
+  if(!call.on)return;const back=quiet===true?null:call.back;call.back=null;clearTimeout(alone);for(const u of [...call.ring.keys()])noRing(u);call.on=false;for(const u of [...call.peers.keys()])closePeer(u);
   if(call.stream)call.stream.getTracks().forEach(t=>t.stop());call.stream=null;unmeter(uid);talk.clear();net.leave(call.room,!others().length);call.mem={};call.room=null;net.here();wake();ui();
+  if(back)pop({n:hallName(back),c:"#3e6ae1",x:"Samtalet är slut. Vill du gå tillbaka?",go:["Gå tillbaka",()=>enterHall(back)],ms:20000});
 }
+async function enterHall(k){if(call.busy||!net||call.on&&call.room===k)return;if(LIVE&&!online){toast("Ingen kontakt med servern just nu.");return}
+  if(call.on)leaveCall(true);if(await openRoom(k,false)&&sheet==="talk")openSheet("talk")}
 
 /* Inkommande samtal */
 function gotRing(room,o){
   if(!o||rings.has(room))return;if(now()-o.t>RING+5000||room===call.room){net.unring(room,uid);return}
   if(call.on&&call.ring.has(o.f)&&!others().length){if(o.f<uid)answer(room);return}   // ni ringde varandra samtidigt
   const n=String(o.n||"Kollega").slice(0,20),p=el("div","pop ring"),t=el("div");p.setAttribute("role","alertdialog");p.setAttribute("aria-label",n+" ringer");
-  t.append(el("b","",n),el("p","",(o.g?"Bjuder in till gruppsamtal":"Ringer dig")+(call.on?". Svarar du lämnar du samtalet du är i":"")));
+  t.append(el("b","",n),el("p","",(o.h?"Bjuder in dig till "+String(o.h).slice(0,30):o.g?"Bjuder in till gruppsamtal":"Ringer dig")+(call.on?isHall(call.room)?". Svarar du lämnar du "+hallName(call.room):". Svarar du lämnar du samtalet du är i":"")));
   const no=el("button","no","Avböj"),ja=el("button","go","Svara"),k=el("div","act");no.onclick=()=>{stopRing(room);net.unring(room,uid);net.sig(o.f,{f:uid,r:room,k:"x"})};ja.onclick=()=>answer(room);k.append(no,ja);
   const top=el("div","tp");top.append(avatar(n,okCol(o.c)),t);p.append(top,k);$("ringc").append(p);
   const sound=()=>{ding([740,880,740,880]);try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch{}};sound();
   rings.set(room,{p,i:setInterval(sound,2600),t:setTimeout(()=>stopRing(room),Math.max(1000,RING-(now()-o.t)))});
 }
 function stopRing(room){const x=rings.get(room);if(!x)return;rings.delete(room);clearInterval(x.i);clearTimeout(x.t);x.p.remove()}
-async function answer(room){stopRing(room);if(call.busy)return;if(call.on)leaveCall();await openRoom(room,false);net.unring(room,uid)}
+async function answer(room){stopRing(room);if(call.busy)return;const b=isHall(call.room)?call.room:call.back;if(call.on)leaveCall(true);if(await openRoom(room,false)&&!isHall(room))call.back=b;net.unring(room,uid)}
 setInterval(()=>{if(call.on&&call.ring.size&&!others().length)ding([440])},3000);
 function closePeer(u){const p=call.peers.get(u);if(!p)return;call.peers.delete(u);clearTimeout(p.tm);p.pc.close();if(p.au){p.au.srcObject=null;p.au.remove()}unmeter(u)}
 function sync(){
@@ -658,7 +707,7 @@ setInterval(()=>{if(!call.on)return;let ch=false;
 function drawTalk(){for(const e of $("who").children)e.classList.toggle("talk",talk.has(e.dataset.u));for(const [u,c] of cars)c.lab.classList.toggle("talk",talk.has(u))}
 function drawCall(){
   $("callbar").hidden=!call.on;document.body.classList.toggle("call",call.on);if(!call.on){drawTalk();return}
-  const W=$("who");W.textContent="";for(const u of [uid,...others()]){const n=u===uid?"Du":call.mem[u].n||"?",x=el("div","pt"),off=u===uid?!live2():!call.mem[u].m;x.dataset.u=u;
+  const W=$("who");W.textContent="";$("cName").hidden=!isHall(call.room);$("cName").textContent=isHall(call.room)?hallName(call.room):"";for(const u of [uid,...others()]){const n=u===uid?"Du":call.mem[u].n||"?",x=el("div","pt"),off=u===uid?!live2():!call.mem[u].m;x.dataset.u=u;
     if(off)x.classList.add("off");if(LIVE&&u!==uid&&!call.peers.get(u)?.ok)x.classList.add("wait");x.append(avatar(u===uid?me.n:n,colOf(u)),el("span","",n));W.append(x)}
   for(const u of call.ring.keys()){const x=el("button","pt wait calling");x.dataset.u=u;x.setAttribute("aria-label","Avbryt uppringning till "+nameOf(u));x.append(avatar(nameOf(u),colOf(u)),el("span","","Ringer"));x.onclick=()=>{noRing(u);checkAlone(0);ui()};W.append(x)}
   const m=$("cMic");m.setAttribute("aria-pressed",S.ptt?!call.hold:!call.mic);m.classList.toggle("hold",S.ptt&&call.hold);m.lastElementChild.textContent=S.ptt?(call.hold?"Pratar":"Håll in"):call.mic?"Mikrofon":"Avstängd";
@@ -669,7 +718,7 @@ $("cMic").onpointerdown=e=>{if(S.ptt&&call.on){$("cMic").setPointerCapture(e.poi
 for(const e of ["pointerup","pointercancel"])$("cMic").addEventListener(e,()=>{if(call.hold){call.hold=false;micChanged()}});
 $("cMic").oncontextmenu=e=>e.preventDefault();
 $("cSpk").onclick=()=>{call.spk=!call.spk;for(const p of call.peers.values())if(p.au)p.au.muted=!call.spk;ui()};
-$("cEnd").onclick=leaveCall;$("dT").onclick=$("cAdd").onclick=()=>openSheet("talk");
+$("cEnd").onclick=()=>leaveCall();$("dT").onclick=$("cAdd").onclick=()=>openSheet("talk");
 
 /* ================= DEMO ================= */
 let demoOn=false,demoN=0;
@@ -683,12 +732,13 @@ function startDemo(lat,lng){
 }
 const demoSay=(i,x)=>gotMsg("x"+demoN++,{u:"d"+i,n:DEMO[i][0],x,t:now()});
 function demoNet(){
-  let tk;DEMO.forEach(([n,,c],i)=>here["d"+i]={n,c:COLORS[c][0]});here.d9={n:"Peter",c:COLORS[3][0]};
+  let tk;DEMO.forEach(([n,,c],i)=>here["d"+i]={n,c:COLORS[c][0]});here.d9={n:"Peter",c:COLORS[3][0]};halls={m1:HALL0.m1,m2:{n:"Verkstaden"}};hallMem={m1:{in:{d2:{n:"Maria",m:1},d3:{n:"Erik",m:1}}}};const pics={};
   const inn=(k,u)=>{if(call.on&&call.room===k)callMembers(k,{...call.mem,[u]:{n:nameOf(u),m:1}})};
   setTimeout(()=>{if(!call.on&&me){gotRing("demo",{f:"d1",n:"Johan",c:COLORS[0][0],t:now()})}},25000);
   return{car(){},hide(){},here(){},away(){},sig(){},unring(){},
-    async chat(x){gotMsg("x"+demoN++,{u:uid,n:me.n,x,t:now()});setTimeout(()=>demoSay(1+demoN%4,["Uppfattat!","Bra, då ses vi där.","Okej, jag kör nu."][demoN%3]),2500)},
-    async join(k,o){const f=!call.mem[uid];callMembers(k,{...call.mem,[uid]:o});if(f){toast("Demo: samtalet är simulerat, inget ljud skickas.");clearInterval(tk);tk=setInterval(()=>{talk.clear();const a=[...others(),""],u=a[Math.random()*a.length|0];if(call.on&&u)talk.add(u);drawTalk()},1400);if(k==="demo")setTimeout(()=>inn(k,"d1"),500)}},
+    async chat(x,p){const k="x"+demoN++;if(p)pics[k]=p.d;gotMsg(k,{u:uid,n:me.n,x,t:now(),...(p?{i:p.i,w:p.w,h:p.h}:{})});setTimeout(()=>demoSay(1+demoN%4,["Uppfattat!","Bra, då ses vi där.","Okej, jag kör nu."][demoN%3]),2500)},
+    img:async k=>pics[k],del:async k=>lostMsg(k),
+    async join(k,o){const f=!call.mem[uid];callMembers(k,{...(isHall(k)?hallMem[k.slice(2)]?.in:{}),...call.mem,[uid]:o});if(f){if(!pics.t){pics.t=1;toast("Demo: samtalet är simulerat, inget ljud skickas.")}clearInterval(tk);tk=setInterval(()=>{talk.clear();const a=[...others(),""],u=a[Math.random()*a.length|0];if(call.on&&u)talk.add(u);drawTalk()},1400);if(k==="demo")setTimeout(()=>inn(k,"d1"),500)}},
     async ring(k,u){setTimeout(()=>inn(k,u),2200+Math.random()*1500)},leave(){clearInterval(tk)}}}
 
 /* ================= KARTA ================= */
@@ -766,15 +816,20 @@ function folk(){
 }
 const free=()=>folk().filter(p=>p.on&&!call.mem[p.u]&&!call.ring.has(p.u));
 const TEL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500h3l1.700 4.300-2.200 1.600a12 12 0 0 0 6.100 6.100l1.600-2.200 4.300 1.700v3a2 2 0 0 1-2.200 2A16.500 16.500 0 0 1 4 5.700a2 2 0 0 1 2-2.200z"/></svg>',PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-let listKey="";
+const DOOR='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.500" r="3"/><path d="M3.500 19a5.500 5.500 0 0 1 11 0M15.500 5.800a3 3 0 0 1 0 5.400M17 14a5.500 5.500 0 0 1 3.500 5"/></svg>';let listKey="";
 function drawPeople(){
   const L=$("people"),a=folk().filter(p=>sheet==="people"||p.on),T=sheet==="talk";
-  $("shT").textContent=sheet==="chat"?"Chatt":T?(call.on?"Lägg till i samtalet":"Vem vill du ringa?"):"Kollegor";
+  $("shT").textContent=sheet==="chat"?"Chatt":T?"Ring och möten":"Kollegor";
   const f=free();$("allB").textContent=call.on?"Lägg till alla":"Ring alla som är inne";$("allB").disabled=!f.length||call.busy;
   if(sheet!=="people"&&!T)return;
   const rows=a.map(({u,n,on,car})=>{const d=gps&&car?dist(gps.lat,gps.lng,car.lat,car.lng):null,st=call.on&&call.mem[u]?"in":call.ring.has(u)?"ring":on?"free":"off";
-    return{u,n,car,st,c:colOf(u),x:[!on?"Senast för "+ago(car.t):st==="in"?"Med i samtalet":st==="ring"?"Ringer":here[u].b?"Upptagen i samtal":"Inne",d==null?(on&&!car?"inte på kartan":""):d<1000?Math.round(d/10)*10+" m bort":(d/1000).toFixed(d<1e4?1:0).replace(".",",")+" km bort",on&&car&&now()-car.t<OLD?Math.round(car.s*3.6)+" km/h":""].filter(Boolean).join(", ")}});
-  const key=JSON.stringify([sheet,call.on,rows.map(r=>[r.u,r.n,r.c,r.x,r.st,!!r.car])]);if(key===listKey&&L.children.length)return;listKey=key;L.textContent="";
+    return{u,n,car,st,c:colOf(u),x:[!on?"Senast för "+ago(car.t):st==="in"?"Med i samtalet":st==="ring"?"Ringer":hallOf(u)?"I "+hallName("h_"+hallOf(u)):here[u].b?"Upptagen i samtal":"Inne",d==null?(on&&!car?"inte på kartan":""):d<1000?Math.round(d/10)*10+" m bort":(d/1000).toFixed(d<1e4?1:0).replace(".",",")+" km bort",on&&car&&now()-car.t<OLD?Math.round(car.s*3.6)+" km/h":""].filter(Boolean).join(", ")}});
+  const hs=T?Object.keys(halls).map(id=>({k:"h_"+id,n:hallName("h_"+id),w:hallIn(id).filter(u=>u!==uid).map(nameOf),me:call.on&&call.room==="h_"+id})).sort((a,b)=>a.n.localeCompare(b.n,"sv")):[];
+  const key=JSON.stringify([sheet,call.on,call.busy,hs,rows.map(r=>[r.u,r.n,r.c,r.x,r.st,!!r.car])]);if(key===listKey&&L.children.length)return;listKey=key;L.textContent="";
+  if(T){L.append(el("h3","","Mötesrum"));for(const h of hs){
+    const w=el("div","row"),m=el("div","who"),i=el("span","av hall"),s=el("span");i.innerHTML=DOOR;s.append(el("b","",h.n),el("small","",h.me?(h.w.length?"Du är här med "+h.w.join(", "):"Du är här. Andra kan gå in när de vill"):h.w.length?h.w.join(", ")+" är här":"Tomt just nu"));m.append(i,s);w.append(m);
+    if(!h.me){const b=el("button","gin","Gå in");b.disabled=call.busy;b.setAttribute("aria-label","Gå in i "+h.n);b.onclick=()=>enterHall(h.k);w.append(b)}L.append(w)}
+    L.append(el("h3","",call.on?isHall(call.room)?"Bjud in till "+hallName(call.room):"Lägg till i samtalet":"Ring en kollega"))}
   if(!rows.length)L.append(el("p","empty","Ingen annan kollega är inne just nu. Den som har appen öppen syns här."));
   for(const r of rows){
     const w=el("div","row"),m=el("button","who"),s=el("span");s.append(el("b","",r.n),el("small","",r.x));m.append(avatar(r.n,r.c),s);m.disabled=!T&&!r.car;
@@ -791,7 +846,7 @@ function ui(){
   $("dot").className=LIVE&&online?"on":"";$("dot").title=!LIVE?"Demoläge":online?"Ansluten":"Ansluter";$("speed").hidden=!S.speed;
   $("dPt").textContent=a.length===1?"1 kollega":a.length+" kollegor";$("unr").hidden=!unread;$("unr").textContent=unread>99?"99+":unread;
   $("dP").setAttribute("aria-expanded",sheet==="people");$("dC").setAttribute("aria-expanded",sheet==="chat");$("dT").setAttribute("aria-expanded",sheet==="talk");
-  $("dT").classList.toggle("live",call.on);$("dTt").textContent=call.busy&&!call.on?"Ansluter":call.on?"I samtal":"Ring";
+  $("dT").classList.toggle("live",call.on);$("dTt").textContent=call.busy&&!call.on?"Ansluter":call.on?isHall(call.room)?"I möte":"I samtal":"Ring";
   $("visS").setAttribute("aria-checked",S.share);$("visT").textContent=S.share?"Visa mig på kartan":"Dold på kartan";
   $("bMe").classList.toggle("on",follow===uid&&cars.has(uid));drawCall();
   drawPeople();
@@ -856,7 +911,13 @@ function adminSect(){
   const tu=field("Adress, t.ex. turn:server.se:3478"),tn=field("Användare"),tp=field("Lösenord","password","off");if(turn){tu.value=turn.url||"";tn.value=turn.user||"";tp.value=turn.pass||""}
   const ts=el("span","","Samtalsserver (TURN)");ts.append(el("small","","Behövs om samtal inte går fram i mobilnätet"));
   sect("Samtalsserver",col(ts,tu,tn,tp,btn("Spara",async()=>{try{await fb.d.set(fb.d.ref(fb.db,"config/turn"),tu.value.trim()?{url:tu.value.trim(),user:tn.value.trim(),pass:tp.value}:null);toast("Sparat. Gäller från nästa samtal.")}catch(x){toast(why(x))}})));
-  drawUsers();
+  const hn=field("Namn på nytt mötesrum"),hl=el("div");hn.maxLength=30;hl.id="hallsL";
+  sect("Mötesrum",hl,col(hn,btn("Lägg till mötesrum",async()=>{const n=hn.value.trim();if(!n)return;try{await fb.d.set(fb.d.ref(fb.db,"config/halls"),{...halls,["m"+rid()]:{n}});hn.value=""}catch(x){toast(why(x))}})));
+  drawUsers();drawHalls();
+}
+function drawHalls(){
+  const L=$("hallsL");if(!L)return;L.textContent="";const ids=Object.keys(halls);
+  for(const id of ids){const r=el("div","opt"),t=el("span","",hallName("h_"+id));r.append(t);if(ids.length>1){const b=el("button","danger","Ta bort");b.setAttribute("aria-label","Ta bort "+hallName("h_"+id));b.onclick=async()=>{const h={...halls};delete h[id];try{await fb.d.set(fb.d.ref(fb.db,"config/halls"),h)}catch(x){toast(why(x))}};r.append(b)}L.append(r)}
 }
 function drawUsers(){
   const L=$("users");if(!L)return;L.textContent="";

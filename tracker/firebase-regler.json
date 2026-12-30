@@ -23,8 +23,14 @@
       ".read": "auth != null && root.child('members/' + auth.uid + '/on').val() === true",
       ".indexOn": "t",
       "$id": {
-        ".write": "auth != null && root.child('members/' + auth.uid + '/on').val() === true && ((!data.exists() && newData.child('u').val() === auth.uid) || (!newData.exists() && data.child('t').val() < now - 2592000000))",
-        ".validate": "newData.hasChildren(['u', 'n', 'x', 't']) && newData.child('x').isString() && newData.child('x').val().length > 0 && newData.child('x').val().length <= 500 && newData.child('t').val() === now"
+        ".write": "auth != null && root.child('members/' + auth.uid + '/on').val() === true && ((!data.exists() && newData.child('u').val() === auth.uid) || (!newData.exists() && (data.child('u').val() === auth.uid || data.child('t').val() < now - 2592000000)))",
+        ".validate": "newData.hasChildren(['u', 'n', 't']) && newData.child('t').val() === now && newData.child('n').isString() && newData.child('n').val().length <= 20 && (newData.child('x').exists() || newData.child('i').exists())",
+        "x": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"
+        },
+        "i": {
+          ".validate": "newData.isString() && newData.val().length < 60000 && newData.val().beginsWith('data:image/jpeg;base64,')"
+        }
       }
     },
     "config": {
@@ -58,7 +64,7 @@
       "$to": {
         ".read": "auth != null && root.child('members/' + auth.uid + '/on').val() === true && auth.uid === $to",
         "$r": {
-          ".write": "auth != null && root.child('members/' + auth.uid + '/on').val() === true && ((newData.exists() && newData.child('f').val() === auth.uid && newData.child('t').val() === now && root.child('rooms/' + $r + '/ok/' + auth.uid).val() === true) || (!newData.exists() && (auth.uid === $to || data.child('f').val() === auth.uid)))"
+          ".write": "auth != null && root.child('members/' + auth.uid + '/on').val() === true && ((newData.exists() && newData.child('f').val() === auth.uid && newData.child('t').val() === now && ($r.beginsWith('h_') || root.child('rooms/' + $r + '/ok/' + auth.uid).val() === true)) || (!newData.exists() && (auth.uid === $to || data.child('f').val() === auth.uid)))"
         }
       }
     },
@@ -67,6 +73,26 @@
         ".read": "auth != null && root.child('members/' + auth.uid + '/on').val() === true && auth.uid === $to",
         "$id": {
           ".write": "auth != null && root.child('members/' + auth.uid + '/on').val() === true && ((!data.exists() && newData.child('f').val() === auth.uid) || (!newData.exists() && auth.uid === $to))"
+        }
+      }
+    },
+    "img": {
+      "$id": {
+        ".read": "auth != null && root.child('members/' + auth.uid + '/on').val() === true",
+        ".write": "auth != null && root.child('members/' + auth.uid + '/on').val() === true && ((!data.exists() && newData.child('u').val() === auth.uid) || (!newData.exists() && (data.child('u').val() === auth.uid || data.child('t').val() < now - 2592000000)))",
+        ".validate": "newData.hasChildren(['u', 't', 'd']) && newData.child('t').val() === now",
+        "d": {
+          ".validate": "newData.isString() && newData.val().length < 1400000 && newData.val().beginsWith('data:image/jpeg;base64,')"
+        }
+      }
+    },
+    "halls": {
+      ".read": "auth != null && root.child('members/' + auth.uid + '/on').val() === true",
+      "$h": {
+        "in": {
+          "$uid": {
+            ".write": "auth != null && root.child('members/' + auth.uid + '/on').val() === true && auth.uid === $uid"
+          }
         }
       }
     }
