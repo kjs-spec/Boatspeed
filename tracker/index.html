@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f4f4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tracker">
+<title>Tracker</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+/* ============================================================
+   KLISTRA IN DIN FIREBASE-KONFIGURATION HÄR
+   Så länge databaseURL är tom kör appen i demoläge med testbilar.
+   ============================================================ */
+const FIREBASE = {
+  apiKey: "",
+  authDomain: "",
+  databaseURL: "",
+  projectId: "",
+  appId: ""
+};
+
+/* Regler att klistra in under Realtime Database > Regler:
+{
+  "rules": {
+    "groups": {
+      "$g": {
+        ".read": "auth != null && $g.length === 64",
+        "cars": {
+          "$uid": {
+            ".write": "auth != null && $g.length === 64 && (auth.uid === $uid || (!newData.exists() && data.child('p/t').val() < now - 900000))",
+            ".validate": "newData.hasChildren(['n','m','c','p'])",
+            "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20" }
+          }
+        }
+      }
+    }
+  }
+}
+*/
+</script>
+<style>
+:root{--bg:#fff;--soft:#f2f3f4;--ink:#171a20;--mut:#5c5e62;--line:#e2e3e5;--blue:#3e6ae1;--sh:0 4px 22px rgba(0,0,0,.16)}
+body.dark{--bg:#1b1d21;--soft:#2a2d32;--ink:#f3f4f5;--mut:#a5a8ad;--line:#34373d;--sh:0 4px 22px rgba(0,0,0,.5)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#e9eaec;color:var(--ink);font:500 16px/1.4 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#map,#labels{position:fixed;inset:0}
+#labels{pointer-events:none;overflow:hidden}
+.lab{position:absolute;left:0;top:0;pointer-events:auto;background:#171a20;color:#fff;border-radius:99px;padding:5px 13px;font-size:14px;font-weight:600;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.3);will-change:transform}
+.lab.me{background:var(--blue)}
+.lab.old{opacity:.6}
+#top{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top));display:flex;gap:8px;align-items:center;background:var(--bg);box-shadow:var(--sh);border-radius:99px;padding:9px 16px;font-size:14px}
+#dot{width:9px;height:9px;border-radius:50%;background:#9a9da1}
+#dot.on{background:#12a150}
+#side{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top));display:grid;gap:10px}
+.rb{width:48px;height:48px;border-radius:50%;background:var(--bg);box-shadow:var(--sh);display:grid;place-items:center}
+.rb.on{color:var(--blue)}
+.rb svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#styles{position:fixed;right:70px;top:calc(12px + env(safe-area-inset-top));background:var(--bg);box-shadow:var(--sh);border-radius:16px;padding:6px;display:grid;min-width:170px}
+#styles button{text-align:left;padding:12px 14px;border-radius:11px}
+#styles button[aria-pressed=true]{background:var(--soft);font-weight:700}
+#panel{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:430px;background:var(--bg);box-shadow:var(--sh);border-radius:20px;overflow:hidden}
+#phead{width:100%;display:flex;justify-content:space-between;align-items:center;padding:15px 18px;font-weight:700;text-align:left}
+#phead svg{width:20px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .2s}
+#panel.open #phead svg{transform:rotate(180deg)}
+#list{display:none;max-height:34vh;overflow:auto;border-top:1px solid var(--line)}
+#panel.open #list{display:block}
+.row{width:100%;display:flex;align-items:center;gap:12px;padding:11px 18px;text-align:left}
+.row+.row{border-top:1px solid var(--line)}
+.row i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none}
+.row b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.row small{color:var(--mut);font-size:13px}
+.row span:nth-child(2){flex:1;min-width:0}
+.row em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+#share{display:flex;justify-content:space-between;align-items:center;padding:13px 18px;border-top:1px solid var(--line)}
+.sw{width:52px;height:31px;border-radius:99px;background:#a9acb1;position:relative;transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;width:25px;height:25px;border-radius:50%;background:#fff;left:3px;top:3px;transition:transform .2s}
+.sw[aria-checked=true]{background:var(--blue)}
+.sw[aria-checked=true]::after{transform:translateX(21px)}
+#setup{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5}
+#setup form{max-width:520px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}
+#prev{width:100%;height:235px;display:block;border-radius:18px;background:linear-gradient(#dfe3e7,#b9bfc6)}
+body.dark #prev{background:linear-gradient(#3a3f46,#23262b)}
+label,.lb{display:block;font-size:14px;color:var(--mut);margin:18px 0 7px}
+input[type=text]{width:100%;background:var(--soft);border:1px solid transparent;border-radius:12px;padding:14px;font-size:17px}
+#types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#types button{background:var(--soft);border-radius:12px;padding:13px 4px;border:2px solid transparent;font-size:15px}
+#types button[aria-pressed=true]{border-color:var(--blue);background:var(--bg)}
+#cols{display:flex;flex-wrap:wrap;gap:10px}
+#cols>*{width:44px;height:44px;border-radius:50%;border:1px solid rgba(128,128,128,.45);padding:0;position:relative}
+#cols [aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--blue)}
+#cols label{margin:0;background:conic-gradient(red,#fb0,#3c3,#0bd,#33f,#d0d,red);overflow:hidden}
+#cols input{opacity:0;width:100%;height:100%;cursor:pointer}
+.btn{width:100%;background:var(--blue);color:#fff;border-radius:12px;padding:16px;font-weight:700;margin-top:24px}
+.btn2{width:100%;background:var(--soft);border-radius:12px;padding:14px;margin-top:10px}
+.hint{color:var(--mut);font-size:14px;margin:8px 0 0}
+#toast{position:fixed;left:12px;top:calc(66px + env(safe-area-inset-top));background:#171a20;color:#fff;padding:12px 18px;border-radius:14px;z-index:9;width:max-content;max-width:min(360px,calc(100vw - 86px));font-size:15px;box-shadow:var(--sh)}
+.maplibregl-ctrl-bottom-right{bottom:calc(var(--ph,130px) + 14px)!important}
+@media(min-width:760px){.maplibregl-ctrl-bottom-right{bottom:0!important}}
+@media(max-height:480px){#side{grid-auto-flow:column}#styles{right:12px;top:70px}#panel{right:auto;width:330px}}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="labels"></div>
+<div id="top"><span id="dot"></span><span id="stat">Startar</span></div>
+<div id="side">
+  <button class="rb" id="bStyle" aria-label="Byt karta"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></button>
+  <button class="rb" id="bMe" aria-label="Följ min bil"><svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7.5 3L13.500 21z"/></svg></button>
+  <button class="rb" id="bAll" aria-label="Visa alla"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.500"/></svg></button>
+  <button class="rb" id="bSet" aria-label="Min bil och inställningar"><svg viewBox="0 0 24 24"><path d="M4 16v-4l2-5h12l2 5v4zM4 12h16"/><circle cx="7.500" cy="17" r="2"/><circle cx="16.500" cy="17" r="2"/></svg></button>
+</div>
+<div id="styles" hidden></div>
+<div id="panel">
+  <button id="phead" aria-expanded="false"><span id="ptitle">Kollegor</span><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+  <div id="list"></div>
+  <div id="share"><span id="shTxt">Kollegorna ser mig</span><button class="sw" id="sw" role="switch" aria-labelledby="shTxt"></button></div>
+</div>
+<div id="setup" hidden><form>
+  <canvas id="prev" aria-label="Förhandsvisning av bilen"></canvas>
+  <label for="name" >Namn</label>
+  <input type="text" id="name" maxlength="20" autocomplete="given-name" required>
+  <div class="lb">Bilmodell</div><div id="types"></div>
+  <div class="lb">Färg</div><div id="cols"></div>
+  <div id="grp" hidden>
+    <label for="code">Företagskod</label>
+    <input type="text" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <p class="hint">Alla med samma kod ser varandra. Dela den bara med kollegor.</p>
+    <button type="button" class="btn2" id="newCode">Skapa ny kod</button>
+    <button type="button" class="btn2" id="invite">Bjud in kollegor med länk</button>
+  </div>
+  <button class="btn" id="save">Spara och visa kartan</button>
+  <p class="hint">Din position delas bara när appen är öppen och reglaget på kartan är på. Ingen körhistorik sparas.</p>
+</form></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+"use strict";
+/* ================= 3D-MODELLER ================= */
+// Vertex: pos(3) normal(3) färg(3) material(1): 0 lack, 1 glas, 2 matt, 3 lysande, 4 skugga
+const Geo=(()=>{
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  function prof(pts,r=.12){           // mjuk kurva genom [y,z]-punkter, sorterade fram->bak
+    const p=[...pts].sort((a,b)=>a[0]-b[0]);
+    const lin=y=>{if(y<=p[0][0])return p[0][1];for(let i=1;i<p.length;i++)if(y<=p[i][0])return lerp(p[i-1][1],p[i][1],(y-p[i-1][0])/(p[i][0]-p[i-1][0]));return p[p.length-1][1]};
+    return y=>(lin(y-r)+lin(y-r/2)+lin(y)*2+lin(y+r/2)+lin(y+r))/6;
+  }
+  class M{
+    constructor(){this.d=[]}
+    v(p,n,c,m){this.d.push(p[0],p[1],p[2],n[0],n[1],n[2],c[0],c[1],c[2],m)}
+    tri(a,b,c,n,col,m){this.v(a,n,col,m);this.v(b,n,col,m);this.v(c,n,col,m)}
+    quad(a,b,c,d,n,col,m){this.tri(a,b,c,n,col,m);this.tri(a,c,d,n,col,m)}
+    loft(y0,y1,ring,col,m,steps=36,K=36){
+      const g=[],pw=(v,e)=>Math.sign(v)*Math.pow(Math.abs(v),e);
+      for(let i=0;i<=steps;i++){
+        const t=i/steps,y=lerp(y0,y1,.5-.5*Math.cos(Math.PI*t)),s=ring(y),row=[],n=s.n||5,mid=(s.zb+s.zt)/2,h=Math.max(.001,(s.zt-s.zb)/2);
+        for(let k=0;k<=K;k++){const a=k/K*2*Math.PI,z=mid+h*pw(Math.sin(a),2/n);
+          row.push([s.w*pw(Math.cos(a),2/n)*lerp(1,s.top||1,(z-s.zb)/(2*h)),y,z])}
+        g.push(row);
+      }
+      const nor=(i,k)=>{const a=g[Math.min(i+1,steps)][k],b=g[Math.max(i-1,0)][k],c=g[i][(k+1)%K],d=g[i][(k-1+K)%K];
+        const u=[a[0]-b[0],a[1]-b[1],a[2]-b[2]],w=[c[0]-d[0],c[1]-d[1],c[2]-d[2]];
+        const n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],l=Math.hypot(...n)||1,r=g[i][k],mz=(g[i][K/4][2]+g[i][3*K/4][2])/2;
+        const s=(n[0]*r[0]+n[2]*(r[2]-mz))<0?-1/l:1/l;return n.map(q=>q*s)};
+      const N=g.map((r,i)=>r.map((_,k)=>nor(i,k%K)));
+      for(let i=0;i<steps;i++)for(let k=0;k<K;k++){const A=[i,k],B=[i+1,k],C=[i+1,k+1],D=[i,k+1];
+        for(const [p,q] of [A,B,C,A,C,D])this.v(g[p][q],N[p][q],col,m)}
+      for(const [i,s] of [[0,Math.sign(y0-y1)],[steps,Math.sign(y1-y0)]]){const c=[0,g[i][0][1],(g[i][K/4][2]+g[i][3*K/4][2])/2];
+        for(let k=0;k<K;k++)this.tri(c,g[i][k],g[i][k+1],[0,s,0],col,m)}
+    }
+    box(x0,x1,y0,y1,z0,z1,c,m){
+      const f=(a,b,d,e,n)=>this.quad(a,b,d,e,n,c,m);
+      f([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1]);f([x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[0,0,-1]);
+      f([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[0,-1,0]);f([x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1],[0,1,0]);
+      f([x0,y0,z0],[x0,y1,z0],[x0,y1,z1],[x0,y0,z1],[-1,0,0]);f([x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1],[1,0,0]);
+    }
+    disc(x,y,z,r,s,c,m,a0=0,a1=2*Math.PI,r0=0,n=28){
+      for(let i=0;i<n;i++){const a=lerp(a0,a1,i/n),b=lerp(a0,a1,(i+1)/n),P=(q,t)=>[x,y+q*Math.cos(t),z+q*Math.sin(t)];
+        this.quad(P(r0,a),P(r,a),P(r,b),P(r0,b),[s,0,0],c,m)}
+    }
+    wheel(x,y,r,s,w=.23){
+      const T=[.045,.045,.05],R=[.72,.74,.77],n=28,xi=x-s*w;
+      for(let i=0;i<n;i++){const a=i/n*2*Math.PI,b=(i+1)/n*2*Math.PI,P=(q,t)=>[q,y+r*Math.cos(t),r+r*Math.sin(t)],m=(a+b)/2;
+        this.quad(P(x,a),P(x,b),P(xi,b),P(xi,a),[0,Math.cos(m),Math.sin(m)],T,2)}
+      this.disc(x,y,r,r,s,T,2);
+      const o=x+s*.006;
+      this.disc(o,y,r,r*.74,s,R,2,0,2*Math.PI,r*.64);this.disc(o,y,r,r*.2,s,R,2);
+      for(let k=0;k<5;k++){const a=k/5*2*Math.PI+.3;this.disc(o,y,r,r*.68,s,R,2,a-.17,a+.17,r*.1,4)}
+    }
+  }
+  const BL=[.03,.03,.035],GL=[.03,.035,.045],W=[1,.98,.92],RD=[.9,.03,.04],GY=[.09,.09,.1],BOX=[.93,.94,.95];
+  const T={
+    liten:{namn:"Småbil",L:3.95,W:1.74,zb:.2,belt:[[1.97,.66],[1.6,.8],[.9,.94],[-1.97,.98]],cab:[[1.15,.9],[.45,1.42],[-.4,1.5],[-1.4,1.42],[-1.92,1.0]],roof:[.35,-1.5],pil:[-.35,-1.32],wh:[1.25,-1.25,.31]},
+    sedan:{namn:"Sedan",L:4.7,W:1.86,zb:.19,belt:[[2.35,.6],[2,.73],[.95,.9],[-1.5,.98],[-2.35,.94]],cab:[[1.12,.86],[.28,1.36],[-.4,1.43],[-1.05,1.36],[-2,.98]],roof:[.2,-1.12],pil:[-.42],wh:[1.45,-1.42,.34]},
+    kombi:{namn:"Kombi",L:4.8,W:1.86,zb:.2,belt:[[2.4,.62],[2.05,.76],[1,.93],[-2.4,1]],cab:[[1.15,.88],[.35,1.4],[-.5,1.48],[-1.75,1.43],[-2.32,1.02]],roof:[.25,-1.85],pil:[-.42,-1.45],wh:[1.47,-1.42,.34]},
+    suv:{namn:"SUV",L:4.75,W:1.92,zb:.27,belt:[[2.37,.78],[2.05,.94],[1.05,1.08],[-2.37,1.1]],cab:[[1.2,1.03],[.5,1.57],[-.4,1.67],[-1.6,1.6],[-2.28,1.13]],roof:[.4,-1.72],pil:[-.35,-1.4],wh:[1.45,-1.42,.385]},
+    pickup:{namn:"Pickup",L:5.3,W:1.92,zb:.33,belt:[[2.65,.92],[2.35,1.04],[1.3,1.14],[-2.65,1.14]],cab:[[1.4,1.08],[.78,1.68],[.1,1.78],[-.6,1.75],[-.95,1.12]],roof:[.7,-.7],pil:[-.02],wh:[1.72,-1.5,.4],bed:1},
+    skap:{namn:"Skåpbil",L:5.2,W:1.98,zb:.24,belt:[[2.6,.78],[2.3,.95],[1.6,1.12],[-2.6,1.15]],cab:[[2,1.05],[1.1,1.87],[.4,1.95],[.1,1.95]],roof:[1.02,.1],pil:[],wh:[1.75,-1.55,.35],box:[-2.58,.42,.9,1.99,.93]},
+    lastbil:{namn:"Lastbil",L:7.2,W:2.3,zb:.45,belt:[[3.6,1.25],[3.45,1.35],[1.9,1.4]],cab:[[3.56,1.3],[3.3,2.3],[2.6,2.42],[1.85,2.42]],roof:[3.22,1.85],pil:[2.15],wh:[2.75,-2.1,.47],bodyEnd:1.85,cargo:1},
+    husbil:{namn:"Husbil",L:6.6,W:2.2,zb:.3,belt:[[3.3,.85],[3,1.02],[2.3,1.2],[1.3,1.2]],cab:[[2.75,1.12],[1.95,1.98],[1.3,2.05]],roof:[1.9,1.3],pil:[],wh:[2.35,-1.75,.36],bodyEnd:1.3,home:1}
+  };
+  function build(id){
+    const s=T[id],m=new M(),h=s.L/2,b=prof(s.belt),end=s.bodyEnd??-h,white=[1,1,1];
+    const wid=y=>{const t=Math.abs(y)/h;return s.W/2*(1-.13*Math.pow(t,7))};
+    const edge=y=>{const e=Math.min(h-y,y-end);return e<.16?Math.sqrt(Math.max(0,1-Math.pow(1-e/.16,2))):1}; // rundade ändar
+    m.loft(h,end,y=>{const e=edge(y),zt=b(y),zb=s.zb,q=(1-e)*.16;return{zb:zb+q*.6,zt:zt-q,w:wid(y)-q*.8,n:5,top:.93}},white,0,60);
+    m.loft(h-.1,end+.1,y=>({zb:s.zb-.05,zt:s.zb+.13,w:wid(y)+.012,n:7}),GY,2,20);               // svart kjol
+    const c=prof(s.cab,.1),c0=s.cab[0][0],c1=s.cab[s.cab.length-1][0],top=.8,cw=s.W/2*.915;
+    const cr=(g=0,dz=0)=>y=>({zb:b(y)-.12,zt:Math.max(b(y)-.1,c(y)+dz),w:cw+g,n:6,top});
+    m.loft(c0,c1,cr(),GL,1,44);
+    const rw=y=>cw*top+.02;
+    m.loft(s.roof[0],s.roof[1],y=>({zb:c(y)-.075,zt:c(y)+.022,w:rw(y),n:4,top:.93}),white,0,24);
+    for(const y of s.pil)m.loft(y+.05,y-.05,cr(.014,0),white,0,2);
+    const [yf,yr,r]=s.wh;
+    for(const x of [-1,1])for(const y of [yf,yr]){const X=x*(s.W/2+.012);m.disc(X-x*.01,y,r,r*1.17,x,BL,2);m.wheel(X+x*.006,y,r,x)}
+    // lyktor
+    const zf=b(h)-.17,xw=wid(h)-.1;
+    for(const x of [-1,1]){const a=x*xw,q=x*(xw-.42);m.box(Math.min(a,q),Math.max(a,q),h-.3,h+.004,zf-.11,zf,W,3)}
+    m.box(-xw*.72,xw*.72,h-.2,h-.004,s.zb+.08,s.zb+.2,BL,2);
+    let H=Math.max(...s.cab.map(p=>p[1]));
+    if(end===-h){const zr=b(-h)-.24;if(s.box||s.bed){for(const x of [-1,1])m.box(x*xw-.07,x*xw+.07,-h-.004,-h+.2,zr-.3,zr+.05,RD,3)}else m.box(-xw,xw,-h-.002,-h+.2,zr-.035,zr+.035,RD,3)}
+    if(s.bed)m.box(-s.W/2*.78,s.W/2*.78,-h+.16,-1.02,1.02,1.155,GY,2);
+    if(s.box){const [y0,y1,zb,zt,k]=s.box;m.loft(y1,y0,y=>({zb,zt:zt-(y-y0<.1?.05:0),w:s.W/2*.955,n:9,top:k}),white,0,14);m.box(-.8,.8,y0-.012,y0+.1,1.25,1.72,GL,1);H=zt}
+    if(s.cargo){m.box(-.45,.45,-3.5,2,.5,.72,GY,2);m.loft(1.7,-3.6,()=>({zb:.78,zt:3.05,w:1.17,n:16}),BOX,2,4);
+      m.loft(1.71,-3.61,()=>({zb:.9,zt:1.06,w:1.182,n:16}),white,0,2);for(const x of [-1,1])m.box(x*.9-.16,x*.9+.16,-3.63,-3.5,.6,.75,RD,3);H=3.05}
+    if(s.home){const w=s.W/2;m.loft(1.65,-3.3,y=>({zb:.36,zt:2.72-(y<-3.2?.05:0),w,n:12}),white,0,16);
+      m.loft(2.5,1.4,y=>({zb:2.0+(y>2.2?(y-2.2)*.5:0),zt:2.7-(y>2?(y-2)*.55:0),w:w*.97,n:7}),white,0,16);
+      for(const x of [-1,1]){const g=(a,b2,c2,d)=>m.box(x*w-.012,x*w+.012,a,b2,c2,d,GL,1);g(-.5,.7,1.45,1.95);g(-2.7,-1.6,1.45,1.95);m.box(x*w-.009,x*w+.009,-3.2,1.55,1.05,1.13,[.35,.38,.42],2);m.box(x*.92-.07,x*.92+.07,-3.32,-3.2,.8,1.2,RD,3)}
+      m.box(-.6,.6,-3.312,-3.2,1.5,2.05,GL,1);H=2.72}
+    return{data:new Float32Array(m.d),L:s.L,H};
+  }
+  function arrow(){                    // nedåtpil med fasade kanter, spetsen i origo
+    const P=[[0,0],[.8,.86],[.34,.86],[.34,1.75],[-.34,1.75],[-.34,.86],[-.8,.86]],Q=[[0,.15],[.62,.8],[.26,.8],[.26,1.67],[-.26,1.67],[-.26,.8],[-.62,.8]];
+    const m=new M(),c=[1,1,1],a=.13,f=.23;
+    for(const s of [1,-1]){const F=i=>[Q[i][0],s*f,Q[i][1]],B=i=>[P[i][0],s*a,P[i][1]];
+      m.tri(F(0),F(1),F(6),[0,s,0],c,0);m.quad(F(2),F(3),F(4),F(5),[0,s,0],c,0);
+      for(let i=0;i<7;i++){const j=(i+1)%7,dx=P[j][0]-P[i][0],dz=P[j][1]-P[i][1],l=Math.hypot(dx,dz);m.quad(B(i),B(j),F(j),F(i),[dz/l*.72,s*.69,-dx/l*.72],c,0);
+        if(s>0)m.quad(B(i),B(j),[P[j][0],-a,P[j][1]],[P[i][0],-a,P[i][1]],[dz/l,0,-dx/l],c,0)}}
+    return new Float32Array(m.d);
+  }
+  function shadow(){const m=new M();const v=[[-1,-1],[1,-1],[1,1],[-1,1]];for(const i of [0,1,2,0,2,3])m.v([v[i][0],v[i][1],.02],[v[i][0],v[i][1],0],[0,0,0],4);return new Float32Array(m.d)}
+  return{T,build,arrow,shadow};
+})();
+
+/* ================= MATRISER ================= */
+function mul(a,b){const o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
+const trs=(x,y,z,sx,sy,sz)=>[sx,0,0,0, 0,sy,0,0, 0,0,sz,0, x,y,z,1];
+const rotZ=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1]};
+
+/* ================= RENDERARE ================= */
+function createRenderer(gl){
+  const VS=`attribute vec3 aP,aN,aC;attribute float aM;uniform mat4 uM;uniform vec2 uR;varying vec3 vN,vC;varying float vM;varying vec2 vU;
+void main(){vN=vec3(uR.x*aN.x-uR.y*aN.y,uR.y*aN.x+uR.x*aN.y,aN.z);vU=aN.xy;vC=aC;vM=aM;gl_Position=uM*vec4(aP,1.);}`;
+  const FS=`precision highp float;varying vec3 vN,vC;varying float vM;varying vec2 vU;uniform vec3 uC,uV;uniform float uA;
+vec3 env(vec3 r){float s=smoothstep(-.15,.75,r.z);vec3 c=mix(vec3(.2,.21,.23),vec3(.82,.88,.96),s);c+=smoothstep(.8,.93,dot(r,normalize(vec3(-.45,.3,.8))))*1.1;return c;}
+void main(){
+ if(vM>3.5){float d=length(vU);gl_FragColor=vec4(0.,0.,0.,smoothstep(1.,.35,d)*.42*uA);return;}
+ vec3 N=normalize(vN),L=normalize(vec3(-.4,.35,.85)),R=reflect(-uV,N);
+ float df=max(dot(N,L),0.),am=.44+.1*N.z,fr=pow(1.-max(dot(N,uV),0.),4.);vec3 c;
+ if(vM<.5){vec3 b=vC*uC;b*=b;c=b*(am+.42*df)*.93+env(R)*(.035+.35*fr)*.6+pow(max(dot(R,L),0.),60.)*.35;}
+ else if(vM<1.5){c=vC*vC+env(R)*(.1+.55*fr);}
+ else if(vM<2.5){vec3 b=vC*vC;c=b*(am+.45*df)*.95;}
+ else c=vC;
+ c=pow(clamp(c,0.,1.),vec3(1./2.));gl_FragColor=vec4(c*uA,uA);}`;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
+  const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+  const A=[["aP",3,0],["aN",3,12],["aC",3,24],["aM",1,36]].map(([n,s,o])=>[gl.getAttribLocation(p,n),s,o]),U={};
+  for(const n of ["uM","uR","uC","uV","uA"])U[n]=gl.getUniformLocation(p,n);
+  const cache={};
+  const mesh=k=>cache[k]||(cache[k]=(()=>{const g=k==="_a"?{data:Geo.arrow()}:k==="_s"?{data:Geo.shadow()}:Geo.build(k),b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,g.data,gl.STATIC_DRAW);return{b,n:g.data.length/10,L:g.L,H:g.H}})());
+  const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
+  function draw(k,M,ang,col,al){const g=mesh(k);gl.bindBuffer(gl.ARRAY_BUFFER,g.b);for(const [l,s,o] of A)if(l>=0)gl.vertexAttribPointer(l,s,gl.FLOAT,false,40,o);
+    gl.uniformMatrix4fv(U.uM,false,new Float32Array(M));gl.uniform2f(U.uR,Math.cos(ang),Math.sin(ang));gl.uniform3fv(U.uC,col);gl.uniform1f(U.uA,al);gl.drawArrays(gl.TRIANGLES,0,g.n)}
+  // items: {M (lokal meter -> clip), type, color, head (rad), arrow, alpha}
+  function frame(items,view,time){
+    gl.useProgram(p);for(const [l] of A)if(l>=0)gl.enableVertexAttribArray(l);
+    gl.uniform3fv(U.uV,view.dir);gl.disable(gl.CULL_FACE);gl.disable(gl.STENCIL_TEST);
+    gl.enable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.colorMask(true,true,true,true);
+    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthRange(0,1);gl.depthMask(true);gl.clearDepth(1);gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.depthMask(false);
+    for(const c of items){const g=mesh(c.type);draw("_s",mul(mul(c.M,rotZ(c.head)),trs(0,0,0,g.L*.36,g.L*.6,1)),0,[0,0,0],c.alpha)}
+    gl.depthMask(true);
+    for(const c of items){const g=mesh(c.type);draw(c.type,mul(c.M,rotZ(c.head)),c.head,rgb(c.color),c.alpha);
+      if(c.arrow){const a=-view.bearing+Math.sin(time*1.1+(c.seed||0))*.55,k=g.L*.25,z=g.H+.45+Math.sin(time*2.2+(c.seed||0))*.13;
+        draw("_a",mul(mul(c.M,trs(0,0,z,k,k,k)),rotZ(a)),a,rgb(c.arrow),c.alpha)}}
+    for(const [l] of A)if(l>=0)gl.disableVertexAttribArray(l);
+  }
+  return{frame,size:k=>mesh(k)};
+}
+const viewDir=(b,p)=>({bearing:b,dir:[-Math.sin(b)*Math.sin(p),-Math.cos(b)*Math.sin(p),Math.cos(p)]});
+
+/* ================= TILLSTÅND ================= */
+const $=i=>document.getElementById(i);
+const COLORS=[["#f4f5f6","Vit"],["#16181b","Svart"],["#8f959c","Silver"],["#4a4f56","Grå"],["#c3121f","Röd"],["#1f4fa8","Blå"],["#1f6b43","Grön"],["#e8b30c","Gul"],["#e2661a","Orange"]];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem("kk_"+k))??d}catch{return d}},set(k,v){try{localStorage.setItem("kk_"+k,JSON.stringify(v))}catch{}}};
+let me=store.get("me",null),code=store.get("code",""),sharing=store.get("share",true),styleId=store.get("style","ljus");
+const LIVE=!!FIREBASE.databaseURL,OLD=60e3,GONE=15*60e3;
+const cars=new Map();                 // id -> {n,m,c,lat,lng,h,s,t, x,y,hh, lab}
+let gps=null,uid="me",net=null,online=false,follow=null,map=null,R=null,skew=0;
+const now=()=>Date.now()+skew;
+const m0=location.hash.match(/g=([A-Z0-9]+)/i);if(m0){code=m0[1].toUpperCase();store.set("code",code)}
+let tT;function toast(s){$("toast").textContent=s;$("toast").hidden=false;clearTimeout(tT);tT=setTimeout(()=>$("toast").hidden=true,5000)}
+
+function dist(a,b,c,d){const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.hypot(x,y)*6371000}
+function bearing(a,b,c,d){const r=Math.PI/180;return(Math.atan2((d-b)*Math.cos(a*r),c-a)/r+360)%360}
+
+/* Tar emot en bil, både från nätet, demoläget och den egna GPS:en */
+function put(id,o){
+  let c=cars.get(id);
+  if(!c){c={x:o.lng,y:o.lat,hh:o.h||0,seed:Math.random()*6};c.lab=document.createElement("button");c.lab.className="lab"+(id===uid?" me":"");c.lab.onclick=()=>track(id);$("labels").append(c.lab);cars.set(id,c)}
+  Object.assign(c,o);c.fx=c.x;c.fy=c.y;c.t0=performance.now();
+  c.dur=id===uid?1000:4200;if(dist(c.y,c.x,c.lat,c.lng)>1500){c.fx=c.x=c.lng;c.fy=c.y=c.lat}
+  if(!Geo.T[c.m])c.m="sedan";if(!/^#[0-9a-f]{6}$/i.test(c.c))c.c="#8f959c";
+  c.lab.textContent=String(c.n||"?").slice(0,20);
+}
+function drop(id){const c=cars.get(id);if(!c)return;c.lab.remove();cars.delete(id);if(follow===id)follow=null}
+
+/* ================= GPS ================= */
+let watch=null;
+function startGPS(){
+  if(watch!==null)return;
+  if(!navigator.geolocation){toast("Telefonen ger ingen GPS-position till webbläsaren.");return}
+  watch=navigator.geolocation.watchPosition(p=>{
+    const {latitude:lat,longitude:lng,heading,speed}=p.coords;let h=gps?gps.h:0,s=speed||0;
+    if(heading!=null&&!isNaN(heading)&&s>1)h=heading;
+    else if(gps&&dist(gps.hl,gps.hg,lat,lng)>12)h=bearing(gps.hl,gps.hg,lat,lng);
+    const mv=!gps||dist(gps.hl,gps.hg,lat,lng)>12,first=!gps;
+    gps={lat,lng,h,s,hl:mv?lat:gps.hl,hg:mv?lng:gps.hg};
+    if(me)put(uid,{n:me.n,m:me.m,c:me.c,lat,lng,h,s,t:now()});
+    if(first){if(!LIVE)startDemo(lat,lng);track(uid)}
+    send();
+  },e=>{
+    if(e.code===1){toast("Tillåt platsinformation för sidan i webbläsaren, annars syns inte din bil.");watch=null}
+    if(!LIVE&&!demoOn)startDemo(59.3326,18.0649);
+  },{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
+}
+let lock=null;async function wake(){try{if(me&&document.visibilityState==="visible")lock=await navigator.wakeLock.request("screen")}catch{}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){wake();send(true)}});
+
+/* ================= NÄTVERK (Firebase) ================= */
+let last={t:0},sendT=null;
+function send(force){
+  if(!net||!me||!gps||!sharing)return;
+  const T=Date.now(),wait=4000-(T-last.t);
+  if(!force&&wait>0){if(!sendT)sendT=setTimeout(()=>{sendT=null;send()},wait);return}
+  if(!force&&last.lat!=null&&dist(last.lat,last.lng,gps.lat,gps.lng)<4&&T-last.t<20000)return;
+  last={t:T,lat:gps.lat,lng:gps.lng};
+  net.write({n:me.n,m:me.m,c:me.c,p:{a:+gps.lat.toFixed(5),o:+gps.lng.toFixed(5),h:Math.round(gps.h),s:Math.round(gps.s*3.6)}});
+}
+setInterval(()=>send(),20000);
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("kollegakartan:"+s)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+let fb=null;
+async function connect(){
+  if(!LIVE||!code)return;
+  try{
+    if(!fb){
+      const v="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
+      const [a,b,d]=await Promise.all([import(v+"app.js"),import(v+"auth.js"),import(v+"database.js")]);
+      const app=a.initializeApp(FIREBASE),u=await b.signInAnonymously(b.getAuth(app));
+      const mine=cars.has("me");if(mine)drop("me");uid=u.user.uid;fb={d,db:d.getDatabase(app)};
+      d.onValue(d.ref(fb.db,".info/connected"),s=>{online=!!s.val();if(online)send(true);ui()});
+      d.onValue(d.ref(fb.db,".info/serverTimeOffset"),s=>{skew=s.val()||0});
+    }
+    if(net)net.stop();
+    for(const id of [...cars.keys()])if(id!==uid)drop(id);
+    const {d,db}=fb,base=d.ref(db,"groups/"+await sha(code)+"/cars"),mineRef=d.child(base,uid);
+    const err=e=>{console.error(e);toast("Firebase nekade åtkomst. Kontrollera att reglerna är inklistrade och publicerade.")};
+    const on=s=>{const o=s.val();if(s.key===uid||!o||!o.p)return;const p=o.p;
+      if(now()-p.t>GONE){d.remove(s.ref).catch(()=>{});return}
+      put(s.key,{n:o.n,m:o.m,c:o.c,lat:p.a,lng:p.o,h:p.h||0,s:(p.s||0)/3.6,t:p.t});ui()};
+    const off=[d.onChildAdded(base,on,err),d.onChildChanged(base,on),d.onChildRemoved(base,s=>{if(s.key!==uid){drop(s.key);ui()}})];
+    net={write:o=>{o.p.t=d.serverTimestamp();d.set(mineRef,o).catch(err)},hide:()=>d.remove(mineRef).catch(err),stop:()=>{off.forEach(f=>f());d.remove(mineRef).catch(()=>{})}};
+    if(gps&&me)put(uid,{n:me.n,m:me.m,c:me.c,lat:gps.lat,lng:gps.lng,h:gps.h,s:gps.s,t:now()});
+    if(sharing)send(true);else net.hide();
+  }catch(e){console.error(e);toast("Kunde inte ansluta. Kontrollera nätet, Firebase-uppgifterna och att anonym inloggning är på.")}
+  ui();
+}
+
+/* ================= DEMO ================= */
+let demoOn=false;
+function startDemo(lat,lng){
+  if(demoOn)return;demoOn=true;
+  const D=[["Anna","suv",4,260,0],["Johan","skap",0,420,1.4],["Maria","liten",5,340,2.8],["Erik","lastbil",7,560,4],["Sara","kombi",1,480,5.2]];
+  let t=0;const step=()=>{t+=4;D.forEach(([n,m,c,r,a],i)=>{const w=a+t*9/r,k=111320;
+    put("d"+i,{n,m,c:COLORS[c][0],lat:lat+r*Math.cos(w)/k,lng:lng+r*Math.sin(w)/k/Math.cos(lat*Math.PI/180),h:(w*180/Math.PI+90)%360,s:9,t:now()})});ui()};
+  step();setInterval(step,4000);if(!gps&&map)showAll();
+}
+
+/* ================= KARTA ================= */
+const OF="https://tiles.openfreemap.org/styles/",ES="https://server.arcgisonline.com/ArcGIS/rest/services/";
+const ras=u=>({type:"raster",tiles:[ES+u+"/MapServer/tile/{z}/{y}/{x}"],tileSize:256,maxzoom:19,attribution:"© Esri, Maxar, Earthstar Geographics"});
+const STYLES={ljus:["Tesla ljus",OF+"positron"],mork:["Tesla mörk",OF+"dark"],
+  sat:["Satellit",{version:8,sources:{a:ras("World_Imagery"),b:ras("Reference/World_Transportation"),c:ras("Reference/World_Boundaries_and_Places")},layers:[{id:"a",type:"raster",source:"a"},{id:"b",type:"raster",source:"b",paint:{"raster-opacity":.75}},{id:"c",type:"raster",source:"c"}]}],
+  klassisk:["Klassisk",OF+"liberty"]};
+if(!STYLES[styleId])styleId="ljus";
+const merc=(lng,lat)=>[(lng+180)/360,(180-180/Math.PI*Math.log(Math.tan(Math.PI/4+lat*Math.PI/360)))/360];
+
+const layer={id:"bilar",type:"custom",renderingMode:"3d",
+  onAdd(m,gl){this.gl=gl;R=R||createRenderer(gl)},
+  render(gl,arg){
+    const mtx=arg.length?arg:arg.defaultProjectionData.mainMatrix,cv=map.getCanvas(),W=cv.clientWidth,H=cv.clientHeight,items=[];
+    const z=map.getZoom(),v=viewDir(map.getBearing()*Math.PI/180,map.getPitch()*Math.PI/180);
+    for(const [id,c] of cars){
+      const [x,y]=merc(c.x,c.y),k=1/(40075016.7*Math.cos(c.y*Math.PI/180)),mpp=40075016.7*Math.cos(c.y*Math.PI/180)/(512*2**z),g=R.size(c.m);
+      const s=k*Math.max(1.15,(z<12?52:66)*mpp/Math.min(g.L,5.4)),old=now()-c.t>OLD;     // bilen blir aldrig för liten
+      const M=mul(mtx,trs(x,y,0,s,-s,s));
+      items.push({M,type:c.m,color:c.c,head:-c.hh*Math.PI/180,arrow:id===uid?"#5b90ff":"#ff3a3d",alpha:old?.45:1,seed:c.seed});
+      const h=g.H+.75+g.L*.25*1.75,q=[M[8]*h+M[12],M[9]*h+M[13],M[11]*h+M[15]];
+      const vis=q[2]>0,px=(q[0]/q[2]+1)/2*W,py=(1-q[1]/q[2])/2*H;
+      c.lab.style.display=vis&&px>-90&&px<W+90&&py>-40&&py<H+60?"":"none";
+      c.lab.style.transform=`translate(${px.toFixed(1)}px,${py.toFixed(1)}px) translate(-50%,-100%)`;
+      c.lab.classList.toggle("old",old);
+    }
+    R.frame(items,v,performance.now()/1000);
+  }};
+
+let touching=false,lastF=0;
+function tick(ts){
+  requestAnimationFrame(tick);
+  if(!map||ts-lastF<30||document.hidden)return;lastF=ts;
+  for(const c of cars.values()){const u=Math.min(1,(ts-c.t0)/c.dur);c.x=c.fx+(c.lng-c.fx)*u;c.y=c.fy+(c.lat-c.fy)*u;
+    const d=((c.h-c.hh+540)%360)-180;c.hh+=d*.09}
+  const f=follow&&cars.get(follow);if(f&&!touching&&!map.isMoving())map.jumpTo({center:[f.x,f.y]});
+  if(cars.size)map.triggerRepaint();
+}
+function track(id){const c=cars.get(id);if(!c||!map)return;follow=id;map.easeTo({center:[c.x,c.y],zoom:Math.max(map.getZoom(),16.5),pitch:Math.max(map.getPitch(),52),duration:900});ui()}
+function showAll(){
+  follow=null;const a=[...cars.values()];if(!a.length||!map){toast("Inga bilar att visa än.");return}
+  const b=new maplibregl.LngLatBounds();a.forEach(c=>b.extend([c.lng,c.lat]));
+  const s=Math.min(innerWidth,innerHeight);map.fitBounds(b,{padding:{top:s*.3,bottom:Math.min(innerHeight*.28,200),left:s*.14,right:s*.18},maxZoom:16.5,pitch:45,duration:900});ui();
+}
+function initMap(){
+  if(!window.maplibregl){toast("Kartan kunde inte laddas. Kontrollera nätet och ladda om.");return}
+  map=new maplibregl.Map({container:"map",style:STYLES[styleId][1],center:[15.5,59.5],zoom:4.6,pitch:50,minPitch:30,maxPitch:70,antialias:true,attributionControl:false});
+  map.addControl(new maplibregl.AttributionControl({compact:true}),"bottom-right");
+  map.on("style.load",()=>{
+    if(styleId==="ljus")for(const l of map.getStyle().layers)try{if(l.type==="fill"&&/water/.test(l.id))map.setPaintProperty(l.id,"fill-color","#cdd7de")}catch{}
+    if(!map.getLayer("bilar"))map.addLayer(layer);
+  });
+  map.on("webglcontextrestored",()=>{R=createRenderer(map.getCanvas().getContext("webgl2")||map.getCanvas().getContext("webgl"))});
+  map.on("dragstart",()=>{if(follow){follow=null;ui()}});
+  const cv=map.getCanvasContainer();cv.addEventListener("touchstart",()=>touching=true,{passive:true});for(const e of ["touchend","touchcancel"])cv.addEventListener(e,x=>touching=x.touches.length>0);
+  requestAnimationFrame(tick);
+}
+
+/* ================= GRÄNSSNITT ================= */
+function ago(t){const s=(now()-t)/1000;return s<60?"nu":Math.round(s/60)+" min sedan"}
+function ui(){
+  const a=[...cars].filter(([i])=>i!==uid);
+  $("dot").className=LIVE&&online&&code?"on":"";$("stat").textContent=!LIVE?"Demoläge":!code?"Ingen företagskod":online?"Ansluten":"Ansluter";
+  $("ptitle").textContent=a.length===1?"1 kollega på kartan":a.length+" kollegor på kartan";
+  $("sw").setAttribute("aria-checked",sharing);$("shTxt").textContent=sharing?"Kollegorna ser mig":"Jag är dold";
+  $("bMe").classList.toggle("on",follow===uid&&cars.has(uid));
+  if($("panel").classList.contains("open")){
+    const L=$("list");L.textContent="";
+    if(!a.length){const p=document.createElement("p");p.className="hint";p.style.padding="0 18px 12px";p.textContent="Ingen kollega är synlig just nu. Bjud in dem via bilknappen uppe till höger.";L.append(p)}
+    a.sort((p,q)=>p[1].n.localeCompare(q[1].n,"sv")).forEach(([id,c])=>{
+      const r=document.createElement("button");r.className="row";const i=document.createElement("i");i.style.background=c.c;
+      const s=document.createElement("span"),b=document.createElement("b"),k=document.createElement("small");b.textContent=c.n;
+      const d=gps?dist(gps.lat,gps.lng,c.lat,c.lng):null;k.textContent=Geo.T[c.m].namn+(d==null?"":", "+(d<1000?Math.round(d/10)*10+" m bort":(d/1000).toFixed(d<1e4?1:0).replace(".",",")+" km bort"));
+      s.append(b,k);const e=document.createElement("em");e.textContent=now()-c.t>OLD?ago(c.t):Math.round(c.s*3.6)+" km/h";r.append(i,s,e);r.onclick=()=>track(id);L.append(r)});
+  }
+  document.documentElement.style.setProperty("--ph",$("panel").offsetHeight+"px");
+}
+setInterval(()=>{for(const [id,c] of cars)if(id!==uid&&now()-c.t>GONE)drop(id);ui()},5000);
+$("phead").onclick=()=>{const o=$("panel").classList.toggle("open");$("phead").setAttribute("aria-expanded",o);ui()};
+$("sw").onclick=()=>{sharing=!sharing;store.set("share",sharing);if(net)sharing?send(true):net.hide();ui()};
+$("bMe").onclick=()=>{if(cars.has(uid))track(uid);else{startGPS();toast("Väntar på GPS-position.")}};
+$("bAll").onclick=showAll;$("bSet").onclick=()=>openSetup();
+$("bStyle").onclick=()=>$("styles").hidden=!$("styles").hidden;
+function dark(){document.body.classList.toggle("dark",styleId==="mork")}
+for(const [k,[n]] of Object.entries(STYLES)){const b=document.createElement("button");b.textContent=n;b.setAttribute("aria-pressed",k===styleId);
+  b.onclick=()=>{styleId=k;store.set("style",k);[...$("styles").children].forEach(x=>x.setAttribute("aria-pressed",x===b));$("styles").hidden=true;dark();map&&map.setStyle(STYLES[k][1],{diff:false})};$("styles").append(b)}
+dark();
+
+/* Inställningar med roterande förhandsvisning */
+let edit,PR=null;
+function openSetup(){
+  edit={n:"",m:"suv",c:COLORS[0][0],...me};$("name").value=edit.n;$("code").value=code;$("grp").hidden=!LIVE;$("setup").hidden=false;pick();
+  requestAnimationFrame(preview);
+}
+function pick(){
+  [...$("types").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===edit.m));
+  let hit=false;[...$("cols").querySelectorAll("button")].forEach(b=>{const o=b.dataset.k===edit.c;hit=hit||o;b.setAttribute("aria-pressed",o)});
+  $("cols").lastChild.setAttribute("aria-pressed",!hit);
+}
+for(const k in Geo.T){const b=document.createElement("button");b.type="button";b.dataset.k=k;b.textContent=Geo.T[k].namn;b.onclick=()=>{edit.m=k;pick()};$("types").append(b)}
+for(const [h,n] of COLORS){const b=document.createElement("button");b.type="button";b.dataset.k=h;b.style.background=h;b.setAttribute("aria-label",n);b.onclick=()=>{edit.c=h;pick()};$("cols").append(b)}
+{const l=document.createElement("label"),i=document.createElement("input");i.type="color";i.value="#7a2fb0";i.setAttribute("aria-label","Egen färg");i.oninput=()=>{edit.c=i.value;pick()};l.append(i);$("cols").append(l)}
+function preview(ts){
+  if($("setup").hidden)return;requestAnimationFrame(preview);
+  const c=$("prev"),d=Math.min(2,devicePixelRatio||1),w=c.clientWidth*d|0,h=c.clientHeight*d|0;if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  const gl=preview.gl||(preview.gl=c.getContext("webgl",{antialias:true,alpha:true}));if(!gl)return;PR=PR||createRenderer(gl);
+  gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  const g=PR.size(edit.m),p=1.2,top=g.H+.6+g.L*.25*1.75,D=Math.max(g.L*1.95/Math.min(1.5,w/h),top*2.3),f=1/Math.tan(.3),n=1,F=80;
+  const P=[f*h/w,0,0,0,0,f,0,0,0,0,(F+n)/(n-F),-1,0,0,2*F*n/(n-F),0],cp=Math.cos(p),sp=Math.sin(p);
+  const RX=[1,0,0,0,0,cp,-sp,0,0,sp,cp,0,0,0,0,1];
+  const M=mul(mul(mul(P,trs(0,0,-D,1,1,1)),RX),trs(0,0,-top*.47,1,1,1));
+  PR.frame([{M,type:edit.m,color:edit.c,head:ts/2600+2.4,arrow:"#5b90ff",alpha:1}],viewDir(0,p),ts/1000);
+}
+const clean=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,"");
+$("newCode").onclick=()=>{const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";$("code").value=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>A[b%32]).join("")};
+$("invite").onclick=async()=>{const k=clean($("code").value);if(k.length<12){toast("Skapa en kod först.");return}
+  const url=location.href.split("#")[0]+"#g="+k;try{if(navigator.share)await navigator.share({title:"Tracker",url});else{await navigator.clipboard.writeText(url);toast("Länken är kopierad.")}}catch(e){if(e.name!=="AbortError")prompt("Kopiera länken:",url)}};
+$("setup").firstElementChild.onsubmit=e=>{
+  e.preventDefault();const n=$("name").value.trim();if(!n){$("name").focus();return}
+  const k=clean($("code").value);if(LIVE&&k.length<12){toast("Företagskoden ska ha 12 tecken. Skapa en ny eller använd länken du fått.");$("code").focus();return}
+  const chg=LIVE&&(k!==code||!net);me={n,m:edit.m,c:edit.c};store.set("me",me);if(LIVE){code=k;store.set("code",code)}
+  $("setup").hidden=true;if(gps)put(uid,{...me,lat:gps.lat,lng:gps.lng,h:gps.h,s:gps.s,t:now()});
+  startGPS();wake();chg?connect():send(true);ui();
+};
+
+initMap();ui();
+if(me&&(!LIVE||code)){startGPS();wake();connect()}else openSetup();
+</script>
+</body>
+</html>
