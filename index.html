@@ -165,6 +165,7 @@ function draw(){
   setScale([40, 60, 80].find(x => Math.max(top, knots || 0) <= x) || 120); // skalan växer med farten
   const f = Math.min(1, (knots || 0)/scale);
   $('speed').textContent = knots === null ? '–' : num(knots, 1);
+  $('speed').setAttribute('font-size', knots >= 9.95 ? 98 : 120); // tvåsiffrig fart ska inte täcka skalan
   $('val').style.strokeDashoffset = 100 - f*100;
   $('val').style.opacity = f > 0.002 ? 1 : 0;
   $('needle').style.transform = `rotate(${-135 + f*270}deg)`;
