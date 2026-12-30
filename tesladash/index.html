@@ -249,7 +249,7 @@ button[hidden]{display:none!important}
  </section>
  <div class="zoom"><button id="zin" aria-label="Zooma in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Zooma ut"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
  <div class="ctl"><button id="dir">Färdriktning</button><button id="set">Inställningar</button><button id="demo">Demo</button></div>
- <div class="att">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · OpenMapTiles · OpenFreeMap</div>
+ <div class="att">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · OpenMapTiles · OpenFreeMap<span id="attk"></span></div>
 </div>
 <dialog id="dlg">
  <h2>Inställningar</h2>
@@ -259,6 +259,7 @@ button[hidden]{display:none!important}
   <div class="rad fargrad"><span>Modell</span><div class="val brett" data-k="modell"><button data-v="3">Model 3</button><button data-v="Y">Model Y</button><button data-v="H">Husbil</button></div></div>
   <div class="rad fargrad" id="fargrad"><span>Färg<small id="fargnamn"></small></span><div class="farger" id="farger"></div></div>
  </div>
+ <div class="rad"><span>Karta</span><div class="val" data-k="karta"><button data-v="karta">Karta</button><button data-v="sat">Satellit</button></div></div>
  <div class="rad"><span>Utseende</span><div class="val" data-k="theme"><button data-v="auto">Auto</button><button data-v="light">Ljust</button><button data-v="dark">Mörkt</button></div></div>
  <label class="rad"><span>Navigation<small>Sök adress och få vägvisning med pilar</small></span><input type="checkbox" id="navPa"></label>
  <label class="rad"><span>Röst<small>Läser upp svängarna på svenska</small></span><input type="checkbox" id="rost"></label>
@@ -469,12 +470,24 @@ setInterval(() => {
 }, 1000);
 
 /* ---------- Karta ---------- */
-let symbol = store.get('symbol', 'bil');
+let symbol = store.get('symbol', 'bil'), karta = store.get('karta', 'karta'), stilNu = '';
 let map = null, isDark = null, zoomAdj = store.get('zoom', 0), north = store.get('north', false), want = store.get('theme', 'auto'), styleNo = 0;
 const LJUS = {background:'#eceef0', water:'#c3d6e4', minor:'#ffffff', major:'#ffffff', motorway:'#ffffff', casing:'#cfd3d8', building:'#e1e3e6', text:'#4a4d52', halo:'#eceef0'};
 const MORK = {background:'#1b1d20', water:'#13222f', minor:'#34373c', major:'#464a51', motorway:'#565b64', casing:'#1b1d20', building:'#24262a', text:'#b4b8be', halo:'#1b1d20'};
 async function style(dark){
-  const s = await (await fetch('https://tiles.openfreemap.org/styles/' + (dark ? 'dark' : 'positron'))).json(), c = dark ? MORK : LJUS;
+  const sat = karta === 'sat', s = await (await fetch('https://tiles.openfreemap.org/styles/' + (dark || sat ? 'dark' : 'positron'))).json(), c = dark ? MORK : LJUS;
+  if (sat){ // flygbild i botten, tunna genomskinliga vägar och namn ovanpå
+    s.sources.sat = {type:'raster', tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize:256, maxzoom:17};
+    s.layers = s.layers.filter(l => l.type === 'symbol' || l.type === 'line' && /^highway/.test(l.id) && !/casing|path|subtle/.test(l.id));
+    for (const l of s.layers){
+      const p = l.paint = l.paint || {};
+      if (l.type === 'line'){ p['line-color'] = '#ffffff'; p['line-opacity'] = /minor/.test(l.id) ? .16 : .3; continue; }
+      if (JSON.stringify(l.layout?.['text-field'] || '').includes('name_en')) l.layout['text-field'] = ['get', 'name'];
+      p['text-color'] = '#ffffff'; p['text-halo-color'] = '#000000b0'; p['text-halo-width'] = 1.6; if (/highway.name/.test(l.id)) l.layout['text-size'] = 14;
+    }
+    s.layers.unshift({id:'background', type:'background', paint:{'background-color':'#20262a'}}, {id:'sat', type:'raster', source:'sat', paint:{'raster-brightness-max':dark ? .62 : 1, 'raster-saturation':dark ? -.25 : 0}});
+    return s;
+  }
   for (const l of s.layers){
     const p = l.paint = l.paint || {};
     if (l.type === 'background') p['background-color'] = c.background;
@@ -496,8 +509,8 @@ async function theme(){
     const de = -23.44*Math.cos(360/365*(day+10)*R), ha = (d.getUTCHours()+d.getUTCMinutes()/60-12)*15+lo;
     dark = Math.asin(Math.sin(la*R)*Math.sin(de*R)+Math.cos(la*R)*Math.cos(de*R)*Math.cos(ha*R))/R < -2;
   }
-  if (dark === isDark) return;
-  isDark = dark; document.body.classList.toggle('dark', dark);
+  const stil = dark + karta; if (stil === stilNu) return;
+  stilNu = stil; isDark = dark; $('attk').textContent = karta === 'sat' ? ' · Bild: Esri, Maxar' : ''; document.body.classList.toggle('dark', dark);
   if (!window.maplibregl) return say('Kartan kunde inte laddas', true);
   const no = ++styleNo;
   try {
@@ -505,7 +518,7 @@ async function theme(){
     if (map) return map.setStyle(s, {diff:false});
     map = new maplibregl.Map({container:'map', style:s, center:last ? [last.lon, last.lat] : [11.97, 57.7], zoom:last ? 15 : 11, pitch:last && !north ? 50 : 0, interactive:false, attributionControl:false, fadeDuration:0, maxPitch:60});
     map.on('resize', place); map.on('style.load', ritaRutt); kamMarks(); ritaRutt(); if (last) drive(last, true);
-  } catch(e){ isDark = null; if (!last) say('Kartan kunde inte laddas', true); }
+  } catch(e){ stilNu = ''; if (!last) say('Kartan kunde inte laddas', true); }
 }
 function pad(){ const b = $('mapbox').getBoundingClientRect(), wide = innerWidth > innerHeight; return {left:wide ? b.width*.24 : 0, right:0, bottom:wide || north ? 0 : b.height*.02, top:b.height*(north ? 0 : wide ? (innerHeight < 500 ? .2 : .38) : .1)}; }
 function place(){
@@ -582,7 +595,8 @@ function ritaRutt(){
     const k = map.getSource('rutt');
     if (k) k.setData(linje());
     else if (n){
-      const fore = map.getStyle().layers.find(l => l.type === 'symbol')?.id, w = f => ['interpolate', ['linear'], ['zoom'], 8, 4*f, 14, 7*f, 18, 16*f], lay = {'line-cap':'round', 'line-join':'round'};
+      const la = map.getStyle().layers, fore = la[la.findLastIndex(l => l.type === 'line' && /^(highway|railway)/.test(l.id))+1]?.id, // ovanpå vägarna, under namnen
+        w = f => ['interpolate', ['linear'], ['zoom'], 8, 4*f, 14, 7*f, 18, 16*f], lay = {'line-cap':'round', 'line-join':'round'};
       map.addSource('rutt', {type:'geojson', data:linje()});
       map.addLayer({id:'rutt-kant', type:'line', source:'rutt', layout:lay, paint:{'line-color':isDark ? '#0d2a66' : '#ffffff', 'line-width':w(1.5)}}, fore);
       map.addLayer({id:'rutt', type:'line', source:'rutt', layout:lay, paint:{'line-color':isDark ? '#4d8bff' : '#2f6df0', 'line-width':w(1)}}, fore);
@@ -734,11 +748,11 @@ malaBil();
 function visaVal(){
   $('bilval').hidden = symbol === 'pil'; $('fargnamn').textContent = farg; $('fargrad').hidden = modell === 'H'; $('husmatt').hidden = modell !== 'H' || !navPa; $('mh').value = matt.h; $('mb').value = matt.b; $('ml').value = matt.l; $('mv').value = matt.v; $('navPa').checked = navPa; $('rost').checked = rost; $('rost').disabled = !navPa;
   for (const b of $('farger').children){ b.classList.toggle('sel', b.dataset.f === farg); b.setAttribute('aria-pressed', b.dataset.f === farg); }
-  for (const v of document.querySelectorAll('.val')) for (const b of v.children){ const on = b.dataset.v === {symbol, modell, theme:want}[v.dataset.k]; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); }
+  for (const v of document.querySelectorAll('.val')) for (const b of v.children){ const on = b.dataset.v === {symbol, modell, karta, theme:want}[v.dataset.k]; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); }
   $('kamPa').checked = kamPa; $('kamLjud').checked = kamLjud; $('kamLjud').disabled = !kamPa;
 }
 document.querySelectorAll('.val button').forEach(b => b.onclick = () => {
-  const k = b.parentNode.dataset.k; if (k === 'symbol') symbol = b.dataset.v; else if (k === 'modell') modell = b.dataset.v; else want = b.dataset.v;
+  const k = b.parentNode.dataset.k; if (k === 'symbol') symbol = b.dataset.v; else if (k === 'modell') modell = b.dataset.v; else if (k === 'karta') karta = b.dataset.v; else want = b.dataset.v;
   store.set(k, b.dataset.v); malaBil(); visaVal(); place(); theme();
 });
 $('kamPa').onchange = e => { kamPa = e.target.checked; store.set('kamera', kamPa); if (!kamPa) $('cam').hidden = true; kamMarks(); visaVal(); };
