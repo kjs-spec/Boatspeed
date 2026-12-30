@@ -498,7 +498,7 @@ for(const [h,n] of COLORS){const b=document.createElement("button");b.type="butt
 function preview(ts){
   if($("setup").hidden)return;requestAnimationFrame(preview);
   const c=$("prev"),d=Math.min(2,devicePixelRatio||1),w=c.clientWidth*d|0,h=c.clientHeight*d|0;if(c.width!==w||c.height!==h){c.width=w;c.height=h}
-  const gl=preview.gl||(preview.gl=c.getContext("webgl",{antialias:true,alpha:true}));if(!gl)return;PR=PR||createRenderer(gl);
+  const gl=preview.gl||(preview.gl=c.getContext("webgl",{antialias:true,alpha:true}));if(!gl){c.hidden=true;return}PR=PR||createRenderer(gl);
   gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
   const g=PR.size(edit.m),p=1.2,top=g.H+.6+g.L*.25*1.75,D=Math.max(g.L*1.95/Math.min(1.5,w/h),top*2.3),f=1/Math.tan(.3),n=1,F=80;
   const P=[f*h/w,0,0,0,0,f,0,0,0,0,(F+n)/(n-F),-1,0,0,2*F*n/(n-F),0],cp=Math.cos(p),sp=Math.sin(p);
@@ -518,7 +518,8 @@ $("setup").firstElementChild.onsubmit=e=>{
   startGPS();wake();chg?connect():send(true);ui();
 };
 
-initMap();ui();
+try{initMap()}catch(e){console.error(e);map=null;toast(/webgl/i.test(e.message+e.type)?"Webbläsaren saknar 3D-stöd (WebGL). Prova Chrome eller Safari.":"Kartan startade inte: "+e.message)}
+ui();
 if(me&&(!LIVE||code)){startGPS();wake();connect()}else openSetup();
 </script>
 </body>
