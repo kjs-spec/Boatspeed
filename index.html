@@ -46,6 +46,10 @@ body.natt #start{color:#ff9a8c}
 .over{position:absolute;z-index:900;left:12px;right:64px;top:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
 .over>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:16px;font-weight:500}
 #status.warn{color:var(--hot)}
+.over>div[hidden]{display:none}
+#depth small{color:var(--lab);font-size:14px}
+#map .leaflet-popup-content-wrapper,#map .leaflet-popup-tip{background:var(--card);color:var(--ink)}
+#map .leaflet-popup-content{font-size:17px}
 #time{font-variant-numeric:tabular-nums}
 #map .leaflet-bar{border:0}
 #map .leaflet-bar a{width:44px;height:44px;line-height:44px;background:var(--card);color:var(--ink);border-color:var(--line)}
@@ -59,8 +63,7 @@ dialog h2{margin:0 0 14px;font-size:24px;font-weight:600}
 dialog p{margin:12px 0;color:var(--lab);line-height:1.45}
 dialog button{min-height:50px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 dialog button.sel{border:2px solid var(--accent)}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-dialog input{width:100%;min-height:50px;margin:6px 0 10px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:17px monospace}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .trip{border-top:1px solid var(--line);padding:14px 0}
 .trip b{display:block;font-weight:600}
 .trip span{color:var(--lab)}
@@ -108,25 +111,22 @@ dialog input{width:100%;min-height:50px;margin:6px 0 10px;padding:0 12px;border:
   </div>
  </section>
  <section class="mapw"><div id="nomap">Kartan kunde inte laddas. Farten fungerar ändå.</div><div id="map"></div>
-  <div class="over"><div id="status" role="status">Tryck Start för att logga en tur</div><div id="time">0 h 0 min</div></div></section>
+  <div class="over"><div id="status" role="status">Tryck Start för att logga en tur</div><div id="time">0 h 0 min</div><div id="depth" hidden></div></div></section>
 </div>
 
 <dialog id="mapDlg">
  <h2>Karta</h2>
  <div class="opts">
   <button data-map="sea">Karta med sjömärken</button><button data-map="sat">Satellit</button>
-  <button data-map="groad">Google Maps</button><button data-map="ghyb">Google satellit</button>
+  <button data-map="djup">Djupkarta</button>
  </div>
- <p>Google Maps kräver en egen API-nyckel från Google Cloud. Begränsa nyckeln till din webbadress. Den sparas bara i den här webbläsaren.</p>
- <label>Google API-nyckel<input id="key" autocomplete="off" spellcheck="false"></label>
- <button id="saveKey">Spara nyckel</button>
- <p>Kartan är inget officiellt sjökort. Navigera inte efter den.</p>
+ <p>Djupkartan visar ungefärligt djup från EMODnet: rött är grundast, gult och grönt djupare. Tryck på kartan för att se djupet där. Stenar och små grund kan saknas helt.</p>
+ <p>Ingen av kartorna är ett officiellt sjökort. Navigera inte efter dem.</p>
  <button class="close">Stäng</button>
 </dialog>
 <dialog id="logDlg"><h2>Färdlogg</h2><div id="trips"></div><button class="close">Stäng</button></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/leaflet.gridlayer.googlemutant@0.14.1/dist/Leaflet.GoogleMutant.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const store = {
@@ -262,6 +262,7 @@ function stop(){
   if (watchId !== null) navigator.geolocation.clearWatch(watchId);
   clearInterval(demoTimer); watchId = null; last = null; knots = null; head = null;
   if (lock) lock.release();
+  $('depth').hidden = true; depthAt = null;
   label();
   trip.end = Date.now();
   if (was === 'demo') say('Demo avslutad, inget sparat');
@@ -274,7 +275,7 @@ function stop(){
 }
 
 /* ---------- Karta ---------- */
-let map = null, base = null, line = null, halo = null, boat = null, follow = true, mapType = store.get('map', 'sea'), gLoading = false;
+let map = null, base = null, line = null, halo = null, boat = null, follow = true, mapType = store.get('map', 'sea');
 function initMap(){
   if (!window.L) return;
   $('nomap').remove();
@@ -285,37 +286,53 @@ function initMap(){
   line = L.polyline([], {weight:5}).addTo(map);
   map.on('dragstart', () => follow = false);
   new ResizeObserver(() => map.invalidateSize()).observe($('map'));
+  map.on('click', async e => {
+    if (mapType !== 'djup') return;
+    const pop = L.popup().setLatLng(e.latlng).setContent('Hämtar djup …').openOn(map);
+    pop.setContent(await depth(e.latlng.lat, e.latlng.wrap().lng) + '<br><small>Ungefärligt, ej för navigation</small>');
+  });
   setMap(mapType);
 }
+const SJO = () => L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', {maxZoom:19, maxNativeZoom:18, attribution:'© OpenSeaMap'});
+const OSM = () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'});
+const KARTOR = {
+  sea: () => [OSM(), SJO()],
+  sat: () => [L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, maxNativeZoom:17, attribution:'© Esri, Maxar'})],
+  djup: () => [OSM(), L.tileLayer.wms('https://ows.emodnet-bathymetry.eu/wms', {layers:'emodnet:mean_multicolour', format:'image/png', transparent:true, opacity:.6, maxZoom:19, attribution:'Djup: EMODnet Bathymetry'}), SJO()]
+};
 function setMap(t){
   if (!map) return;
-  const google = t[0] === 'g';
-  if (google && !store.get('key', '')){ say('Lägg in en Google-nyckel under Karta', true); t = 'sea'; }
-  else if (google && !L.gridLayer.googleMutant){ say('Google Maps kunde inte laddas', true); t = 'sea'; }
+  if (!KARTOR[t]) t = 'sea';
   if (base) base.remove();
-  if (t === 'sea') base = L.layerGroup([
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'}),
-    L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', {maxZoom:18, attribution:'© OpenSeaMap'})]);
-  else if (t === 'sat') base = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, maxNativeZoom:17, attribution:'© Esri, Maxar'});
-  else {
-    if (!gLoading){
-      gLoading = true; const s = document.createElement('script');
-      window.gReady = () => {};
-      s.src = 'https://maps.googleapis.com/maps/api/js?v=weekly&loading=async&callback=gReady&key=' + encodeURIComponent(store.get('key', ''));
-      s.onerror = () => { gLoading = false; s.remove(); setMap('sea'); say('Google Maps kunde inte laddas', true); };
-      document.head.append(s);
-    }
-    base = L.gridLayer.googleMutant({type: t === 'groad' ? 'roadmap' : 'hybrid', maxZoom:20});
-  }
-  base.addTo(map); mapType = t; store.set('map', t);
+  base = L.layerGroup(KARTOR[t]()).addTo(map);
+  mapType = t; store.set('map', t); map.closePopup();
   document.querySelectorAll('[data-map]').forEach(b => b.classList.toggle('sel', b.dataset.map === t));
+  depthAt = null; $('depth').hidden = true;
+  if (t === 'djup' && last) boatDepth(last);
 }
-window.gm_authFailure = () => { setMap('sea'); say('Google godkände inte nyckeln', true); };
+/* Ungefärligt djup från EMODnet, medelvärde för en ruta på cirka 100 meter */
+async function depth(lat, lon){
+  try {
+    const res = await fetch(`https://rest.emodnet-bathymetry.eu/depth_sample?geom=POINT(${lon.toFixed(5)}%20${lat.toFixed(5)})`, {signal:AbortSignal.timeout(10000)});
+    if (!res.ok) return 'Djupet kunde inte hämtas';
+    const txt = await res.text(), z = txt ? JSON.parse(txt)?.avg : null;
+    return typeof z !== 'number' || z >= 0 ? 'Inget djup här' : z > -1 ? 'Under 1 m' : 'Ca ' + Math.round(-z) + ' m djupt';
+  } catch(e){ return 'Djupet kunde inte hämtas'; }
+}
+let depthAt = null, depthTime = 0;
+async function boatDepth(p){ // frågar högst var femte sekund och bara när båten flyttat sig
+  if (mapType !== 'djup' || Date.now()-depthTime < 5000 || (depthAt && metres(depthAt, p) < 40)) return;
+  depthAt = p; depthTime = Date.now();
+  const txt = await depth(p.lat, p.lon);
+  if (mapType !== 'djup' || !mode) return;
+  if (txt.includes('kunde')) depthAt = null;
+  $('depth').innerHTML = txt + ' <small>ungefärligt, ej för navigation</small>'; $('depth').hidden = false;
+}
 function showTrack(segs){ if (map){ const l = segs.map(s => s.map(p => [p[0], p[1]])); halo.setLatLngs(l); line.setLatLngs(l); } }
 function showBoat(p){
   if (!map) return;
   if (!boat) boat = L.marker([p.lat, p.lon], {interactive:false, icon:L.divIcon({className:'', iconSize:[46,46], html:'<svg class="boat" viewBox="-23 -23 46 46" width="46" height="46"><path d="M0-20C9-9 10 4 8 17H-8C-10 4-9-9 0-20Z" fill="#fff" stroke="#000" stroke-width="2.5"/><path d="M0-10V9" stroke="#c22" stroke-width="3"/></svg>'})}).addTo(map);
-  boat.setLatLng([p.lat, p.lon]);
+  boat.setLatLng([p.lat, p.lon]); boatDepth(p);
   if (head !== null) boat.getElement().querySelector('svg').style.transform = `rotate(${head}deg)`;
   if (follow) map.setView([p.lat, p.lon], Math.max(map.getZoom(), 15), {animate:false});
 }
@@ -351,11 +368,10 @@ $('demo').onclick = () => { if (mode === 'demo') stop(); else if (mode) say('Sto
 $('follow').onclick = () => { follow = true; if (map && last) showBoat(last); else if (map && line.getLatLngs().flat().length) map.fitBounds(line.getBounds(), {padding:[40,40]}); };
 $('light').onclick = () => theme({'':'dag', dag:'natt', natt:''}[document.body.className] ?? '');
 $('full').onclick = async () => { try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch(e){ say('Helskärm stöds inte här', true); } };
-$('mapBtn').onclick = () => { $('key').value = store.get('key', ''); $('mapDlg').showModal(); };
+$('mapBtn').onclick = () => $('mapDlg').showModal();
 $('logBtn').onclick = () => { listTrips(); $('logDlg').showModal(); };
 document.querySelectorAll('.close').forEach(b => b.onclick = () => b.closest('dialog').close());
-document.querySelectorAll('[data-map]').forEach(b => b.onclick = () => { setMap(b.dataset.map); if (mapType === b.dataset.map) $('mapDlg').close(); else $('key').focus(); });
-$('saveKey').onclick = () => { store.set('key', $('key').value.trim()); if (gLoading) return location.reload(); setMap($('key').value.trim() ? 'groad' : 'sea'); $('mapDlg').close(); };
+document.querySelectorAll('[data-map]').forEach(b => b.onclick = () => { setMap(b.dataset.map); $('mapDlg').close(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden){ if (mode === 'gps') store.set('cur', trip); } else if (mode) awake(); });
 setInterval(() => { if (mode === 'gps' && Date.now()-lastFix > 8000 && last) lose('Ingen ny GPS-signal …'); else if (mode) draw(); }, 1000);
 
@@ -367,6 +383,7 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent 
 addEventListener('appinstalled', () => { $('install').hidden = true; say('Knopmätaren är installerad'); });
 $('install').onclick = async () => { const e = installEvent; installEvent = null; $('install').hidden = true; if (e) await e.prompt(); };
 
+store.del('key'); // tidigare Google-nyckel används inte längre
 initMap(); theme(store.get('ljus', '')); draw();
 const cur = store.get('cur', null); // Räddar en tur om sidan stängdes mitt i
 if (cur && archive(cur) !== false){ store.del('cur'); if (hasTrack(cur)) say('Förra turen räddades till Logg'); }
