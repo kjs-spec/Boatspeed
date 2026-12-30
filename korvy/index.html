@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121315">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Körvy">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<title>Körvy</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+:root{--bg:#f4f5f6;--bg0:#f4f5f600;--ink:#171a20;--lab:#5c5e62;--line:#d9dbde;--btn:#ffffffeb;--blue:#3067e8;--red:#d31f2b}
+body.dark{--bg:#121315;--bg0:#12131500;--ink:#f2f3f4;--lab:#a2a5aa;--line:#303236;--btn:#26282cf0;--blue:#5b8cff;--red:#ff5a5f}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Inter,Roboto,Arial,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;transition:background .6s}
+.view{position:relative;height:100dvh}
+#mapbox{position:absolute;inset:0 0 0 30%}
+#map{position:absolute;inset:0}
+.fade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,var(--bg) 0,var(--bg0) 42%),linear-gradient(to top,var(--bg) 0,var(--bg0) 14%),linear-gradient(to bottom,var(--bg) 0,var(--bg0) 22%)}
+#car{position:absolute;width:58px;height:58px;margin:-29px;transition:transform .6s;display:none}
+.panel{position:absolute;inset:0 56% 0 0;padding:clamp(18px,4vh,40px) 0 clamp(18px,4vh,40px) clamp(24px,3.4vw,56px);display:flex;flex-direction:column}
+#status{font-size:18px;color:var(--lab);min-height:26px}
+#status.warn{color:var(--red);font-weight:500}
+.main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.row{display:flex;align-items:center;gap:clamp(18px,2.6vw,44px)}
+.num{min-width:0;min-height:min(var(--h,0px),40vh)}
+#speed{font-size:clamp(96px,min(17vw,34vh),250px);line-height:.95;font-weight:500;letter-spacing:-.045em;font-variant-numeric:tabular-nums;transition:color .3s}
+.over #speed{color:var(--red)}
+.unit{font-size:24px;color:var(--lab);margin-top:4px}
+#sign{flex:none;width:clamp(84px,min(9vw,17vh),132px);aspect-ratio:1;border-radius:50%;background:#fff;color:#111;border:clamp(9px,1vw,14px) solid #d31f2b;display:grid;place-items:center;font-size:clamp(32px,min(3.7vw,7vh),54px);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;transition:transform .3s,opacity .3s}
+#sign.none{background:none;border:3px dashed var(--line);color:var(--lab);font-weight:400}
+#sign.text{font-size:clamp(16px,1.6vw,22px);letter-spacing:0}
+#sign.tre span{font-size:.8em}
+.over #sign{transform:scale(1.12)}
+.bar{position:relative;height:6px;border-radius:3px;background:var(--line);margin-top:clamp(18px,4vh,36px);max-width:540px}
+#fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:3px;background:var(--blue);transition:width .3s linear,background .3s}
+.over #fill{background:var(--red)}
+#mark{position:absolute;top:-6px;width:3px;height:18px;border-radius:2px;background:var(--ink);transition:left .4s}
+#road{font-size:clamp(22px,2.3vw,32px);font-weight:500;margin-top:clamp(14px,3vh,28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.25em}
+.trip{display:flex;gap:clamp(22px,3vw,48px);align-items:flex-end}
+.trip b{display:block;font-size:26px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.trip span{font-size:16px;color:var(--lab)}
+button{font:500 17px "Helvetica Neue",Inter,Roboto,Arial,sans-serif;color:var(--ink);background:var(--btn);border:0;border-radius:12px;min-height:56px;min-width:56px;padding:0 18px;cursor:pointer;touch-action:manipulation;box-shadow:0 1px 6px #0002}
+button:active{opacity:.6}
+button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.ctl{position:absolute;right:20px;bottom:44px;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.zoom{position:absolute;right:20px;top:20px;display:flex;flex-direction:column;gap:10px}
+.zoom button,.ctl .i{padding:0;display:grid;place-items:center}
+.att{position:absolute;right:20px;bottom:12px;font-size:12px;color:var(--lab)}
+.att a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button[hidden]{display:none!important}
+/* Mobil, stående: fart överst, kartan tonar fram under */
+@media(max-aspect-ratio:1/1){
+ #mapbox{inset:38% 0 0 0}
+ .fade{background:linear-gradient(to bottom,var(--bg) 0,var(--bg0) 32%),linear-gradient(to top,var(--bg) 6%,var(--bg0) 26%)}
+ .panel{inset:0;padding:calc(env(safe-area-inset-top) + 16px) 22px 0;pointer-events:none}
+ .panel button{pointer-events:auto}
+ #status{font-size:15px;min-height:20px}
+ .main{flex:none;margin-top:10px}
+ .row{justify-content:space-between}
+ #speed{font-size:min(35vw,21vh);letter-spacing:-.06em}
+ .unit{font-size:20px;margin-top:0}
+ #sign{width:min(27vw,15vh);border-width:min(3vw,14px);font-size:min(11.5vw,6.4vh)}
+ #sign.text{font-size:min(4vw,16px)}
+ .bar{margin-top:16px;max-width:none}
+ #road{font-size:21px;margin-top:12px}
+ .trip{position:absolute;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom) + 88px);gap:8px;justify-content:space-between;background:var(--btn);border-radius:16px;padding:10px 10px 10px 16px;box-shadow:0 1px 6px #0002}
+ .trip b{font-size:19px}.trip span{font-size:13px}
+ .trip button{box-shadow:none;background:none;padding:0 6px;font-size:15px;min-height:44px;color:var(--blue)}
+ .ctl{left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom) + 30px);flex-wrap:nowrap;gap:8px}
+ .ctl button{flex:1;padding:0 4px;font-size:15px;min-height:48px;white-space:nowrap}
+ .zoom{right:18px;top:52%}
+ .zoom button{min-width:48px;min-height:48px}
+ .att{right:18px;bottom:calc(env(safe-area-inset-bottom) + 9px);font-size:11px}
+}
+/* Mobil, liggande */
+@media(min-aspect-ratio:1/1) and (max-height:500px){
+ .panel{padding:12px 0 12px calc(env(safe-area-inset-left) + 20px)}
+ #status{font-size:14px;min-height:18px}
+ #speed{font-size:min(17vw,38vh)}
+ .unit{font-size:17px;margin-top:0}
+ .bar{margin-top:10px}#road{font-size:18px;margin-top:8px}
+ .trip{gap:16px}.trip b{font-size:18px}.trip span{font-size:13px}
+ .trip button{min-height:44px;font-size:15px;padding:0 10px}
+ .ctl{bottom:30px;right:calc(env(safe-area-inset-right) + 14px);gap:8px}
+ .ctl button{min-height:44px;font-size:15px;padding:0 12px}
+ .zoom{top:12px;right:calc(env(safe-area-inset-right) + 14px);gap:8px}.zoom button{min-width:44px;min-height:44px}
+ .att{bottom:9px;right:calc(env(safe-area-inset-right) + 14px);font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="view" id="view">
+ <div id="mapbox"><div id="map"></div><div class="fade"></div>
+  <svg id="car" viewBox="-29 -29 58 58" aria-hidden="true"><circle r="27" fill="var(--blue)" opacity=".18"/><path d="M0-18L13 14L0 7L-13 14Z" fill="var(--blue)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>
+ </div>
+ <section class="panel">
+  <div id="status" role="status">Söker GPS …</div>
+  <div class="main">
+   <div class="row"><div class="num"><div id="speed">–</div><div class="unit">km/h</div></div><div id="sign" class="none" role="img" aria-label="Hastighetsgräns okänd">–</div></div>
+   <div class="bar"><div id="fill"></div><div id="mark" hidden></div></div>
+   <div id="road"></div>
+  </div>
+  <div class="trip"><div><b id="dist">0,0 km</b><span>Sträcka</span></div><div><b id="avg">–</b><span>Snittfart</span></div><div><b id="time">0 min</b><span>Körtid</span></div><button id="reset">Nollställ</button></div>
+ </section>
+ <div class="zoom"><button id="zin" aria-label="Zooma in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Zooma ut"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
+ <div class="ctl"><button id="dir">Färdriktning</button><button id="theme">Auto</button><button id="demo">Demo</button><button id="install" hidden>Installera</button></div>
+ <div class="att">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · OpenMapTiles · OpenFreeMap</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+const $ = id => document.getElementById(id), R = Math.PI/180;
+const store = {get(k, d){ try { return JSON.parse(localStorage.getItem('korvy.'+k)) ?? d; } catch(e){ return d; } }, set(k, v){ try { localStorage.setItem('korvy.'+k, JSON.stringify(v)); } catch(e){} }};
+const metres = (a, b) => { const x = (b.lon-a.lon)*Math.cos((a.lat+b.lat)/2*R), y = b.lat-a.lat; return Math.hypot(x, y)*111195; };
+const bearing = (a, b) => (Math.atan2((b.lon-a.lon)*Math.cos(a.lat*R), b.lat-a.lat)/R + 360)%360;
+const komma = (n, d) => n.toFixed(d).replace('.', ',');
+const say = (t, w) => { $('status').textContent = t; $('status').classList.toggle('warn', !!w); };
+
+/* ---------- Visning ---------- */
+let kmh = null, shown = 0, limit = null, raf = 0;
+function paint(){
+  raf = 0;
+  if (kmh === null){ $('speed').textContent = '–'; $('fill').style.width = 0; $('view').classList.remove('over'); return; }
+  shown += (kmh-shown)*.18; if (Math.abs(kmh-shown) < .3) shown = kmh;
+  const top = Math.max(130, Math.ceil(shown/20)*20);
+  $('speed').textContent = Math.round(shown);
+  $('speed').style.zoom = shown >= 99.5 ? .84 : 1; // plats för tre siffror bredvid skylten
+  $('fill').style.width = shown/top*100 + '%';
+  const n = typeof limit === 'number';
+  $('mark').hidden = !n; if (n) $('mark').style.left = `calc(${limit/top*100}% - 1px)`;
+  $('view').classList.toggle('over', n && shown > limit+2); // GPS kan slå på någon km/h
+  if (shown !== kmh) raf = requestAnimationFrame(paint);
+}
+const show = () => { if (!raf) raf = requestAnimationFrame(paint); };
+function setLimit(l, name){
+  limit = l; const s = $('sign');
+  s.className = l === null ? 'none' : typeof l === 'string' ? 'text' : l > 99 ? 'tre' : '';
+  s.innerHTML = `<span>${l === null ? '–' : l}</span>`;
+  s.setAttribute('aria-label', l === null ? 'Hastighetsgräns okänd' : 'Hastighetsgräns ' + l);
+  $('road').textContent = name || ''; show();
+}
+
+/* ---------- Hastighetsgränser från OpenStreetMap ---------- */
+// Vägarna hämtas i rutor på ungefär 3 km och sparas, så att samma väg inte frågas efter igen.
+const DY = .03, DX = .06, SPARA = 30*864e5, HWY = '^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street)(_link)?$';
+const SERVRAR = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+const rutor = new Map(); let nextAsk = 0, fails = 0, busy = false, roadFail = false;
+const rutId = (lat, lon) => Math.floor(lat/DY) + '_' + Math.floor(lon/DX);
+function pack(els){
+  return els.filter(e => e.type === 'way' && e.geometry).map(e => { const t = e.tags || {};
+    return {id:e.id, n:t.name || '', r:t.ref || '', h:t.highway, o:t.oneway === 'yes' || t.junction === 'roundabout' || /^motorway/.test(t.highway) ? 1 : t.oneway === '-1' ? -1 : 0,
+      m:t.maxspeed, f:t['maxspeed:forward'], b:t['maxspeed:backward'], g:e.geometry.filter(Boolean).map(p => [p.lat, p.lon])}; });
+}
+async function loadRuta(id){
+  if (rutor.has(id) || busy) return;
+  busy = true; const key = 'https://korvy.local/v1/' + id;
+  try {
+    const c = 'caches' in window ? await caches.open('korvy-vagar').catch(() => null) : null, hit = c && await c.match(key);
+    if (hit){ const j = await hit.json(); if (Date.now()-j.t < SPARA || !navigator.onLine){ rutor.set(id, j.w); return; } }
+    if (Date.now() < nextAsk) return;
+    const [y, x] = id.split('_').map(Number), s = y*DY, w = x*DX;
+    const q = `[out:json][timeout:20];way[highway~"${HWY}"](${s.toFixed(4)},${w.toFixed(4)},${(s+DY).toFixed(4)},${(w+DX).toFixed(4)});out tags geom;`;
+    try {
+      const res = await fetch(SERVRAR[fails%SERVRAR.length], {method:'POST', body:new URLSearchParams({data:q}), signal:AbortSignal.timeout(25000)});
+      if (!res.ok) throw 0;
+      const j = await res.json(); if (!j.elements || (j.remark && !j.elements.length)) throw 0;
+      const ways = pack(j.elements); rutor.set(id, ways); fails = 0; roadFail = false; nextAsk = Date.now()+3000;
+      if (rutor.size > 12) rutor.delete(rutor.keys().next().value);
+      if (c) c.put(key, new Response(JSON.stringify({t:Date.now(), w:ways}))).catch(() => {});
+    } catch(e){ // vänta längre för varje fel, servern delas av många
+      fails++; roadFail = true; nextAsk = Date.now() + Math.min(600, 30*2**(fails-1))*1000;
+      if (hit) rutor.set(id, (await c.match(key).then(r => r.json())).w);
+    }
+  } finally { busy = false; }
+}
+function parse(v){
+  if (!v) return null;
+  if (/walk|living_street/.test(v)) return 'Gångfart';
+  const std = {'SE:urban':50, 'SE:rural':70, 'SE:motorway':110}; if (std[v]) return std[v];
+  const m = /^(\d+)(\s*mph)?$/.exec(v.trim()); return m ? Math.round(m[1]*(m[2] ? 1.609 : 1)) : null;
+}
+let cur = null, miss = 0;
+function match(p, h, v, acc){
+  const kx = 111195*Math.cos(p.lat*R), ky = 111195; let best = null;
+  for (const ways of rutor.values()) for (const w of ways) for (let i = 1; i < w.g.length; i++){
+    const ax = (w.g[i-1][1]-p.lon)*kx, ay = (w.g[i-1][0]-p.lat)*ky, bx = (w.g[i][1]-p.lon)*kx, by = (w.g[i][0]-p.lat)*ky;
+    if (Math.min(ax, bx) > 60 || Math.max(ax, bx) < -60 || Math.min(ay, by) > 60 || Math.max(ay, by) < -60) continue;
+    const dx = bx-ax, dy = by-ay, L = dx*dx+dy*dy; if (!L) continue;
+    const t = Math.max(0, Math.min(1, -(ax*dx+ay*dy)/L)), d = Math.hypot(ax+t*dx, ay+t*dy);
+    let s = d, fwd = true;
+    if (h !== null && v > 8){
+      const diff = Math.abs(((Math.atan2(dx, dy)/R - h + 540)%360)-180); fwd = diff < 90;
+      const off = w.o === 1 ? diff : w.o === -1 ? 180-diff : Math.min(diff, 180-diff);
+      s += off*.6;
+    }
+    if (cur && (w.id === cur.id || (w.n && w.n === cur.n))) s -= 8; // håll kvar vägen i korsningar
+    if (d < Math.max(25, Math.min(45, acc+10)) && (!best || s < best.s)) best = {s, w, fwd};
+  }
+  return best && best.s < 40 ? best : null;
+}
+function roads(p, h, v, acc){
+  loadRuta(rutId(p.lat, p.lon)).then(() => { // hämta även rutan framför bilen
+    if (h !== null && v > 20) loadRuta(rutId(p.lat+Math.cos(h*R)*.011, p.lon+Math.sin(h*R)*.011/Math.cos(p.lat*R)));
+  });
+  const b = match(p, h, v, acc);
+  if (!b){ if (++miss > 4){ cur = null; setLimit(null, ''); } return; }
+  miss = 0; cur = b.w;
+  const l = parse((b.fwd ? b.w.f : b.w.b) || b.w.m) ?? (b.w.h === 'living_street' ? 'Gångfart' : null);
+  setLimit(l, [b.w.r, b.w.n].filter(Boolean).join('  '));
+}
+
+/* ---------- GPS ---------- */
+let last = null, hist = [], good = 0, head = null, lastNew = Date.now(), wid = null, demo = null;
+const ny = () => ({d:0, s:0, t:Date.now()});
+let trip = store.get('trip', null); if (!trip || Date.now()-trip.t > 2*36e5) trip = ny();
+let real = trip;
+function lose(msg){ last = null; hist = []; good = 0; kmh = null; say(msg, true); show(); }
+function onPos(p){
+  const c = p.coords, now = {lat:c.latitude, lon:c.longitude, t:p.timestamp};
+  if (last && now.t <= last.t) return;
+  lastNew = Date.now();
+  if (c.accuracy > 100) return lose('Svag GPS, ±' + Math.round(c.accuracy) + ' m');
+  const dt = last ? (now.t-last.t)/1000 : 0, d = last ? metres(last, now) : 0;
+  const nat = Number.isFinite(c.speed) && c.speed >= 0 ? c.speed*3.6 : null;
+  if (nat > 280 || (d > 60 && d/dt*3.6 > 280)) return lose('GPS-hopp, väntar …');
+  hist = hist.filter(q => now.t-q.t <= 4000); hist.push(now);
+  const a = hist[0], span = (now.t-a.t)/1000, m = metres(a, now);
+  let v = nat !== null ? nat : span < 1.5 ? null : m < Math.max(4, c.accuracy/3) ? 0 : m/span*3.6;
+  if (v !== null && v < 2) v = 0;
+  if (v > 5){ if (Number.isFinite(c.heading)) head = c.heading; else if (m > 12) head = bearing(a, now); } // står bilen still behålls riktningen
+  if (good < 2) good++;
+  else if (v > 0 && dt < 10){ trip.d += d; trip.s += dt; }
+  trip.t = Date.now(); last = now; kmh = v;
+  say(demo ? 'Demo, påhittad körning' : roadFail && limit === null ? 'Hastighetsgränser kan inte hämtas just nu' : 'GPS ±' + Math.round(c.accuracy) + ' m', !!demo);
+  roads(now, head, v || 0, c.accuracy); drive(now); stats(); show();
+}
+function onErr(e){ if (demo) return; if (e.code === 1) lose('Tillåt plats för sidan i webbläsaren och ladda om'); else if (Date.now()-lastNew > 8000) lose('Söker GPS …'); }
+const OPT = {enableHighAccuracy:true, maximumAge:0, timeout:15000};
+function watch(){ if (wid !== null) navigator.geolocation.clearWatch(wid); wid = navigator.geolocation.watchPosition(onPos, onErr, OPT); }
+function stats(){
+  $('dist').textContent = komma(trip.d/1000, 1) + ' km';
+  $('avg').textContent = trip.s > 20 ? Math.round(trip.d/trip.s*3.6) + ' km/h' : '–';
+  const m = Math.floor(trip.s/60); $('time').textContent = m >= 60 ? Math.floor(m/60) + ' h ' + m%60 + ' min' : m + ' min';
+}
+let tick = 0;
+setInterval(() => {
+  tick++;
+  if (tick%15 === 0 && !demo) store.set('trip', trip);
+  if (tick%60 === 0) theme();
+  if (demo || !wid) return;
+  const still = Date.now()-lastNew; // bilens webbläsare kan sluta skicka positioner: fråga själv, och starta om
+  if (still > 3000 && tick%3 === 0) navigator.geolocation.getCurrentPosition(onPos, () => {}, {...OPT, timeout:5000});
+  if (still > 10000 && tick%10 === 0) watch();
+  if (still > 8000 && kmh !== null) lose('Ingen ny GPS-position …');
+}, 1000);
+
+/* ---------- Karta ---------- */
+let map = null, isDark = null, zoomAdj = store.get('zoom', 0), north = store.get('north', false), want = store.get('theme', 'auto'), styleNo = 0;
+const LJUS = {background:'#eceef0', water:'#c3d6e4', minor:'#ffffff', major:'#ffffff', motorway:'#ffffff', casing:'#cfd3d8', building:'#e1e3e6', text:'#4a4d52', halo:'#eceef0'};
+const MORK = {background:'#1b1d20', water:'#13222f', minor:'#34373c', major:'#464a51', motorway:'#565b64', casing:'#1b1d20', building:'#24262a', text:'#b4b8be', halo:'#1b1d20'};
+async function style(dark){
+  const s = await (await fetch('https://tiles.openfreemap.org/styles/' + (dark ? 'dark' : 'positron'))).json(), c = dark ? MORK : LJUS;
+  for (const l of s.layers){
+    const p = l.paint = l.paint || {};
+    if (l.type === 'background') p['background-color'] = c.background;
+    else if (/^(water|waterway)$/.test(l.id)) p[l.type + '-color'] = c.water;
+    else if (l.id === 'building') p['fill-color'] = p['fill-outline-color'] = c.building;
+    else if (l.type === 'line' && /motorway|highway/.test(l.id)) p['line-color'] = /casing/.test(l.id) ? c.casing : /motorway/.test(l.id) ? c.motorway : /major/.test(l.id) ? c.major : c.minor;
+    else if (l.type === 'symbol' && l.layout?.['text-field']){
+      if (JSON.stringify(l.layout['text-field']).includes('name_en')) l.layout['text-field'] = ['get', 'name']; // svenska namn
+      if (!/shield/.test(l.id)){ p['text-color'] = c.text; p['text-halo-color'] = c.halo; p['text-halo-width'] = 1.5; }
+      if (/highway.name/.test(l.id)) l.layout['text-size'] = 14;
+    }
+  }
+  return s;
+}
+async function theme(){
+  let dark = want === 'dark';
+  if (want === 'auto'){ // mörkt när solen är nere där bilen är
+    const d = new Date(), la = last ? last.lat : 57.7, lo = last ? last.lon : 12, day = (Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())-Date.UTC(d.getUTCFullYear(), 0, 0))/864e5;
+    const de = -23.44*Math.cos(360/365*(day+10)*R), ha = (d.getUTCHours()+d.getUTCMinutes()/60-12)*15+lo;
+    dark = Math.asin(Math.sin(la*R)*Math.sin(de*R)+Math.cos(la*R)*Math.cos(de*R)*Math.cos(ha*R))/R < -2;
+  }
+  $('theme').textContent = {auto:'Auto', light:'Ljust', dark:'Mörkt'}[want];
+  if (dark === isDark) return;
+  isDark = dark; document.body.classList.toggle('dark', dark);
+  if (!window.maplibregl) return say('Kartan kunde inte laddas', true);
+  const no = ++styleNo;
+  try {
+    const s = await style(dark); if (no !== styleNo) return;
+    if (map) return map.setStyle(s, {diff:false});
+    map = new maplibregl.Map({container:'map', style:s, center:last ? [last.lon, last.lat] : [11.97, 57.7], zoom:last ? 15 : 11, pitch:last && !north ? 50 : 0, interactive:false, attributionControl:false, fadeDuration:0, maxPitch:60});
+    map.on('resize', place); if (last) drive(last, true);
+  } catch(e){ isDark = null; if (!last) say('Kartan kunde inte laddas', true); }
+}
+function pad(){ const b = $('mapbox').getBoundingClientRect(), wide = innerWidth > innerHeight; return {left:wide ? b.width*.24 : 0, right:0, bottom:wide || north ? 0 : b.height*.02, top:b.height*(north ? 0 : wide ? .38 : .1)}; }
+function place(){ // bilen står alltid på samma ställe, kartan rör sig under den
+  const b = $('mapbox').getBoundingClientRect(), q = pad(), c = $('car').style;
+  c.left = (q.left+b.width)/2 + 'px'; c.top = (q.top+b.height-q.bottom)/2 + 'px'; c.display = last ? 'block' : 'none';
+  c.transform = `rotate(${north && head !== null ? head : 0}deg)`;
+}
+function drive(p, jump){
+  if (!map) return; place();
+  const z = Math.max(12, Math.min(18, 16.8 - Math.min(kmh || 0, 120)/60 + zoomAdj));
+  const o = {center:[p.lon, p.lat], zoom:z, bearing:north ? 0 : head || 0, pitch:north ? 0 : 50, padding:pad()};
+  if (jump || metres({lat:map.getCenter().lat, lon:map.getCenter().lng}, p) > 2000) map.jumpTo(o);
+  else map.easeTo({...o, duration:1100, easing:t => t, essential:true});
+}
+
+/* ---------- Demo: kör fram och tillbaka på en riktig väg ---------- */
+async function startDemo(){
+  if (wid !== null) navigator.geolocation.clearWatch(wid);
+  real = trip; trip = ny(); last = null; hist = []; good = 0; head = null; cur = null; demo = 1; $('demo').textContent = 'Stoppa'; say('Startar demo …');
+  const from = {lat:57.7030, lon:11.9900}; await loadRuta(rutId(from.lat, from.lon)); if (!demo) return;
+  const len = w => w.g.slice(1).reduce((s, q, i) => s + metres({lat:w.g[i][0], lon:w.g[i][1]}, {lat:q[0], lon:q[1]}), 0);
+  const w = (rutor.get(rutId(from.lat, from.lon)) || []).filter(w => typeof parse(w.m) === 'number' && !w.o).sort((a, b) => len(b)-len(a))[0];
+  const g = w ? w.g : [[57.7030, 11.9900], [57.7120, 12.0150]], L = w ? len(w) : metres({lat:g[0][0], lon:g[0][1]}, {lat:g[1][0], lon:g[1][1]});
+  let s = 0, dir = 1, v = 0, i = 0;
+  const at = x => { for (let k = 1; k < g.length; k++){ const a = {lat:g[k-1][0], lon:g[k-1][1]}, b = {lat:g[k][0], lon:g[k][1]}, d = metres(a, b); if (x <= d || k === g.length-1){ const f = d ? Math.min(1, x/d) : 0; return {lat:a.lat+(b.lat-a.lat)*f, lon:a.lon+(b.lon-a.lon)*f, h:bearing(a, b)}; } x -= d; } };
+  const step = () => {
+    const goal = (typeof limit === 'number' ? limit : 50) + Math.sin(++i/9)*7; v += Math.max(-8, Math.min(6, goal-v)); s += dir*v/3.6;
+    if (s > L || s < 0){ dir *= -1; s = Math.max(0, Math.min(L, s)); }
+    const q = at(s); onPos({timestamp:Date.now(), coords:{latitude:q.lat, longitude:q.lon, accuracy:4, speed:v/3.6, heading:dir > 0 ? q.h : (q.h+180)%360}});
+  };
+  step(); demo = setInterval(step, 1000);
+}
+function stopDemo(){ clearInterval(demo); demo = null; trip = real; last = null; hist = []; good = 0; head = null; cur = null; kmh = null; setLimit(null, ''); $('demo').textContent = 'Demo'; place(); stats(); start(); }
+function start(){
+  if (!isSecureContext || !navigator.geolocation) return say('GPS kräver en https-adress', true);
+  say('Söker GPS …'); lastNew = Date.now(); watch();
+}
+$('demo').onclick = () => demo ? stopDemo() : startDemo();
+$('reset').onclick = () => { trip = ny(); if (!demo) store.set('trip', trip); stats(); };
+$('theme').onclick = () => { want = {auto:'light', light:'dark', dark:'auto'}[want]; store.set('theme', want); theme(); };
+const dirText = () => $('dir').textContent = north ? 'Norr uppåt' : 'Färdriktning';
+$('dir').onclick = () => { north = !north; store.set('north', north); dirText(); if (last) drive(last); };
+const zoom = d => { zoomAdj = Math.max(-3, Math.min(2, zoomAdj+d)); store.set('zoom', zoomAdj); if (last) drive(last); else if (map) map.easeTo({zoom:map.getZoom()+d}); };
+$('zin').onclick = () => zoom(.5); $('zout').onclick = () => zoom(-.5);
+addEventListener('resize', () => { place(); if (last) drive(last, true); });
+/* ---------- Webapp i telefonen ---------- */
+let lock = null;
+async function awake(){ try { if (navigator.wakeLock && !lock && !document.hidden){ lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); } } catch(e){} }
+document.addEventListener('visibilitychange', () => { if (document.hidden){ if (!demo) store.set('trip', trip); } else { awake(); if (!demo) watch(); } });
+addEventListener('pointerdown', awake);
+let inst = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); inst = e; $('install').hidden = false; });
+addEventListener('appinstalled', () => $('install').hidden = true);
+$('install').onclick = () => { $('install').hidden = true; if (inst) inst.prompt(); inst = null; };
+if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
+const hojd = () => { const n = document.querySelector('.num'); n.style.removeProperty('--h'); if (shown < 99.5) n.style.setProperty('--h', n.offsetHeight + 'px'); }; // samma höjd med två och tre siffror
+addEventListener('resize', hojd); hojd();
+dirText(); stats(); theme(); start(); awake();
+</script>
+</body>
+</html>
