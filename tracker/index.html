@@ -28,7 +28,7 @@ const FIREBASE = {
 };
 </script>
 <style>
-:root{--bg:#fff;--soft:#f1f2f3;--ink:#171a20;--mut:#5c5e62;--line:#e2e3e5;--blue:#3e6ae1;--red:#d92b2b;--green:#0f8a45;--sh:0 4px 22px rgba(0,0,0,.16);--b:env(safe-area-inset-bottom,0px);--t:env(safe-area-inset-top,0px);--l:max(12px,env(safe-area-inset-left,0px));--kb:0px;--dock:66px;--fs:16px}
+:root{--bg:#fff;--soft:#f1f2f3;--ink:#171a20;--mut:#5c5e62;--line:#e2e3e5;--blue:#3e6ae1;--red:#d92b2b;--green:#0f8a45;--sh:0 4px 22px rgba(0,0,0,.16);--b:env(safe-area-inset-bottom,0px);--t:env(safe-area-inset-top,0px);--l:max(12px,env(safe-area-inset-left,0px));--kb:0px;--dock:142px;--fs:16px}
 body.dark{--bg:#1b1d21;--soft:#2a2d32;--ink:#f3f4f5;--mut:#a5a8ad;--line:#34373d;--red:#e04545;--green:#1c9c55;--sh:0 4px 22px rgba(0,0,0,.5);color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -56,7 +56,7 @@ h1,h2,p{margin:0}
 
 #bottom{position:fixed;left:var(--l);right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + var(--b) + var(--kb));max-width:460px;display:flex;flex-direction:column;gap:10px;z-index:3;pointer-events:none}
 #bottom>*{pointer-events:auto;background:var(--bg);box-shadow:var(--sh);border-radius:20px}
-#dock{display:grid;grid-template-columns:repeat(3,1fr);height:var(--dock);padding:6px}
+#dock{display:grid;grid-template-columns:repeat(3,1fr);height:66px;padding:6px}
 #dock button{position:relative;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:600}
 #dock button[aria-expanded=true]{background:var(--soft)}
 #dock .live{color:var(--green)}
@@ -120,6 +120,10 @@ body.sheet #stage{display:none}body.big #stage{display:block;position:fixed;inse
 #cPrio{width:100%;background:#ff8a00;color:#1d1200;border-radius:14px;padding:12px;font-weight:800;font-size:17px;margin-bottom:8px}
 body.sos #dock,body.sos #who,body.sos #cName,body.sos #topl,body.sos #side{display:none}body.sos #stage{height:min(30vh,270px)}body.sos.big #stage{height:auto}body.sos.big #sosC{display:none}body.sos #pops{top:auto;bottom:calc(120px + var(--b))}
 body.sos .pop:not(.sys){display:none}
+#bottom>#ptt{height:66px;display:flex;align-items:center;justify-content:center;gap:14px;background:#171a20;color:#fff;touch-action:none;-webkit-touch-callout:none;transition:background .12s;position:relative;z-index:1;text-align:left}
+body.dark #bottom>#ptt{background:#3a3f47}#ptt svg{width:29px;height:29px}#ptt span{display:block}#ptt b{display:block;font-size:18px;font-weight:700;line-height:1.2}#ptt small{font-size:13px;opacity:.85}#ptt small:empty{display:none}
+body #bottom>#ptt.tx{background:#d3161f}body #bottom>#ptt.wait{background:#5c5e62}body #bottom>#ptt.rx{background:#0f8a45}#ptt.tx svg,#ptt.rx svg{animation:pul .5s ease-in-out infinite alternate}
+body.sos #ptt,body.big #ptt{display:none!important}
 h3{margin:0;padding:14px 18px 4px;font-size:14px;color:var(--mut);font-weight:600}.row+h3{border-top:1px solid var(--line)}
 .hall{background:var(--soft);color:var(--ink)}.gin{background:var(--green);color:#fff;border-radius:99px;padding:11px 17px;font-weight:700;font-size:15px;white-space:nowrap}.gin:disabled{opacity:.5}
 #who{display:flex;gap:10px;overflow-x:auto;padding:7px 7px 10px;scrollbar-width:none}
@@ -188,12 +192,14 @@ label,.lb{display:block;font-size:14px;color:var(--mut);margin:16px 0 7px}
   body.call #sheet{height:calc(100vh - var(--dock) - 290px - var(--t) - var(--b))}
   body.sheet #pops{left:calc(var(--l) + 382px)}
 }
+@media(max-width:759px) and (min-height:481px){body.sheet #who,body.sheet #cName,body.stage #who,body.stage #cName{display:none}body:not(.sos):not(.big) #stage{height:min(36vh,330px,calc(100vh - var(--dock) - 252px - var(--t) - var(--b)))}#sheet{height:min(48vh,440px,calc(100vh - var(--dock) - 98px - var(--t) - var(--b)))}body.call #sheet{height:min(48vh,440px,calc(100vh - var(--dock) - 252px - var(--t) - var(--b)))}}
+@media(max-width:399px){.cb button{font-size:11px}.cb{gap:6px}}
 @media(min-width:760px),(max-height:480px){#sosC{left:var(--l);transform:none;width:370px}body.sos #bottom{left:auto;right:12px}}
 @media(max-height:480px){
-  #sosC{padding:10px 14px}#sosC .sb{margin-top:8px;gap:6px}.sb>*{padding:9px 6px}body.sos #stage{height:calc(100vh - 150px)}#prio{padding:12px}#prio>b{font-size:32px}
+  #sosC{padding:10px 14px}#sosC .sb{margin-top:8px;gap:6px}.sb>*{padding:9px 6px}body.sos #stage{height:calc(100vh - 150px)}body.sos:not(.big) #stage{position:relative;left:0;right:0;top:0;bottom:0}#prio{padding:12px}#prio>b{font-size:32px}
   #side{grid-auto-flow:column}
   #sheet,body.call #sheet{height:calc(100vh - var(--dock) - 34px - var(--b))}
-  #stage{height:calc(100vh - var(--dock) - 220px)}body.stage #cName,body.stage #who{display:none}body.big #grid{padding-bottom:calc(96px + var(--b))}
+  #stage{position:fixed;left:calc(var(--l) + 382px);right:12px;top:76px;bottom:12px;height:auto}#cName,#who{display:none}body.big #stage{left:0;right:0}body.big #grid{padding-bottom:calc(96px + var(--b))}
   body.sheet #topl{left:calc(var(--l) + 382px)}body.sheet.call #callbar{display:none}
 }
 </style>
@@ -238,6 +244,7 @@ label,.lb{display:block;font-size:14px;color:var(--mut);margin:16px 0 7px}
     <button id="dC" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4.500 4V16H4z"/></svg><span>Chatt</span><i class="badge" id="unr" hidden></i></button>
     <button id="dT" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M6 3.500h3l1.700 4.300-2.200 1.600a12 12 0 0 0 6.100 6.100l1.600-2.200 4.300 1.700v3a2 2 0 0 1-2.200 2A16.500 16.500 0 0 1 4 5.700a2 2 0 0 1 2-2.200z"/></svg><span id="dTt">Ring</span></button>
   </nav>
+  <button id="ptt" aria-label="Komradio. Håll inne och prata med alla som är inne"><svg viewBox="0 0 24 24"><rect x="6" y="8" width="11" height="13" rx="2.500"/><path d="M9 8V2.500M9.500 12h4M9.500 15h4M20 9.500a5 5 0 0 1 0 6"/></svg><span><b id="ptT">Håll in och prata</b><small id="ptS"></small></span></button>
 </div>
 
 <div id="view" hidden role="dialog" aria-label="Bild"><header><b id="vT"></b><button id="vD">Ta bort</button><a id="vS" hidden>Spara</a><button class="x" id="vX" aria-label="Stäng"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><img id="vImg" alt=""></div>
@@ -427,7 +434,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const COLORS=[["#f4f5f6","Vit"],["#16181b","Svart"],["#8f959c","Silver"],["#4a4f56","Grå"],["#c3121f","Röd"],["#1f4fa8","Blå"],["#1f6b43","Grön"],["#e8b30c","Gul"],["#e2661a","Orange"]];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem("kk_"+k))??d}catch{return d}},set(k,v){try{localStorage.setItem("kk_"+k,JSON.stringify(v))}catch{}}};
 const S={style:"ljus",theme:"auto",size:"m",arrows:true,names:true,labSpeed:false,headUp:false,tilt:true,share:true,speed:true,awake:true,
-  pop:true,popTime:"8",sound:true,read:false,text:"m",micOff:false,ptt:false,noise:true,vq:"m",hideDrive:true,sosTyst:false,...store.get("set",{})};
+  pop:true,popTime:"8",sound:true,read:false,text:"m",micOff:false,ptt:false,noise:true,vq:"m",hideDrive:true,sosTyst:false,radio:true,rvol:"m",...store.get("set",{})};
 let me=store.get("me",null);
 const LIVE=!!FIREBASE.databaseURL,OLD=60e3,GONE=15*60e3;
 const cars=new Map(),talk=new Set();
@@ -566,6 +573,10 @@ function live(){
     async join(k,o,ny){if(ny)await d.set(r("rooms/"+k+"/ok/"+uid),true);d.onDisconnect(seat(k)).remove();await d.set(seat(k),o);if(!off)off=d.onValue(r(base(k)+"/in"),s=>callMembers(k,s.val()||{}),e=>console.error(e))},
     leave(k,last){if(off)off();off=null;d.onDisconnect(seat(k)).cancel();d.remove(last&&!isHall(k)?r(base(k)):seat(k)).catch(()=>{})},
     async ring(k,u,g,h,v){if(!isHall(k))await d.set(r("rooms/"+k+"/ok/"+u),true);await d.set(r("ring/"+u+"/"+k),{f:uid,n:me.n,c:me.c,g,h:h||null,v:v?1:null,t:d.serverTimestamp()})},
+    radioGo:k=>{d.onDisconnect(r("radio/now")).remove();d.onDisconnect(r("radio/p/"+k)).remove();return d.set(r("radio/now"),{u:uid,n:me.n,k,t:d.serverTimestamp()})},
+    radioPkt:(k,i,x)=>d.set(r("radio/p/"+k+"/"+i),x).catch(e=>console.error(e)),
+    radioEnd(k){d.onDisconnect(r("radio/now")).cancel();d.onDisconnect(r("radio/p/"+k)).cancel();d.remove(r("radio/now")).catch(()=>{});setTimeout(()=>d.remove(r("radio/p/"+k)).catch(()=>{}),9000)},
+    radioSub:(k,f)=>d.onChildAdded(r("radio/p/"+k),s=>f(s.key,s.val()),e=>console.error(e)),
     alarm:o=>d.set(r("alarm/"+uid),{...o,t:d.serverTimestamp(),u:d.serverTimestamp()}),alarmPos:o=>d.update(r("alarm/"+uid),{...o,u:d.serverTimestamp()}).catch(()=>{}),alarmEnd:u=>d.remove(r("alarm/"+u)),
     unring:(k,u)=>d.remove(r("ring/"+u+"/"+k)).catch(()=>{}),
     sig:(to,o)=>d.set(d.push(r("sig/"+to)),o).catch(e=>console.error(e))};
@@ -580,6 +591,7 @@ function live(){
   d.onChildAdded(r("sig/"+uid),s=>{const o=s.val();d.remove(s.ref).catch(()=>{});chain=chain.then(()=>gotSig(o)).catch(e=>console.error(e))},err);
   d.onValue(r("members/"+uid),s=>{const m=s.val();if(!m||!m.on)logout()});
   d.onValue(r("members"),s=>{members=s.val()||{};if(!$("settings").hidden)drawUsers()},()=>{});
+  d.onValue(r("radio/now"),s=>radioNow(s.val()),err);
   d.onValue(r("alarm"),s=>gotAlarms(s.val()||{}),err);
   d.onValue(r("halls"),s=>{hallMem=s.val()||{};ui()},err);d.onValue(r("config/halls"),s=>{halls=s.val()||HALL0;hallsNew()},()=>{});d.onValue(r("config/video"),s=>{vidCfg=s.val()||{};hallsNew()},()=>{});
   d.onValue(r("config/turn"),s=>{turn=s.val()},()=>{});
@@ -587,7 +599,7 @@ function live(){
   const lim=Date.now()-30*864e5;d.get(d.query(r("chat"),d.orderByChild("t"),d.endAt(lim),d.limitToFirst(50))).then(s=>s.forEach(c=>{if(c.val().t<lim){if(c.val().i)d.remove(r("img/"+c.key)).catch(()=>{});d.remove(c.ref).catch(()=>{})}})).catch(()=>{});
 }
 async function logout(){
-  leaveCall();if(LIVE){try{await Promise.race([Promise.all([net.hide(),net.away()]),new Promise(r=>setTimeout(r,1500))]);await fb.b.signOut(fb.auth)}catch{}}
+  txStop();radioMicOff();  leaveCall();if(LIVE){try{await Promise.race([Promise.all([net.hide(),net.away()]),new Promise(r=>setTimeout(r,1500))]);await fb.b.signOut(fb.auth)}catch{}}
   store.set("me",null);store.set("demo",0);location.reload();
 }
 function enter(){entered=true;$("login").hidden=true;if(!me)openSetup();else{startGPS();wake();if(!S.share)net.hide();net.here()}ui()}
@@ -656,7 +668,7 @@ const call={on:false,busy:false,room:null,back:null,sid:"",stream:null,peers:new
 let chain=Promise.resolve(),turn=null,alone=null;const rings=new Map(),RING=35000;
 const rid=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,"0")).join("");
 const others=()=>Object.keys(call.mem).filter(k=>k!==uid);
-const live2=()=>call.prio?true:call.pu&&call.pu!==uid?false:S.ptt&&!isSos(call.room)?call.hold:call.mic;
+const live2=()=>radio.tx?false:call.prio?true:call.pu&&call.pu!==uid?false:S.ptt&&!isSos(call.room)?call.hold:call.mic;
 const state=()=>({s:call.sid,m:live2()?1:0,v:call.cam?1:0,p:call.prio||null,n:me.n});
 
 /* Ring en eller flera. Pågår ett samtal läggs de till i det. */
@@ -671,7 +683,7 @@ async function dial(ids,video){
 function noRing(u){if(!call.ring.has(u))return false;clearTimeout(call.ring.get(u));call.ring.delete(u);net.unring(call.room,u);return true}
 function lost(x){toast(x);checkAlone(0);ui()}
 function checkAlone(ms){clearTimeout(alone);if(isHall(call.room))return;if(call.on&&!call.busy&&!others().length&&!call.ring.size)alone=setTimeout(()=>{if(call.on&&!others().length&&!call.ring.size){const b=call.back;leaveCall();if(ms&&!b)toast("Samtalet är avslutat.")}},ms)}
-async function getMic(){try{call.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:S.noise,autoGainControl:true}});return true}catch{call.stream=null;return false}}
+async function getMic(){sess("play-and-record");try{call.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:S.noise,autoGainControl:true}});return true}catch{call.stream=null;return false}}
 async function openRoom(room,ny,mode){
   if(call.on||call.busy)return false;call.busy=true;ui();
   if(LIVE&&mode!=="listen"&&!await getMic())toast("Mikrofonen är inte tillåten. Du kan lyssna men inte prata.");
@@ -794,7 +806,7 @@ function gotAlarms(x){
 }
 async function joinSos(k,listen){if(call.busy)return;if(call.on){if(call.room==="h_sos-"+k)return;leaveCall(true)}await openRoom("h_sos-"+k,false,listen?"listen":null);drawSos()}
 function siren(on){
-  clearInterval(sirT);sirT=null;if(!on)return;
+  clearInterval(sirT);sirT=null;if(!on)return;sess("playback");
   const wail=(sec,v)=>{try{navigator.vibrate?.([500,200,500,200,500])}catch{}if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type="sawtooth";o.frequency.setValueAtTime(620,t);for(let i=0;i<sec;i++){o.frequency.linearRampToValueAtTime(1150,t+i+.5);o.frequency.linearRampToValueAtTime(620,t+i+1)}g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+sec-.1);g.gain.linearRampToValueAtTime(0,t+sec);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+sec)};
   wail(4,.3);let n=0;sirT=setInterval(()=>{if(++n>9)return siren(false);wail(1,.12)},10000);
 }
@@ -823,11 +835,80 @@ function hold(on){
 $("sosB").onpointerdown=e=>{if(e.button)return;$("sosB").setPointerCapture(e.pointerId);hold(true)};for(const e of ["pointerup","pointercancel","blur"])$("sosB").addEventListener(e,()=>hold(false));
 $("sosB").onkeydown=e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();hold(true)}};$("sosB").onkeyup=()=>hold(false);$("sosB").oncontextmenu=e=>e.preventDefault();
 async function sosPrep(){
-  const f=[];try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(t=>t.stop())}catch{f.push("mikrofon")}
+  const f=[];sess("play-and-record");try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(t=>t.stop())}catch{f.push("mikrofon")}
   try{(await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}})).getTracks().forEach(t=>t.stop())}catch{f.push("kamera")}
   if(!gps){startGPS();await new Promise(r=>setTimeout(r,4000));if(!gps)f.push("position")}
   toast(f.length?"Saknar tillgång till "+f.join(" och ")+". Ändra det i webbläsarens inställningar för sidan.":"Klart. Mikrofon, kamera och position fungerar.");
 }
+
+/* ================= KOMRADIO =================
+   Ljudet kodas till 16 kHz ADPCM och skickas som paket på 0,24 s till alla som är inne. En sänder åt gången. */
+const RS=16000,RN=3840,RMAX=60000,STEP=[],IDX=[-1,-1,-1,-1,2,4,6,8];
+[7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767].forEach(x=>STEP.push(x));
+const cl=(v,a,b)=>v<a?a:v>b?b:v;
+const nib=(st,c)=>{const p=STEP[st.i];let d=p>>3;if(c&4)d+=p;if(c&2)d+=p>>1;if(c&1)d+=p>>2;st.v=cl(st.v+(c&8?-d:d),-32768,32767);st.i=cl(st.i+IDX[c&7],0,88);return st.v};
+function enc(f,st){
+  const o=new Uint8Array(3+(f.length+1>>1));o[0]=st.v&255;o[1]=st.v>>8&255;o[2]=st.i;
+  for(let k=0;k<f.length;k++){const x=cl(Math.round(f[k]*32767),-32768,32767),p=STEP[st.i];let d=x-st.v,c=0;if(d<0){c=8;d=-d}if(d>=p){c|=4;d-=p}if(d>=p>>1){c|=2;d-=p>>1}if(d>=p>>2)c|=1;nib(st,c);o[3+(k>>1)]|=k&1?c<<4:c}
+  let b="";for(const x of o)b+=String.fromCharCode(x);return btoa(b);
+}
+function dec(x){const b=atob(x);if(b.length<4||b.length>6000)return null;const st={v:(b.charCodeAt(0)|b.charCodeAt(1)<<8)<<16>>16,i:cl(b.charCodeAt(2),0,88)},f=new Float32Array((b.length-3)*2);for(let k=0;k<f.length;k++){const c=b.charCodeAt(3+(k>>1));f[k]=nib(st,k&1?c>>4:c&15)/32768}return f}
+const radio={tx:null,rx:null,mic:null,node:null,cool:null,at:0,out:null};
+const sess=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t==="playback"&&(call.stream||radio.mic)?"play-and-record":t}catch{}};
+async function radioMic(){
+  clearTimeout(radio.cool);if(radio.mic?.getAudioTracks()[0]?.readyState==="live")return;
+  sess("play-and-record");const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  if(AC.state!=="running")await AC.resume();const src=AC.createMediaStreamSource(st),got=f=>{const t=radio.tx;if(t&&t.rec)pkt(t,f)};let n;
+  // tar ned ljudet till 16 kHz och lämnar det i lagom stora bitar
+  const core="let a=0,c=0,p=0,o=new Float32Array("+RN+"),n=0;const step=(x,rate,out)=>{const q=rate/"+RS+";for(let i=0;i<x.length;i++){a+=x[i];c++;p++;if(p>=q){p-=q;o[n++]=a/c;a=c=0;if(n==="+RN+"){out(o.slice());n=0}}}};";
+  if(AC.audioWorklet){
+    if(!AC._k){const u=URL.createObjectURL(new Blob([core+"registerProcessor('komradio',class extends AudioWorkletProcessor{process(i){if(i[0][0])step(i[0][0],sampleRate,f=>this.port.postMessage(f));return true}})"],{type:"text/javascript"}));await AC.audioWorklet.addModule(u);URL.revokeObjectURL(u);AC._k=true}
+    n=new AudioWorkletNode(AC,"komradio",{numberOfOutputs:1});n.port.onmessage=e=>got(e.data)}
+  else{const step=Function(core+"return step")();n=AC.createScriptProcessor(4096,1,1);n.onaudioprocess=e=>step(e.inputBuffer.getChannelData(0),AC.sampleRate,got)}
+  const z=AC.createGain();z.gain.value=0;src.connect(n);n.connect(z).connect(AC.destination);radio.mic=st;radio.node=[src,n,z];
+}
+function radioMicOff(){radio.node?.forEach(n=>n.disconnect());radio.mic?.getTracks().forEach(t=>t.stop());radio.mic=radio.node=null;sess(call.stream?"play-and-record":"auto")}
+const nr=i=>"a"+String(i).padStart(4,"0");
+function pkt(t,f){const x=enc(f,t.st);if(t.ok)net.radioPkt(t.k,nr(t.i++),x);else t.wait.push(x)}
+const tone=(f,ms,v=.12)=>{if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+ms/1000);g.gain.linearRampToValueAtTime(0,t+ms/1000+.02);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+ms/1000+.03)};
+const busy=()=>{tone(300,110);setTimeout(()=>tone(300,110),190);try{navigator.vibrate?.([60,60,60])}catch{}};
+async function txStart(){
+  if(radio.tx||!net||!me)return;if(LIVE&&!online){busy();toast("Ingen kontakt med servern just nu.");return}if(radio.rx||radio.last){busy();return}
+  const t=radio.tx={k:uid+"_"+rid(),st:{v:0,i:0},wait:[],i:0,ok:false,rec:false,up:false};applyMic();drawPtt();
+  try{await radioMic()}catch(e){console.error(e);txDrop(t);toast("Tillåt mikrofonen i webbläsaren för att använda radion.");return}
+  if(t.up){txDrop(t);return}t.rec=true;
+  try{await net.radioGo(t.k)}catch(e){txDrop(t);busy();if(!/permission/i.test(e.code+e.message))toast(why(e));return}
+  t.ok=true;for(const x of t.wait.splice(0))net.radioPkt(t.k,nr(t.i++),x);
+  if(t.up)return txDone(t);tone(1250,70);try{navigator.vibrate?.(35)}catch{}t.max=setTimeout(()=>{txStop();toast("Radion släpptes efter en minut.")},RMAX-1000);drawPtt();
+}
+function txStop(){const t=radio.tx;if(!t||t.up)return;t.up=true;clearTimeout(t.max);if(t.ok)txDone(t);drawPtt()}
+function txDone(t){setTimeout(()=>{t.rec=false;net.radioPkt(t.k,nr(t.i++),"e");net.radioEnd(t.k);tone(900,60);txDrop(t)},270)}   // får med sista ordet
+function txDrop(t){t.rec=false;if(radio.tx===t)radio.tx=null;clearTimeout(radio.cool);radio.cool=setTimeout(radioMicOff,20000);applyMic();drawPtt()}
+function radioNow(o){
+  radio.last=o&&o.u!==uid&&now()-o.t<RMAX+5000?o:null;
+  if(radio.last){if(radio.rx?.k!==o.k)rxStart(o)}else if(radio.rx&&!radio.rx.end){const x=radio.rx;clearTimeout(x.lost);x.lost=setTimeout(()=>rxEnd(x),2500)}
+  drawPtt();
+}
+function rxStart(o){
+  if(radio.rx){radio.rx.off?.();clearTimeout(radio.rx.lost)}const x=radio.rx={k:o.k,u:o.u,n:String(o.n||nameOf(o.u)).slice(0,20),skip:Math.max(0,Math.floor((now()-o.t)/(RN/RS*1000))-6)};
+  if(S.radio&&entered){sess("playback");if(!AC||AC.state!=="running"){AC?.resume();toast("Tryck på skärmen för att höra radion.")}else tone(1000,50,.06)}
+  x.lost=setTimeout(()=>rxEnd(x),RMAX+8000);x.off=net.radioSub(o.k,(k,v)=>radioIn(x,+k.slice(1),v));drawPtt();
+}
+function radioIn(x,i,v){
+  if(radio.rx!==x)return;if(v==="e"){x.end=true;setTimeout(()=>rxEnd(x),Math.max(0,(radio.at-(AC?.currentTime||0))*1000));return}
+  if(i<x.skip||!S.radio||!entered||!AC||AC.state!=="running"||typeof v!=="string")return;let f;try{f=dec(v)}catch{}if(!f)return;
+  if(!radio.out){const hp=AC.createBiquadFilter(),lp=AC.createBiquadFilter(),c=AC.createDynamicsCompressor(),g=AC.createGain();hp.type="highpass";hp.frequency.value=260;lp.type="lowpass";lp.frequency.value=4200;hp.connect(lp).connect(c).connect(g).connect(AC.destination);radio.out={i:hp,g}}
+  radio.out.g.gain.value={l:.6,m:1.4,h:2.6}[S.rvol];const b=AC.createBuffer(1,f.length,RS),n=AC.createBufferSource();b.getChannelData(0).set(f);n.buffer=b;n.connect(radio.out.i);
+  const T=AC.currentTime;if(radio.at<T+.02)radio.at=T+.3;n.start(radio.at);radio.at+=b.duration;
+}
+function rxEnd(x){if(radio.rx!==x)return;x.off?.();clearTimeout(x.lost);radio.rx=null;if(S.radio)tone(700,50,.06);drawPtt()}
+function drawPtt(){
+  const b=$("ptt"),t=radio.tx,x=radio.rx,n=Object.keys(here).filter(u=>u!==uid).length;b.className=t?(t.ok?"tx":"wait"):x?"rx":"";
+  $("ptT").textContent=t?(t.ok?(t.up?"Avslutar":"Sänder, prata nu"):"Vänta"):x?x.n+" sänder":"Håll in och prata";$("ptS").textContent=t?"":x?(S.radio?"":"Radion är avstängd hos dig"):n?"Till alla "+n+" som är inne":"Ingen annan är inne";drawTalk();
+}
+$("ptt").onpointerdown=e=>{if(e.button)return;$("ptt").setPointerCapture(e.pointerId);AC?.resume();txStart()};for(const e of ["pointerup","pointercancel","blur"])$("ptt").addEventListener(e,txStop);
+$("ptt").onkeydown=e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();txStart()}};$("ptt").onkeyup=txStop;$("ptt").oncontextmenu=e=>e.preventDefault();
+document.addEventListener("visibilitychange",()=>{if(document.hidden)txStop()});
 
 /* Bild: kameran kan slås av och på utan att samtalet kopplas om */
 const mine=k=>k==="audio"?call.stream?.getAudioTracks()[0]||null:call.cam?.getVideoTracks()[0]||null;
@@ -870,7 +951,7 @@ function unmeter(u){const m=meters.get(u);if(m){m.s.disconnect();meters.delete(u
 setInterval(()=>{if(!call.on)return;let ch=false;
   for(const [u,m] of meters){m.a.getFloatTimeDomainData(m.b);let e=0;for(const v of m.b)e+=v*v;if(Math.sqrt(e/512)>.018)m.h=5;else if(m.h)m.h--;const t=m.h>0;if(t!==talk.has(u)){t?talk.add(u):talk.delete(u);ch=true}}
   if(ch)drawTalk()},110);
-function drawTalk(){for(const e of $("who").children)e.classList.toggle("talk",talk.has(e.dataset.u));for(const [u,t] of tiles)t.e.classList.toggle("talk",talk.has(u));for(const [u,c] of cars)c.lab.classList.toggle("talk",talk.has(u))}
+function drawTalk(){for(const e of $("who").children)e.classList.toggle("talk",talk.has(e.dataset.u));for(const [u,t] of tiles)t.e.classList.toggle("talk",talk.has(u));for(const [u,c] of cars)c.lab.classList.toggle("talk",talk.has(u)||radio.rx?.u===u||u===uid&&!!radio.tx?.ok)}
 function drawCall(){
   $("callbar").hidden=!call.on;document.body.classList.toggle("call",call.on);drawStage();if(!call.on){drawTalk();return}
   $("cPrio").hidden=isSos(call.room)||!(isHall(call.room)||others().length>1)||!!call.pu;$("cAdd").hidden=isSos(call.room);
@@ -900,10 +981,10 @@ function startDemo(lat,lng){
 }
 const demoSay=(i,x)=>gotMsg("x"+demoN++,{u:"d"+i,n:DEMO[i][0],x,t:now()});
 function demoNet(){
-  let tk;DEMO.forEach(([n,,c],i)=>here["d"+i]={n,c:COLORS[c][0]});here.d9={n:"Peter",c:COLORS[3][0]};halls={m1:HALL0.m1,m2:{n:"Verkstaden",v:false}};hallMem={m1:{in:{d2:{n:"Maria",m:1},d3:{n:"Erik",m:1}}}};const pics={};
+  let tk;DEMO.forEach(([n,,c],i)=>here["d"+i]={n,c:COLORS[c][0]});here.d9={n:"Peter",c:COLORS[3][0]};halls={m1:HALL0.m1,m2:{n:"Verkstaden",v:false}};hallMem={m1:{in:{d2:{n:"Maria",m:1},d3:{n:"Erik",m:1}}}};const pics={};let rad=[];
   const inn=(k,u)=>{if(call.on&&call.room===k)callMembers(k,{...call.mem,[u]:{n:nameOf(u),m:1}})};
   setTimeout(()=>{if(!call.on&&me){gotRing("demo",{f:"d1",n:"Johan",c:COLORS[0][0],t:now()})}},25000);
-  return{car(){},hide(){},alarm:async o=>{gotAlarms({[uid]:{...o,ad:"Exempelgatan 12, Demostad",t:now(),u:now()}});setTimeout(()=>{inn("h_sos-me","d0");inn("h_sos-me","d1")},2500)},alarmPos(){},alarmEnd:async()=>gotAlarms({}),here(){},away(){},sig(){},unring(){},
+  return{car(){},hide(){},radioGo:async k=>{rad=[]},radioPkt(k,i,x){rad.push([i,x])},radioEnd(k){const p=rad;setTimeout(()=>{if(!pics.r){pics.r=1;toast("Demo: Anna spelar upp det du sände.")}radioNow({u:"d0",n:"Anna",k:"d0"+k,t:now()});setTimeout(()=>radioNow(null),p.length*240+400)},700)},radioSub(k,f){rad.forEach(([i,x])=>setTimeout(()=>f(i,x),20));return()=>{}},alarm:async o=>{gotAlarms({[uid]:{...o,ad:"Exempelgatan 12, Demostad",t:now(),u:now()}});setTimeout(()=>{inn("h_sos-me","d0");inn("h_sos-me","d1")},2500)},alarmPos(){},alarmEnd:async()=>gotAlarms({}),here(){},away(){},sig(){},unring(){},
     async chat(x,p){const k="x"+demoN++;if(p)pics[k]=p.d;gotMsg(k,{u:uid,n:me.n,x,t:now(),...(p?{i:p.i,w:p.w,h:p.h}:{})});setTimeout(()=>demoSay(1+demoN%4,["Uppfattat!","Bra, då ses vi där.","Okej, jag kör nu."][demoN%3]),2500)},
     img:async k=>pics[k],del:async k=>lostMsg(k),
     async join(k,o){const f=!call.mem[uid];callMembers(k,{...(isHall(k)?hallMem[k.slice(2)]?.in:{}),...call.mem,[uid]:o});if(f){if(!pics.t){pics.t=1;toast("Demo: samtalet är simulerat, inget ljud skickas.")}clearInterval(tk);tk=setInterval(()=>{talk.clear();const a=[...others(),""],u=a[Math.random()*a.length|0];if(call.on&&u)talk.add(u);drawTalk()},1400);if(k==="demo")setTimeout(()=>inn(k,"d1"),500);if(k==="h_sos-d0")setTimeout(()=>inn(k,"d0"),600);if(k==="h_m1")setTimeout(()=>{if(call.on&&call.room===k&&!call.pu){callMembers(k,{...call.mem,d2:{n:"Maria",m:1,p:now()}});setTimeout(()=>call.on&&call.room===k&&callMembers(k,{...call.mem,d2:{n:"Maria",m:1}}),7000)}},12000)}},
@@ -1018,7 +1099,7 @@ function ui(){
   $("dT").classList.toggle("live",call.on);$("dTt").textContent=call.busy&&!call.on?"Ansluter":call.on?isHall(call.room)?"I möte":"I samtal":"Ring";
   $("visS").setAttribute("aria-checked",S.share);$("visT").textContent=S.share?"Visa mig på kartan":"Dold på kartan";
   $("bMe").classList.toggle("on",follow===uid&&cars.has(uid));drawCall();
-  drawPeople();if(sosCur)drawSos();
+  drawPeople();drawPtt();if(sosCur)drawSos();
 }
 setInterval(()=>{for(const [id,c] of cars)if(id!==uid&&now()-c.t>GONE&&!alarms[id])drop(id);ui()},5000);
 $("bMe").onclick=()=>{if(cars.has(uid))track(uid);else{startGPS();toast("Väntar på GPS-position.")}};
@@ -1044,6 +1125,7 @@ const SETS=[
   ["Karta",[["style","Kartstil","",Object.entries(STYLES).map(([k,v])=>[k,{ljus:"Ljus",mork:"Mörk"}[k]||v[0]])],["size","Storlek på bilarna","",[["s","Liten"],["m","Normal"],["l","Stor"]]],["arrows","Pilar ovanför bilarna"],["names","Namn ovanför bilarna"],["labSpeed","Hastighet bredvid namnet"],["headUp","Vrid kartan efter färdriktningen","Gäller när kartan följer en bil"],["tilt","Lutad 3D-vy"]]],
   ["Skärm",[["theme","Utseende","",[["auto","Efter kartan"],["ljus","Ljust"],["mork","Mörkt"]]],["speed","Min hastighet i hörnet"],["awake","Håll skärmen tänd","Behövs för att din position ska fortsätta skickas"]]],
   ["Chatt",[["pop","Visa nya meddelanden vid sidan"],["popTime","Hur länge de visas","",[["5","5 s"],["8","8 s"],["15","15 s"]]],["read","Läs upp meddelanden","Praktiskt när du kör"],["sound","Ljud vid meddelanden och samtal"],["text","Textstorlek i chatten","",[["s","Liten"],["m","Normal"],["l","Stor"]]]]],
+  ["Komradio",[["radio","Ta emot radio","När den är av hör du inte det kollegorna sänder"],["rvol","Ljudstyrka","",[["l","Låg"],["m","Normal"],["h","Hög"]]]]],
   ["Samtal",[["ptt","Håll in för att prata","Mikrofonen är bara på när du håller in knappen"],["micOff","Gå med med mikrofonen avstängd"],["noise","Dämpa bakgrundsljud","Gäller från nästa samtal"]]],
   ["Bild i samtal",[["hideDrive","Dölj bilden när bilen rullar","Den som är passagerare kan visa den ändå"],["vq","Bildkvalitet på min kamera","",[["l","Låg, sparar surf"],["m","Normal"]]]]]];
 function opt([k,l,d,o]){

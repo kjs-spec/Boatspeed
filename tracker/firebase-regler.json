@@ -102,6 +102,21 @@
         ".write": "auth != null && root.child('members/' + auth.uid + '/on').val() === true && (auth.uid === $uid || (!newData.exists() && (root.child('members/' + auth.uid + '/admin').val() === true || data.child('t').val() < now - 3600000)))",
         ".validate": "newData.hasChildren(['n', 't']) && newData.child('n').isString() && newData.child('n').val().length <= 20"
       }
+    },
+    "radio": {
+      "now": {
+        ".read": "auth != null && root.child('members/' + auth.uid + '/on').val() === true",
+        ".write": "auth != null && root.child('members/' + auth.uid + '/on').val() === true && ((newData.exists() && newData.child('u').val() === auth.uid && newData.child('t').val() === now && newData.child('k').isString() && newData.child('k').val().beginsWith(auth.uid + '_') && (!data.exists() || data.child('u').val() === auth.uid || data.child('t').val() < now - 65000)) || (!newData.exists() && data.child('u').val() === auth.uid))"
+      },
+      "p": {
+        "$k": {
+          ".read": "auth != null && root.child('members/' + auth.uid + '/on').val() === true",
+          ".write": "auth != null && root.child('members/' + auth.uid + '/on').val() === true && !newData.exists() && $k.beginsWith(auth.uid + '_')",
+          "$i": {
+            ".write": "auth != null && root.child('members/' + auth.uid + '/on').val() === true && !data.exists() && newData.isString() && newData.val().length < 8000 && root.child('radio/now/u').val() === auth.uid && root.child('radio/now/k').val() === $k"
+          }
+        }
+      }
     }
   }
 }
