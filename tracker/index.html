@@ -2,7 +2,7 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f4f4f4">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,7 +16,8 @@
 <script>
 /* ============================================================
    KLISTRA IN DIN FIREBASE-KONFIGURATION HÄR
-   Så länge databaseURL är tom kör appen i demoläge med testbilar.
+   Så länge databaseURL är tom kör appen i demoläge.
+   Reglerna för databasen finns i filen firebase-regler.json.
    ============================================================ */
 const FIREBASE = {
   apiKey: "",
@@ -25,74 +26,105 @@ const FIREBASE = {
   projectId: "",
   appId: ""
 };
-
-/* Regler att klistra in under Realtime Database > Regler:
-{
-  "rules": {
-    "groups": {
-      "$g": {
-        ".read": "auth != null && $g.length === 64",
-        "cars": {
-          "$uid": {
-            ".write": "auth != null && $g.length === 64 && (auth.uid === $uid || (!newData.exists() && data.child('p/t').val() < now - 900000))",
-            ".validate": "newData.hasChildren(['n','m','c','p'])",
-            "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20" }
-          }
-        }
-      }
-    }
-  }
-}
-*/
 </script>
 <style>
-:root{--bg:#fff;--soft:#f2f3f4;--ink:#171a20;--mut:#5c5e62;--line:#e2e3e5;--blue:#3e6ae1;--sh:0 4px 22px rgba(0,0,0,.16)}
-body.dark{--bg:#1b1d21;--soft:#2a2d32;--ink:#f3f4f5;--mut:#a5a8ad;--line:#34373d;--sh:0 4px 22px rgba(0,0,0,.5)}
+:root{--bg:#fff;--soft:#f1f2f3;--ink:#171a20;--mut:#5c5e62;--line:#e2e3e5;--blue:#3e6ae1;--red:#d92b2b;--green:#0f8a45;--sh:0 4px 22px rgba(0,0,0,.16);--b:env(safe-area-inset-bottom,0px);--t:env(safe-area-inset-top,0px);--l:max(12px,env(safe-area-inset-left,0px));--kb:0px;--dock:66px;--fs:16px}
+body.dark{--bg:#1b1d21;--soft:#2a2d32;--ink:#f3f4f5;--mut:#a5a8ad;--line:#34373d;--red:#e04545;--green:#1c9c55;--sh:0 4px 22px rgba(0,0,0,.5);color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;background:#e9eaec;color:var(--ink);font:500 16px/1.4 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
-button,input{font:inherit;color:inherit}
-button{border:0;background:none;cursor:pointer;touch-action:manipulation}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,p{margin:0}
 #map,#labels{position:fixed;inset:0}
 #labels{pointer-events:none;overflow:hidden}
 .lab{position:absolute;left:0;top:0;pointer-events:auto;background:#171a20;color:#fff;border-radius:99px;padding:5px 13px;font-size:14px;font-weight:600;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.3);will-change:transform}
-.lab.me{background:var(--blue)}
-.lab.old{opacity:.6}
-#top{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top));display:flex;gap:8px;align-items:center;background:var(--bg);box-shadow:var(--sh);border-radius:99px;padding:9px 16px;font-size:14px}
-#dot{width:9px;height:9px;border-radius:50%;background:#9a9da1}
-#dot.on{background:#12a150}
-#side{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top));display:grid;gap:10px}
+.lab small{font-weight:500;opacity:.85;margin-left:6px;font-size:13px;font-variant-numeric:tabular-nums}
+.lab.me{background:var(--blue)}.lab.old{opacity:.6}
+.lab.talk{box-shadow:0 0 0 3px #fff,0 0 0 6px #18b45c}
+
+#speed{position:fixed;left:var(--l);top:calc(12px + var(--t));background:var(--bg);box-shadow:var(--sh);border-radius:18px;padding:7px 15px 8px;display:flex;align-items:baseline;gap:6px;z-index:2}
+#speed b{font-size:34px;line-height:1.1;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#speed span{font-size:13px;color:var(--mut)}
+#dot{width:9px;height:9px;border-radius:50%;background:#9a9da1;align-self:center;margin-left:3px}#dot.on{background:#12a150}
+#side{position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:calc(12px + var(--t));display:grid;gap:10px;z-index:2}
 .rb{width:48px;height:48px;border-radius:50%;background:var(--bg);box-shadow:var(--sh);display:grid;place-items:center}
 .rb.on{color:var(--blue)}
-.rb svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#styles{position:fixed;right:70px;top:calc(12px + env(safe-area-inset-top));background:var(--bg);box-shadow:var(--sh);border-radius:16px;padding:6px;display:grid;min-width:170px}
-#styles button{text-align:left;padding:12px 14px;border-radius:11px}
-#styles button[aria-pressed=true]{background:var(--soft);font-weight:700}
-#panel{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:430px;background:var(--bg);box-shadow:var(--sh);border-radius:20px;overflow:hidden}
-#phead{width:100%;display:flex;justify-content:space-between;align-items:center;padding:15px 18px;font-weight:700;text-align:left}
-#phead svg{width:20px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .2s}
-#panel.open #phead svg{transform:rotate(180deg)}
-#list{display:none;max-height:34vh;overflow:auto;border-top:1px solid var(--line)}
-#panel.open #list{display:block}
+
+#bottom{position:fixed;left:var(--l);right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + var(--b) + var(--kb));max-width:460px;display:flex;flex-direction:column;gap:10px;z-index:3;pointer-events:none}
+#bottom>*{pointer-events:auto;background:var(--bg);box-shadow:var(--sh);border-radius:20px}
+#dock{display:grid;grid-template-columns:repeat(3,1fr);height:var(--dock);padding:6px}
+#dock button{position:relative;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:600}
+#dock button[aria-expanded=true]{background:var(--soft)}
+#dock .live{color:var(--green)}
+.badge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--red);color:#fff;border-radius:99px;min-width:20px;height:20px;padding:0 6px;font-size:12px;line-height:20px;text-align:center}
+#sheet{display:flex;flex-direction:column;overflow:hidden;height:min(48vh,440px)}
+#sheet header{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 18px;font-weight:700;border-bottom:1px solid var(--line)}
+.x{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.scroll{flex:1;overflow:auto;overscroll-behavior:contain}
 .row{width:100%;display:flex;align-items:center;gap:12px;padding:11px 18px;text-align:left}
 .row+.row{border-top:1px solid var(--line)}
-.row i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none}
-.row b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis}
-.row small{color:var(--mut);font-size:13px}
-.row span:nth-child(2){flex:1;min-width:0}
-.row em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
-#share{display:flex;justify-content:space-between;align-items:center;padding:13px 18px;border-top:1px solid var(--line)}
-.sw{width:52px;height:31px;border-radius:99px;background:#a9acb1;position:relative;transition:background .2s;flex:none}
+.row>span{flex:1;min-width:0}.row b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.row small{color:var(--mut);font-size:13px}.row em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;border:1px solid rgba(128,128,128,.35);flex:none}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;border-top:1px solid var(--line)}
+.empty{color:var(--mut);padding:18px;font-size:15px}
+
+#msgs{padding:12px 14px;display:flex;flex-direction:column;gap:3px;font-size:var(--fs)}
+.m{max-width:82%;align-self:flex-start;margin-top:7px}.m.same{margin-top:0}
+.m>i{font-style:normal;font-size:13px;color:var(--mut);display:block;margin:0 0 3px 13px}
+.m>p{background:var(--soft);border-radius:18px;padding:9px 13px;overflow-wrap:anywhere;white-space:pre-wrap}
+.m time{font-size:12px;opacity:.72;margin-left:9px;white-space:nowrap}
+.m.own{align-self:flex-end}.m.own>p{background:var(--blue);color:#fff}
+.day{align-self:center;font-size:13px;color:var(--mut);margin:12px 0 4px}
+#quick{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 2px;scrollbar-width:none}
+#quick button{background:var(--soft);border-radius:99px;padding:9px 14px;font-size:14px;white-space:nowrap}
+#compose{display:flex;gap:8px;padding:8px 12px 12px}
+#compose input{flex:1;min-width:0;background:var(--soft);border:0;border-radius:99px;padding:12px 17px;font-size:16px}
+#compose button{width:47px;height:47px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none}
+
+#callbar{padding:12px 14px}
+#who{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 10px;scrollbar-width:none}
+.pt{display:grid;justify-items:center;gap:4px;font-size:12px;width:58px;flex:none;color:var(--mut)}
+.pt .av{width:44px;height:44px;position:relative;transition:box-shadow .12s}.pt.talk .av{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #18b45c}
+.pt.off .av::after{content:"";position:absolute;right:-3px;bottom:-3px;width:17px;height:17px;border-radius:50%;border:2px solid var(--bg);background:linear-gradient(135deg,var(--red) 42%,#fff 42% 58%,var(--red) 58%)}
+.pt span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt.wait{opacity:.5}
+.cb{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.cb button{background:var(--soft);border-radius:14px;padding:9px 4px;display:grid;justify-items:center;gap:2px;font-size:13px;font-weight:600}
+.cb button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cb #cEnd{background:var(--red);color:#fff}.cb #cMic.hold{background:var(--green);color:#fff}
+.cut{display:none}[aria-pressed=true] .cut{display:initial}
+
+#pops{position:fixed;left:var(--l);top:calc(76px + var(--t));width:min(330px,calc(100vw - 88px));display:grid;gap:8px;z-index:20;pointer-events:none}
+.pop{pointer-events:auto;background:var(--bg);box-shadow:var(--sh);border-radius:18px;padding:12px 14px;display:flex;gap:11px;align-items:flex-start;text-align:left;width:100%;animation:inn .28s cubic-bezier(.2,.8,.2,1)}
+.pop.sys{background:#171a20;color:#fff;font-size:15px}
+.pop div{flex:1;min-width:0}.pop b{display:block;font-size:14px}.pop p{font-size:var(--fs);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.pop .go{background:var(--green);color:#fff;border-radius:99px;padding:9px 17px;font-weight:700;margin-top:8px;font-size:15px}
+body:has(.full:not([hidden])) #pops{top:auto;bottom:calc(18px + var(--b))}
+@keyframes inn{from{transform:translateX(-24px);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.full{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:10}
+.full>.in{max-width:540px;margin:0 auto;padding:calc(14px + var(--t)) 20px calc(34px + var(--b))}
+.full header{display:flex;align-items:center;justify-content:space-between;min-height:48px}
+h1{font-size:26px;font-weight:700;letter-spacing:-.02em}
+h2{font-size:16px;margin:28px 0 8px;font-weight:700}
+.card{background:var(--soft);border-radius:18px;overflow:hidden}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 16px;min-height:58px;width:100%;text-align:left}
+.opt+.opt{border-top:1px solid var(--line)}.opt.col{flex-direction:column;align-items:stretch;gap:9px}
+.opt small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+.sw{width:52px;height:31px;border-radius:99px;background:#8d9197;position:relative;transition:background .2s;flex:none}
 .sw::after{content:"";position:absolute;width:25px;height:25px;border-radius:50%;background:#fff;left:3px;top:3px;transition:transform .2s}
-.sw[aria-checked=true]{background:var(--blue)}
-.sw[aria-checked=true]::after{transform:translateX(21px)}
-#setup{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5}
-#setup form{max-width:520px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}
-#prev{width:100%;height:235px;display:block;border-radius:18px;background:linear-gradient(#dfe3e7,#b9bfc6)}
+.sw[aria-checked=true]{background:var(--blue)}.sw[aria-checked=true]::after{transform:translateX(21px)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg);border-radius:12px;padding:4px;gap:3px}
+.seg button{border-radius:9px;padding:9px 3px;font-size:14px}.seg button[aria-pressed=true]{background:var(--blue);color:#fff;font-weight:700}
+#prev{width:100%;height:235px;display:block;border-radius:18px;background:linear-gradient(#dfe3e7,#b9bfc6);margin-top:8px}
 body.dark #prev{background:linear-gradient(#3a3f46,#23262b)}
-label,.lb{display:block;font-size:14px;color:var(--mut);margin:18px 0 7px}
-input[type=text]{width:100%;background:var(--soft);border:1px solid transparent;border-radius:12px;padding:14px;font-size:17px}
+label,.lb{display:block;font-size:14px;color:var(--mut);margin:16px 0 7px}
+.f{width:100%;background:var(--soft);border:1px solid transparent;border-radius:12px;padding:14px;font-size:17px}
+.card .f{background:var(--bg)}
 #types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #types button{background:var(--soft);border-radius:12px;padding:13px 4px;border:2px solid transparent;font-size:15px}
 #types button[aria-pressed=true]{border-color:var(--blue);background:var(--bg)}
@@ -101,48 +133,80 @@ input[type=text]{width:100%;background:var(--soft);border:1px solid transparent;
 #cols [aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--blue)}
 #cols label{margin:0;background:conic-gradient(red,#fb0,#3c3,#0bd,#33f,#d0d,red);overflow:hidden}
 #cols input{opacity:0;width:100%;height:100%;cursor:pointer}
-.btn{width:100%;background:var(--blue);color:#fff;border-radius:12px;padding:16px;font-weight:700;margin-top:24px}
-.btn2{width:100%;background:var(--soft);border-radius:12px;padding:14px;margin-top:10px}
-.hint{color:var(--mut);font-size:14px;margin:8px 0 0}
-#toast{position:fixed;left:12px;top:calc(66px + env(safe-area-inset-top));background:#171a20;color:#fff;padding:12px 18px;border-radius:14px;z-index:9;width:max-content;max-width:min(360px,calc(100vw - 86px));font-size:15px;box-shadow:var(--sh)}
-.maplibregl-ctrl-bottom-right{bottom:calc(var(--ph,130px) + 14px)!important}
-@media(min-width:760px){.maplibregl-ctrl-bottom-right{bottom:0!important}}
-@media(max-height:480px){#side{grid-auto-flow:column}#styles{right:12px;top:70px}#panel{right:auto;width:330px}}
+.btn{width:100%;background:var(--blue);color:#fff;border-radius:12px;padding:16px;font-weight:700;margin-top:22px}
+.btn:disabled{opacity:.55}.btn2{width:100%;background:var(--soft);border-radius:12px;padding:14px;margin-top:10px;font-weight:600}
+.card .btn{margin-top:12px;padding:13px}.danger{color:var(--red);font-weight:600}
+.hint{color:var(--mut);font-size:14px;margin:10px 0 0}.err{color:var(--red);font-size:15px;margin-top:12px;min-height:21px}
+#login{z-index:12}#login .in{max-width:400px;min-height:100%;display:flex;flex-direction:column;justify-content:center}
+#login img{width:104px;height:104px;border-radius:24px;box-shadow:var(--sh);margin-bottom:20px}
+.pw{position:relative}.pw .f{padding-right:76px}.pw button{position:absolute;right:6px;top:5px;height:42px;padding:0 12px;font-size:14px;color:var(--blue);font-weight:600}
+.maplibregl-ctrl-bottom-right{bottom:calc(var(--dock) + 20px + var(--b))!important}
+@media(min-width:760px),(max-height:480px){
+  .maplibregl-ctrl-bottom-right{bottom:0!important}
+  #bottom{width:370px;right:auto}
+  #sheet{height:calc(100vh - var(--dock) - 126px - var(--t) - var(--b))}
+  body.call #sheet{height:calc(100vh - var(--dock) - 290px - var(--t) - var(--b))}
+  body.sheet #pops{left:calc(var(--l) + 382px)}
+}
+@media(max-height:480px){
+  #side{grid-auto-flow:column}
+  #sheet,body.call #sheet{height:calc(100vh - var(--dock) - 34px - var(--b))}
+  body.sheet #speed{left:calc(var(--l) + 382px)}body.sheet.call #callbar{display:none}
+}
 </style>
 </head>
 <body>
-<div id="map"></div>
-<div id="labels"></div>
-<div id="top"><span id="dot"></span><span id="stat">Startar</span></div>
+<div id="map"></div><div id="labels"></div>
+<div id="speed" aria-label="Min hastighet"><b id="kmh">0</b><span>km/h</span><i id="dot"></i></div>
 <div id="side">
-  <button class="rb" id="bStyle" aria-label="Byt karta"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></button>
-  <button class="rb" id="bMe" aria-label="Följ min bil"><svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7.5 3L13.500 21z"/></svg></button>
+  <button class="rb" id="bSet" aria-label="Inställningar"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.700"/><circle cx="8" cy="17" r="2.700"/></svg></button>
+  <button class="rb" id="bMe" aria-label="Följ min bil"><svg viewBox="0 0 24 24"><path d="M21 3 3 10.500l7.500 3L13.500 21z"/></svg></button>
   <button class="rb" id="bAll" aria-label="Visa alla"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.500"/></svg></button>
-  <button class="rb" id="bSet" aria-label="Min bil och inställningar"><svg viewBox="0 0 24 24"><path d="M4 16v-4l2-5h12l2 5v4zM4 12h16"/><circle cx="7.500" cy="17" r="2"/><circle cx="16.500" cy="17" r="2"/></svg></button>
+  <button class="rb" id="bStyle" aria-label="Byt karta"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5zM3 12.500l9 5 9-5M3 17l9 5 9-5"/></svg></button>
 </div>
-<div id="styles" hidden></div>
-<div id="panel">
-  <button id="phead" aria-expanded="false"><span id="ptitle">Kollegor</span><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
-  <div id="list"></div>
-  <div id="share"><span id="shTxt">Kollegorna ser mig</span><button class="sw" id="sw" role="switch" aria-labelledby="shTxt"></button></div>
+<div id="pops" role="status" aria-live="polite"></div>
+
+<div id="bottom">
+  <section id="sheet" hidden>
+    <header><span id="shT"></span><button class="x" id="shX" aria-label="Stäng"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+    <div class="scroll" id="people"></div>
+    <div class="foot" id="vis"><span id="visT">Kollegorna ser mig</span><button class="sw" id="visS" role="switch" aria-labelledby="visT"></button></div>
+    <div class="scroll" id="cwrap"><div id="msgs"></div></div>
+    <div id="cfoot"><div id="quick"></div><form id="compose"><input id="txt" maxlength="500" placeholder="Skriv till alla" aria-label="Meddelande" autocomplete="off" enterkeyhint="send"><button aria-label="Skicka"><svg viewBox="0 0 24 24"><path d="M12 19V5M5.500 11.500 12 5l6.500 6.500"/></svg></button></form></div>
+  </section>
+  <section id="callbar" hidden aria-label="Samtal"><div id="who"></div><div class="cb">
+    <button id="cMic" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500V21"/><path class="cut" d="M4 4l16 16"/></svg><span></span></button>
+    <button id="cSpk" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="cut" d="M4 4l16 16"/></svg><span></span></button>
+    <button id="cEnd"><svg viewBox="0 0 24 24"><path d="M3 14.500c0-6 18-6 18 0v1.500l-4.500-1v-2.500a14 14 0 0 0-9 0V15L3 16z"/></svg><span>Lämna</span></button></div></section>
+  <nav id="dock">
+    <button id="dP" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 16v-4l2-5h12l2 5v4zM4 12h16"/><circle cx="7.500" cy="17" r="2"/><circle cx="16.500" cy="17" r="2"/></svg><span id="dPt">Kollegor</span></button>
+    <button id="dC" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4.500 4V16H4z"/></svg><span>Chatt</span><i class="badge" id="unr" hidden></i></button>
+    <button id="dT"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500V21"/></svg><span id="dTt">Prata</span></button>
+  </nav>
 </div>
-<div id="setup" hidden><form>
+
+<div class="full" id="settings" hidden><div class="in"><header><h1>Inställningar</h1><button class="x" id="setX" aria-label="Stäng"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div id="setB"></div></div></div>
+
+<div class="full" id="setup" hidden><form class="in">
+  <h1>Min bil</h1>
   <canvas id="prev" aria-label="Förhandsvisning av bilen"></canvas>
-  <label for="name" >Namn</label>
-  <input type="text" id="name" maxlength="20" autocomplete="given-name" required>
+  <label for="name">Namn på kartan</label><input class="f" type="text" id="name" maxlength="20" autocomplete="off" required>
   <div class="lb">Bilmodell</div><div id="types"></div>
   <div class="lb">Färg</div><div id="cols"></div>
-  <div id="grp" hidden>
-    <label for="code">Företagskod</label>
-    <input type="text" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false">
-    <p class="hint">Alla med samma kod ser varandra. Dela den bara med kollegor.</p>
-    <button type="button" class="btn2" id="newCode">Skapa ny kod</button>
-    <button type="button" class="btn2" id="invite">Bjud in kollegor med länk</button>
-  </div>
-  <button class="btn" id="save">Spara och visa kartan</button>
-  <p class="hint">Din position delas bara när appen är öppen och reglaget på kartan är på. Ingen körhistorik sparas.</p>
+  <button class="btn">Spara</button>
 </form></div>
-<div id="toast" role="status" hidden></div>
+
+<div class="full" id="login"><div class="in">
+  <img src="icon-512.png" alt=""><h1 id="lgH">Tracker</h1><p class="hint" id="lgI" style="margin-top:4px">Startar</p>
+  <form id="lgF" hidden>
+    <label for="lgU">Användarnamn</label><input class="f" id="lgU" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" required>
+    <label for="lgP">Lösenord</label><div class="pw"><input class="f" id="lgP" type="password" autocomplete="current-password" required><button type="button" id="lgS">Visa</button></div>
+    <p class="err" id="lgE" role="alert"></p>
+    <button class="btn" id="lgB" style="margin-top:4px">Logga in</button>
+    <button type="button" class="btn2" id="lgN" hidden>Skapa administratörskonto</button>
+  </form>
+  <button class="btn" id="lgD" hidden>Öppna demo</button>
+</div></div>
 
 <script>
 "use strict";
@@ -302,29 +366,45 @@ const viewDir=(b,p)=>({bearing:b,dir:[-Math.sin(b)*Math.sin(p),-Math.cos(b)*Math
 
 /* ================= TILLSTÅND ================= */
 const $=i=>document.getElementById(i);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const COLORS=[["#f4f5f6","Vit"],["#16181b","Svart"],["#8f959c","Silver"],["#4a4f56","Grå"],["#c3121f","Röd"],["#1f4fa8","Blå"],["#1f6b43","Grön"],["#e8b30c","Gul"],["#e2661a","Orange"]];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem("kk_"+k))??d}catch{return d}},set(k,v){try{localStorage.setItem("kk_"+k,JSON.stringify(v))}catch{}}};
-let me=store.get("me",null),code=store.get("code",""),sharing=store.get("share",true),styleId=store.get("style","ljus");
+const S={style:"ljus",theme:"auto",size:"m",arrows:true,names:true,labSpeed:false,headUp:false,tilt:true,share:true,speed:true,awake:true,
+  pop:true,popTime:"8",sound:true,read:false,text:"m",micOff:false,ptt:false,noise:true,...store.get("set",{})};
+let me=store.get("me",null);
 const LIVE=!!FIREBASE.databaseURL,OLD=60e3,GONE=15*60e3;
-const cars=new Map();                 // id -> {n,m,c,lat,lng,h,s,t, x,y,hh, lab}
-let gps=null,uid="me",net=null,online=false,follow=null,map=null,R=null,skew=0;
+const cars=new Map(),talk=new Set();
+let gps=null,uid="me",uname="",admin=false,net=null,online=false,entered=false,follow=null,map=null,R=null,skew=0;
 const now=()=>Date.now()+skew;
-const m0=location.hash.match(/g=([A-Z0-9]+)/i);if(m0){code=m0[1].toUpperCase();store.set("code",code)}
-let tT;function toast(s){$("toast").textContent=s;$("toast").hidden=false;clearTimeout(tT);tT=setTimeout(()=>$("toast").hidden=true,5000)}
+const ink=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.substr(i,2),16));return r*.3+g*.59+b*.11>150?"#171a20":"#fff"};
+const inits=n=>n.trim().split(/\s+/).slice(0,2).map(w=>[...w][0]||"").join("").toUpperCase()||"?";
+function avatar(n,c){const a=el("span","av",inits(n));a.style.background=c;a.style.color=ink(c);return a}
+const colOf=u=>u===uid?(me?me.c:"#8f959c"):cars.get(u)?.c||"#8f959c";
 
 function dist(a,b,c,d){const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.hypot(x,y)*6371000}
 function bearing(a,b,c,d){const r=Math.PI/180;return(Math.atan2((d-b)*Math.cos(a*r),c-a)/r+360)%360}
 
+/* Rutor som glider in vid sidan */
+function pop({n,c,x,sys,go,ms}){
+  const p=el("div","pop"+(sys?" sys":"")),d=el("div");if(!sys)p.append(avatar(n,c));if(n)d.append(el("b","",n));d.append(el("p","",x));p.append(d);
+  const end=()=>{clearTimeout(t);p.remove()},t=setTimeout(end,ms||5500);
+  if(go){const b=el("button","go",go[0]);b.onclick=e=>{e.stopPropagation();end();go[1]()};d.append(b)}
+  p.onclick=()=>{end();if(!sys&&!go)openSheet("chat")};
+  $("pops").append(p);while($("pops").children.length>3)$("pops").firstChild.remove();return end;
+}
+const toast=x=>pop({sys:1,x});
+
 /* Tar emot en bil, både från nätet, demoläget och den egna GPS:en */
 function put(id,o){
   let c=cars.get(id);
-  if(!c){c={x:o.lng,y:o.lat,hh:o.h||0,seed:Math.random()*6};c.lab=document.createElement("button");c.lab.className="lab"+(id===uid?" me":"");c.lab.onclick=()=>track(id);$("labels").append(c.lab);cars.set(id,c)}
+  if(!c){c={x:o.lng,y:o.lat,hh:o.h||0,seed:Math.random()*6};c.lab=el("button","lab"+(id===uid?" me":""));c.lab.onclick=()=>track(id);$("labels").append(c.lab);cars.set(id,c)}
   Object.assign(c,o);c.fx=c.x;c.fy=c.y;c.t0=performance.now();
   c.dur=id===uid?1000:4200;if(dist(c.y,c.x,c.lat,c.lng)>1500){c.fx=c.x=c.lng;c.fy=c.y=c.lat}
-  if(!Geo.T[c.m])c.m="sedan";if(!/^#[0-9a-f]{6}$/i.test(c.c))c.c="#8f959c";
-  c.lab.textContent=String(c.n||"?").slice(0,20);
+  if(!Geo.T[c.m])c.m="sedan";if(!/^#[0-9a-f]{6}$/i.test(c.c))c.c="#8f959c";c.n=String(c.n||"?").slice(0,20);
+  c.lab.textContent=c.n;if(S.labSpeed)c.lab.append(el("small","",Math.round(c.s*3.6)+" km/h"));
 }
 function drop(id){const c=cars.get(id);if(!c)return;c.lab.remove();cars.delete(id);if(follow===id)follow=null}
+const putMe=()=>{if(gps&&me)put(uid,{...me,lat:gps.lat,lng:gps.lng,h:gps.h,s:gps.s,t:now()})};
 
 /* ================= GPS ================= */
 let watch=null;
@@ -332,12 +412,14 @@ function startGPS(){
   if(watch!==null)return;
   if(!navigator.geolocation){toast("Telefonen ger ingen GPS-position till webbläsaren.");return}
   watch=navigator.geolocation.watchPosition(p=>{
-    const {latitude:lat,longitude:lng,heading,speed}=p.coords;let h=gps?gps.h:0,s=speed||0;
+    const {latitude:lat,longitude:lng,heading,speed,accuracy}=p.coords,T=p.timestamp;let h=gps?gps.h:0,s=speed;
+    if(s==null||isNaN(s)){const d=gps?dist(gps.lat,gps.lng,lat,lng):0,dt=gps?(T-gps.T)/1000:0;s=dt>.5&&d>Math.min(15,accuracy||0)*.4?Math.min(70,d/dt):gps&&dt<3?gps.s*.7:0}
+    if(s<.6)s=0;
     if(heading!=null&&!isNaN(heading)&&s>1)h=heading;
     else if(gps&&dist(gps.hl,gps.hg,lat,lng)>12)h=bearing(gps.hl,gps.hg,lat,lng);
     const mv=!gps||dist(gps.hl,gps.hg,lat,lng)>12,first=!gps;
-    gps={lat,lng,h,s,hl:mv?lat:gps.hl,hg:mv?lng:gps.hg};
-    if(me)put(uid,{n:me.n,m:me.m,c:me.c,lat,lng,h,s,t:now()});
+    gps={lat,lng,h,s,T,hl:mv?lat:gps.hl,hg:mv?lng:gps.hg};
+    $("kmh").textContent=Math.round(s*3.6);putMe();
     if(first){if(!LIVE)startDemo(lat,lng);track(uid)}
     send();
   },e=>{
@@ -345,57 +427,220 @@ function startGPS(){
     if(!LIVE&&!demoOn)startDemo(59.3326,18.0649);
   },{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
 }
-let lock=null;async function wake(){try{if(me&&document.visibilityState==="visible")lock=await navigator.wakeLock.request("screen")}catch{}}
+let lock=null;
+async function wake(){try{if(!S.awake&&!call.on){if(lock)await lock.release();lock=null}else if(entered&&document.visibilityState==="visible"&&(!lock||lock.released))lock=await navigator.wakeLock.request("screen")}catch{}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){wake();send(true)}});
 
-/* ================= NÄTVERK (Firebase) ================= */
 let last={t:0},sendT=null;
 function send(force){
-  if(!net||!me||!gps||!sharing)return;
+  if(!net||!me||!gps||!S.share)return;
   const T=Date.now(),wait=4000-(T-last.t);
   if(!force&&wait>0){if(!sendT)sendT=setTimeout(()=>{sendT=null;send()},wait);return}
   if(!force&&last.lat!=null&&dist(last.lat,last.lng,gps.lat,gps.lng)<4&&T-last.t<20000)return;
   last={t:T,lat:gps.lat,lng:gps.lng};
-  net.write({n:me.n,m:me.m,c:me.c,p:{a:+gps.lat.toFixed(5),o:+gps.lng.toFixed(5),h:Math.round(gps.h),s:Math.round(gps.s*3.6)}});
+  net.car({n:me.n,m:me.m,c:me.c,p:{a:+gps.lat.toFixed(5),o:+gps.lng.toFixed(5),h:Math.round(gps.h),s:Math.round(gps.s*3.6)}});
 }
 setInterval(()=>send(),20000);
-const sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("kollegakartan:"+s)))].map(b=>b.toString(16).padStart(2,"0")).join("");
-let fb=null;
-async function connect(){
-  if(!LIVE||!code)return;
+
+/* ================= KONTO OCH NÄTVERK (Firebase) ================= */
+let fb=null,booting=false,members={};
+const mail=u=>u.trim().toLowerCase().replace(/å/g,"aa").replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/[^a-z0-9._-]/g,"")+"@tracker.example.com";
+const badUser=u=>mail(u).startsWith("@")||/[^a-zåäö0-9._ -]/i.test(u);
+function why(e){const c=e.code||"";return /invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)?"Fel användarnamn eller lösenord."
+  :/too-many/.test(c)?"För många försök. Vänta en stund och prova igen.":/network/.test(c)?"Ingen kontakt med servern. Kontrollera nätet."
+  :/email-already/.test(c)?"Användarnamnet är redan upptaget.":/weak-password/.test(c)?"Lösenordet är för kort."
+  :/operation-not-allowed|configuration-not-found/.test(c)?"Slå på Email/Password under Authentication i Firebase."
+  :/permission/i.test(c+e.message)?"Åtkomst nekad. Kontrollera att reglerna är publicerade i Firebase.":"Något gick fel: "+(c||e.message)}
+async function boot(){
+  if(!LIVE){
+    $("lgI").textContent="Demoläge med påhittade kollegor. Inloggningen slås på när Firebase är inkopplat.";
+    $("lgD").hidden=false;$("lgD").onclick=()=>{store.set("demo",1);uname="demo";net=demoNet();enter()};
+    if(store.get("demo",0))$("lgD").onclick();return;
+  }
   try{
-    if(!fb){
-      const v="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
-      const [a,b,d]=await Promise.all([import(v+"app.js"),import(v+"auth.js"),import(v+"database.js")]);
-      const app=a.initializeApp(FIREBASE),u=await b.signInAnonymously(b.getAuth(app));
-      const mine=cars.has("me");if(mine)drop("me");uid=u.user.uid;fb={d,db:d.getDatabase(app)};
-      d.onValue(d.ref(fb.db,".info/connected"),s=>{online=!!s.val();if(online)send(true);ui()});
-      d.onValue(d.ref(fb.db,".info/serverTimeOffset"),s=>{skew=s.val()||0});
-    }
-    if(net)net.stop();
-    for(const id of [...cars.keys()])if(id!==uid)drop(id);
-    const {d,db}=fb,base=d.ref(db,"groups/"+await sha(code)+"/cars"),mineRef=d.child(base,uid);
-    const err=e=>{console.error(e);toast("Firebase nekade åtkomst. Kontrollera att reglerna är inklistrade och publicerade.")};
-    const on=s=>{const o=s.val();if(s.key===uid||!o||!o.p)return;const p=o.p;
-      if(now()-p.t>GONE){d.remove(s.ref).catch(()=>{});return}
-      put(s.key,{n:o.n,m:o.m,c:o.c,lat:p.a,lng:p.o,h:p.h||0,s:(p.s||0)/3.6,t:p.t});ui()};
-    const off=[d.onChildAdded(base,on,err),d.onChildChanged(base,on),d.onChildRemoved(base,s=>{if(s.key!==uid){drop(s.key);ui()}})];
-    net={write:o=>{o.p.t=d.serverTimestamp();d.set(mineRef,o).catch(err)},hide:()=>d.remove(mineRef).catch(err),stop:()=>{off.forEach(f=>f());d.remove(mineRef).catch(()=>{})}};
-    if(gps&&me)put(uid,{n:me.n,m:me.m,c:me.c,lat:gps.lat,lng:gps.lng,h:gps.h,s:gps.s,t:now()});
-    if(sharing)send(true);else net.hide();
-  }catch(e){console.error(e);toast("Kunde inte ansluta. Kontrollera nätet, Firebase-uppgifterna och att anonym inloggning är på.")}
-  ui();
+    const v="https://www.gstatic.com/firebasejs/10.12.2/firebase-",[a,b,d]=await Promise.all([import(v+"app.js"),import(v+"auth.js"),import(v+"database.js")]);
+    const app=a.initializeApp(FIREBASE);fb={a,b,d,auth:b.getAuth(app),db:d.getDatabase(app)};
+    b.onAuthStateChanged(fb.auth,u=>{if(!booting)u?signedIn(u):showLogin()});
+  }catch(e){console.error(e);$("lgI").textContent="Kunde inte ansluta. Kontrollera nätet och ladda om sidan."}
 }
+async function showLogin(msg){
+  $("login").hidden=false;$("lgF").hidden=false;$("lgI").textContent="Logga in för att se kartan";$("lgE").textContent=msg||"";$("lgB").disabled=false;
+  try{const s=await fb.d.get(fb.d.ref(fb.db,"setup"));$("lgN").hidden=s.val()===true}catch{}
+}
+async function signedIn(u){
+  $("lgF").hidden=true;$("lgI").textContent="Loggar in";
+  try{
+    const {d,db,b}=fb,s=await d.get(d.ref(db,"members/"+u.uid)),m=s.val();
+    if(!m||!m.on){await b.signOut(fb.auth);return showLogin("Kontot har inte tillgång. Prata med administratören.")}
+    uid=u.uid;uname=m.n;admin=!!m.admin;live();enter();
+  }catch(e){console.error(e);showLogin(why(e))}
+}
+$("lgF").onsubmit=async e=>{
+  e.preventDefault();$("lgE").textContent="";$("lgB").disabled=true;
+  try{await fb.b.signInWithEmailAndPassword(fb.auth,mail($("lgU").value),$("lgP").value);$("lgP").value=""}
+  catch(x){$("lgE").textContent=why(x);$("lgB").disabled=false}
+};
+$("lgN").onclick=async()=>{
+  const n=$("lgU").value.trim(),p=$("lgP").value;
+  if(!n||badUser(n)){$("lgE").textContent="Välj ett användarnamn med bokstäver och siffror.";return}
+  if(p.length<8){$("lgE").textContent="Välj ett lösenord med minst 8 tecken.";return}
+  const {b,d,db,auth}=fb;booting=true;let u;
+  try{
+    u=(await b.createUserWithEmailAndPassword(auth,mail(n),p)).user;
+    await d.set(d.ref(db,"members/"+u.uid),{n,on:true,admin:true});await d.set(d.ref(db,"setup"),true);
+    booting=false;$("lgP").value="";signedIn(u);
+  }catch(x){console.error(x);if(u)await b.deleteUser(u).catch(()=>{});booting=false;$("lgE").textContent=u?"Det finns redan en administratör, eller så är reglerna inte publicerade.":why(x)}
+};
+$("lgS").onclick=()=>{const p=$("lgP"),s=p.type==="password";p.type=s?"text":"password";$("lgS").textContent=s?"Dölj":"Visa"};
+
+function live(){
+  const {d,db}=fb,r=p=>d.ref(db,p),err=e=>{console.error(e);toast(why(e))},mineCar=r("cars/"+uid),mineCall=r("call/members/"+uid);
+  net={car:o=>{o.p.t=d.serverTimestamp();d.set(mineCar,o).catch(err)},hide:()=>d.remove(mineCar).catch(err),
+    chat:x=>d.set(d.push(r("chat")),{u:uid,n:me.n,x,t:d.serverTimestamp()}),
+    join:o=>{d.onDisconnect(mineCall).remove();return d.set(mineCall,o)},leave:()=>d.remove(mineCall).catch(()=>{}),
+    sig:(to,o)=>d.set(d.push(r("call/sig/"+to)),o).catch(e=>console.error(e))};
+  d.onValue(r(".info/serverTimeOffset"),s=>{skew=s.val()||0});
+  d.onValue(r(".info/connected"),s=>{const was=online;online=!!s.val();if(online){send(true);if(!was&&call.on)rejoin()}ui()});
+  const on=s=>{const o=s.val();if(s.key===uid||!o||!o.p)return;const p=o.p;if(now()-p.t>GONE){d.remove(s.ref).catch(()=>{});return}
+    put(s.key,{n:o.n,m:o.m,c:o.c,lat:p.a,lng:p.o,h:p.h||0,s:(p.s||0)/3.6,t:p.t});ui()};
+  d.onChildAdded(r("cars"),on,err);d.onChildChanged(r("cars"),on);d.onChildRemoved(r("cars"),s=>{if(s.key!==uid){drop(s.key);ui()}});
+  d.onChildAdded(d.query(r("chat"),d.orderByChild("t"),d.limitToLast(100)),s=>gotMsg(s.key,s.val()),err);
+  d.onValue(r("call/members"),s=>callMembers(s.val()||{}),err);
+  d.onChildAdded(r("call/sig/"+uid),s=>{const o=s.val();d.remove(s.ref).catch(()=>{});chain=chain.then(()=>gotSig(o)).catch(e=>console.error(e))},err);
+  d.onValue(r("members/"+uid),s=>{const m=s.val();if(!m||!m.on)logout()});
+  d.onValue(r("members"),s=>{members=s.val()||{};if(!$("settings").hidden)drawUsers()},()=>{});
+  d.onValue(r("config/turn"),s=>{turn=s.val()},()=>{});
+  // meddelanden äldre än 30 dagar städas bort
+  const lim=Date.now()-30*864e5;d.get(d.query(r("chat"),d.orderByChild("t"),d.endAt(lim),d.limitToFirst(50))).then(s=>s.forEach(c=>{if(c.val().t<lim)d.remove(c.ref).catch(()=>{})})).catch(()=>{});
+}
+async function logout(){
+  leaveCall();if(LIVE){try{await Promise.race([net.hide(),new Promise(r=>setTimeout(r,1500))]);await fb.b.signOut(fb.auth)}catch{}}
+  store.set("me",null);store.set("demo",0);location.reload();
+}
+function enter(){entered=true;$("login").hidden=true;if(!me)openSetup();else{startGPS();wake();if(!S.share)net.hide()}ui()}
+
+/* ================= CHATT ================= */
+const msgs=[],seen=new Set();let unread=0,readT=store.get("readT",0),AC=null;
+const QUICK=["På väg","Framme om 5 min","Framme om 15 min","Kör nu, svarar sen","Behöver hjälp","Tack!"];
+addEventListener("pointerdown",()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch{}},true);
+function ding(f=[660,880]){if(!S.sound||!AC)return;f.forEach((q,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.13;o.frequency.value=q;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.13,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.35)})}
+function gotMsg(id,m){
+  if(!m||seen.has(id))return;seen.add(id);m={u:m.u,n:String(m.n||"?").slice(0,20),x:String(m.x||"").slice(0,500),t:+m.t||now()};
+  msgs.push(m);if(msgs.length>1&&msgs[msgs.length-2].t>m.t)msgs.sort((a,b)=>a.t-b.t);if(msgs.length>300)msgs.shift();
+  const open=sheet==="chat"&&!document.hidden,fresh=now()-m.t<20000;
+  if(m.u!==uid&&m.t>readT){if(open){readT=m.t;store.set("readT",readT)}else unread++;
+    if(fresh){if(!open&&S.pop)pop({n:m.n,c:colOf(m.u),x:m.x,ms:+S.popTime*1000});if(!open||S.read)ding();
+      if(S.read&&window.speechSynthesis){const s=new SpeechSynthesisUtterance(m.n+" skriver: "+m.x);s.lang="sv-SE";speechSynthesis.speak(s)}}}
+  if(sheet==="chat")drawChat();ui();
+}
+function drawChat(){
+  const L=$("msgs"),w=$("cwrap"),end=w.scrollHeight-w.scrollTop-w.clientHeight<90||!L.children.length;L.textContent="";
+  if(!msgs.length)L.append(el("p","empty","Inga meddelanden än. Det du skriver syns för alla kollegor."));
+  let p=null,day="";for(const m of msgs){
+    const D=new Date(m.t),k=D.toDateString();if(k!==day){day=k;p=null;L.append(el("div","day",k===new Date().toDateString()?"I dag":D.toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"})))}
+    const own=m.u===uid,same=p&&p.u===m.u&&m.t-p.t<3e5,b=el("div","m"+(own?" own":"")+(same?" same":""));if(!own&&!same)b.append(el("i","",m.n));
+    const x=el("p","",m.x);x.append(el("time","",D.toLocaleTimeString("sv-SE",{hour:"2-digit",minute:"2-digit"})));b.append(x);L.append(b);p=m}
+  if(end)w.scrollTop=1e9;
+}
+async function say(x){x=x.trim();if(!x||!net)return false;if(LIVE&&!online){toast("Ingen kontakt med servern just nu.");return false}
+  try{const r=net.chat(x);$("cwrap").scrollTop=1e9;await r;return true}catch(e){console.error(e);toast("Meddelandet skickades inte. "+why(e));return false}}
+$("compose").onsubmit=async e=>{e.preventDefault();const v=$("txt").value;$("txt").value="";if(!await say(v)&&!$("txt").value)$("txt").value=v};
+for(const q of QUICK){const b=el("button","",q);b.onclick=()=>say(q);$("quick").append(b)}
+
+/* ================= SAMTAL (WebRTC, alla till alla) ================= */
+const call={on:false,busy:false,sid:"",stream:null,peers:new Map(),mem:{},mic:true,spk:true,hold:false};
+let chain=Promise.resolve(),turn=null,endInv=null;
+const rid=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,"0")).join("");
+const others=()=>Object.keys(call.mem).filter(k=>k!==uid);
+function callMembers(m){
+  const had=others().length;call.mem=m;const o=others();
+  if(!call.on&&!call.busy&&o.length&&!had&&entered){endInv&&endInv();ding([520,660,880]);const u=o[0];endInv=pop({n:m[u].n,c:colOf(u),x:"Har startat ett samtal",go:["Gå med",joinCall],ms:20000})}
+  if(!o.length&&endInv){endInv();endInv=null}
+  if(call.on)sync();ui();
+}
+async function joinCall(){
+  if(call.on||call.busy||!net)return;if(LIVE&&!online){toast("Ingen kontakt med servern just nu.");return}
+  call.busy=true;endInv&&endInv();endInv=null;ui();
+  if(LIVE){
+    try{call.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:S.noise,autoGainControl:true}})}
+    catch{call.stream=null;toast("Mikrofonen är inte tillåten. Du kan lyssna men inte prata.")}
+  }
+  call.mic=!S.micOff&&(!LIVE||!!call.stream);call.spk=true;call.hold=false;call.sid=rid();call.on=true;meter(uid,call.stream);applyMic();
+  try{await net.join(state())}catch(e){toast(why(e));leaveCall()}
+  call.busy=false;wake();sync();ui();
+}
+const live2=()=>S.ptt?call.hold:call.mic;
+const state=()=>({s:call.sid,m:live2()?1:0,n:me.n});
+function applyMic(){if(call.stream)call.stream.getAudioTracks().forEach(t=>t.enabled=live2())}
+function micChanged(){applyMic();if(call.on)net.join(state());ui()}
+function rejoin(){for(const u of [...call.peers.keys()])closePeer(u);call.sid=rid();net.join(state())}
+function leaveCall(){
+  if(!call.on)return;call.on=false;for(const u of [...call.peers.keys()])closePeer(u);
+  if(call.stream)call.stream.getTracks().forEach(t=>t.stop());call.stream=null;unmeter(uid);talk.clear();net.leave();wake();ui();
+}
+function closePeer(u){const p=call.peers.get(u);if(!p)return;call.peers.delete(u);clearTimeout(p.tm);p.pc.close();if(p.au){p.au.srcObject=null;p.au.remove()}unmeter(u)}
+function sync(){
+  if(!LIVE||!call.on||call.mem[uid]?.s!==call.sid)return;
+  for(const [u,p] of [...call.peers])if(call.mem[u]?.s!==p.s)closePeer(u);
+  for(const u of others())if(!call.peers.has(u)&&uid<u)offer(peer(u,call.mem[u].s,true));
+}
+function peer(u,s,init){
+  const ice=[{urls:["stun:stun.l.google.com:19302","stun:stun.cloudflare.com:3478"]}];if(turn&&turn.url)ice.push({urls:turn.url.split(/[\s,]+/).filter(Boolean),username:turn.user||"",credential:turn.pass||""});
+  const pc=new RTCPeerConnection({iceServers:ice}),p={u,s,pc,init,ok:false,tries:0,q:[]};call.peers.set(u,p);
+  const tr=call.stream&&call.stream.getAudioTracks()[0];if(tr)pc.addTrack(tr,call.stream);else if(init)pc.addTransceiver("audio",{direction:"recvonly"});
+  pc.onicecandidate=e=>{if(e.candidate)sig(p,"c",e.candidate.toJSON())};
+  pc.ontrack=e=>{const st=e.streams[0]||new MediaStream([e.track]);if(!p.au){p.au=document.createElement("audio");p.au.autoplay=true;p.au.setAttribute("playsinline","");document.body.append(p.au)}
+    p.au.srcObject=st;p.au.muted=!call.spk;p.au.play().catch(()=>{});meter(u,st)};
+  pc.onconnectionstatechange=()=>{const c=pc.connectionState;p.ok=c==="connected";if(p.ok)p.tries=0;ui();
+    if(c==="failed"){if(p.init&&p.tries++<4)p.tm=setTimeout(()=>{if(call.peers.get(u)===p)offer(p,true)},1500);
+      else if(p.init||!p.said){p.said=1;toast("Rösten till "+(call.mem[u]?.n||"en kollega")+" når inte fram. Mobilnätet kan blockera direkta samtal.")}}};
+  return p;
+}
+const sig=(p,k,d)=>net.sig(p.u,{f:uid,fs:call.sid,ts:p.s,k,d:JSON.stringify(d)});
+async function offer(p,re){clearTimeout(p.tm);p.tm=setTimeout(()=>{if(call.peers.get(p.u)===p&&!p.ok&&p.tries++<4)offer(p,true)},12000);try{const o=await p.pc.createOffer({iceRestart:!!re});await p.pc.setLocalDescription(o);sig(p,"o",o)}catch(e){console.error(e)}}
+async function remote(p,d){await p.pc.setRemoteDescription(d);for(const c of p.q.splice(0))await p.pc.addIceCandidate(c).catch(()=>{})}
+async function gotSig(o){
+  if(!o||!call.on||o.ts!==call.sid)return;let p=call.peers.get(o.f);const d=JSON.parse(o.d);
+  if(o.k==="o"){if(!p||p.s!==o.fs){if(p)closePeer(o.f);p=peer(o.f,o.fs,false)}
+    await remote(p,d);const a=await p.pc.createAnswer();await p.pc.setLocalDescription(a);sig(p,"a",a)}
+  else if(p&&p.s===o.fs){if(o.k==="a"){if(p.pc.signalingState==="have-local-offer")await remote(p,d)}else if(o.k==="c"){if(p.pc.remoteDescription)await p.pc.addIceCandidate(d);else p.q.push(d)}}
+}
+/* Visar vem som pratar */
+const meters=new Map();
+function meter(u,st){unmeter(u);if(!st||!AC)return;try{const s=AC.createMediaStreamSource(st),a=AC.createAnalyser();a.fftSize=512;s.connect(a);meters.set(u,{s,a,b:new Float32Array(512),h:0})}catch{}}
+function unmeter(u){const m=meters.get(u);if(m){m.s.disconnect();meters.delete(u)}talk.delete(u)}
+setInterval(()=>{if(!call.on)return;let ch=false;
+  for(const [u,m] of meters){m.a.getFloatTimeDomainData(m.b);let e=0;for(const v of m.b)e+=v*v;if(Math.sqrt(e/512)>.018)m.h=5;else if(m.h)m.h--;const t=m.h>0;if(t!==talk.has(u)){t?talk.add(u):talk.delete(u);ch=true}}
+  if(ch)drawTalk()},110);
+function drawTalk(){for(const e of $("who").children)e.classList.toggle("talk",talk.has(e.dataset.u));for(const [u,c] of cars)c.lab.classList.toggle("talk",talk.has(u))}
+function drawCall(){
+  $("callbar").hidden=!call.on;document.body.classList.toggle("call",call.on);if(!call.on){drawTalk();return}
+  const W=$("who");W.textContent="";for(const u of [uid,...others()]){const n=u===uid?"Du":call.mem[u].n||"?",x=el("div","pt"),off=u===uid?!live2():!call.mem[u].m;x.dataset.u=u;
+    if(off)x.classList.add("off");if(LIVE&&u!==uid&&!call.peers.get(u)?.ok)x.classList.add("wait");x.append(avatar(u===uid?me.n:n,colOf(u)),el("span","",n));W.append(x)}
+  const m=$("cMic");m.setAttribute("aria-pressed",S.ptt?!call.hold:!call.mic);m.classList.toggle("hold",S.ptt&&call.hold);m.lastElementChild.textContent=S.ptt?(call.hold?"Pratar":"Håll in"):call.mic?"Mikrofon på":"Mikrofon av";
+  const s=$("cSpk");s.setAttribute("aria-pressed",!call.spk);s.lastElementChild.textContent=call.spk?"Högtalare på":"Högtalare av";drawTalk();
+}
+$("cMic").onclick=()=>{if(S.ptt)return;if(LIVE&&!call.stream){toast("Tillåt mikrofonen i webbläsaren och gå med igen.");return}call.mic=!call.mic;micChanged()};
+$("cMic").onpointerdown=e=>{if(S.ptt&&call.on){$("cMic").setPointerCapture(e.pointerId);call.hold=true;micChanged()}};
+for(const e of ["pointerup","pointercancel"])$("cMic").addEventListener(e,()=>{if(call.hold){call.hold=false;micChanged()}});
+$("cMic").oncontextmenu=e=>e.preventDefault();
+$("cSpk").onclick=()=>{call.spk=!call.spk;for(const p of call.peers.values())if(p.au)p.au.muted=!call.spk;ui()};
+$("cEnd").onclick=leaveCall;$("dT").onclick=()=>call.on?sheet&&openSheet(sheet):joinCall();
 
 /* ================= DEMO ================= */
-let demoOn=false;
+let demoOn=false,demoN=0;
+const DEMO=[["Anna","suv",4,260,0],["Johan","skap",0,420,1.4],["Maria","liten",5,340,2.8],["Erik","lastbil",7,560,4],["Sara","kombi",1,480,5.2]];
 function startDemo(lat,lng){
-  if(demoOn)return;demoOn=true;
-  const D=[["Anna","suv",4,260,0],["Johan","skap",0,420,1.4],["Maria","liten",5,340,2.8],["Erik","lastbil",7,560,4],["Sara","kombi",1,480,5.2]];
-  let t=0;const step=()=>{t+=4;D.forEach(([n,m,c,r,a],i)=>{const w=a+t*9/r,k=111320;
+  if(demoOn)return;demoOn=true;let t=0;
+  const step=()=>{t+=4;DEMO.forEach(([n,m,c,r,a],i)=>{const w=a+t*9/r,k=111320;
     put("d"+i,{n,m,c:COLORS[c][0],lat:lat+r*Math.cos(w)/k,lng:lng+r*Math.sin(w)/k/Math.cos(lat*Math.PI/180),h:(w*180/Math.PI+90)%360,s:9,t:now()})});ui()};
   step();setInterval(step,4000);if(!gps&&map)showAll();
+  setTimeout(()=>demoSay(0,"Hej! Jag är framme om 10 minuter."),5000);
 }
+const demoSay=(i,x)=>gotMsg("x"+demoN++,{u:"d"+i,n:DEMO[i][0],x,t:now()});
+function demoNet(){let tk;return{car(){},hide(){},sig(){},async chat(x){gotMsg("x"+demoN++,{u:uid,n:me.n,x,t:now()});setTimeout(()=>demoSay(1+demoN%4,["Uppfattat!","Bra, då ses vi där.","Okej, jag kör nu."][demoN%3]),2500)},
+  async join(o){const f=!call.mem[uid];callMembers({...call.mem,[uid]:o,d0:{n:"Anna",m:1},d2:{n:"Maria",m:1},d3:{n:"Erik",m:0}});if(f){toast("Demo: samtalet är simulerat, inget ljud skickas.");clearInterval(tk);tk=setInterval(()=>{talk.clear();if(call.on){const u=["d0","d2",""][Math.random()*3|0];if(u)talk.add(u)}drawTalk()},1400)}},
+  leave(){clearInterval(tk);call.mem={}}}}
 
 /* ================= KARTA ================= */
 const OF="https://tiles.openfreemap.org/styles/",ES="https://server.arcgisonline.com/ArcGIS/rest/services/";
@@ -403,49 +648,52 @@ const ras=u=>({type:"raster",tiles:[ES+u+"/MapServer/tile/{z}/{y}/{x}"],tileSize
 const STYLES={ljus:["Tesla ljus",OF+"positron"],mork:["Tesla mörk",OF+"dark"],
   sat:["Satellit",{version:8,sources:{a:ras("World_Imagery"),b:ras("Reference/World_Transportation"),c:ras("Reference/World_Boundaries_and_Places")},layers:[{id:"a",type:"raster",source:"a"},{id:"b",type:"raster",source:"b",paint:{"raster-opacity":.75}},{id:"c",type:"raster",source:"c"}]}],
   klassisk:["Klassisk",OF+"liberty"]};
-if(!STYLES[styleId])styleId="ljus";
+if(!STYLES[S.style])S.style="ljus";
 const merc=(lng,lat)=>[(lng+180)/360,(180-180/Math.PI*Math.log(Math.tan(Math.PI/4+lat*Math.PI/360)))/360];
-
+const SIZE={s:.75,m:1,l:1.35};
 const layer={id:"bilar",type:"custom",renderingMode:"3d",
-  onAdd(m,gl){this.gl=gl;R=R||createRenderer(gl)},
+  onAdd(m,gl){R=R||createRenderer(gl)},
   render(gl,arg){
     const mtx=arg.length?arg:arg.defaultProjectionData.mainMatrix,cv=map.getCanvas(),W=cv.clientWidth,H=cv.clientHeight,items=[];
     const z=map.getZoom(),v=viewDir(map.getBearing()*Math.PI/180,map.getPitch()*Math.PI/180);
     for(const [id,c] of cars){
       const [x,y]=merc(c.x,c.y),k=1/(40075016.7*Math.cos(c.y*Math.PI/180)),mpp=40075016.7*Math.cos(c.y*Math.PI/180)/(512*2**z),g=R.size(c.m);
-      const s=k*Math.max(1.15,(z<12?52:66)*mpp/Math.min(g.L,5.4)),old=now()-c.t>OLD;     // bilen blir aldrig för liten
+      const s=k*SIZE[S.size]*Math.max(1.15,(z<12?52:66)*mpp/Math.min(g.L,5.4)),old=now()-c.t>OLD;     // bilen blir aldrig för liten
       const M=mul(mtx,trs(x,y,0,s,-s,s));
-      items.push({M,type:c.m,color:c.c,head:-c.hh*Math.PI/180,arrow:id===uid?"#5b90ff":"#ff3a3d",alpha:old?.45:1,seed:c.seed});
-      const h=g.H+.75+g.L*.25*1.75,q=[M[8]*h+M[12],M[9]*h+M[13],M[11]*h+M[15]];
-      const vis=q[2]>0,px=(q[0]/q[2]+1)/2*W,py=(1-q[1]/q[2])/2*H;
+      items.push({M,type:c.m,color:c.c,head:-c.hh*Math.PI/180,arrow:S.arrows?(id===uid?"#5b90ff":"#ff3a3d"):null,alpha:old?.45:1,seed:c.seed});
+      const h=g.H+(S.arrows?.75+g.L*.25*1.75:.5),q=[M[8]*h+M[12],M[9]*h+M[13],M[11]*h+M[15]];
+      const vis=S.names&&q[2]>0,px=(q[0]/q[2]+1)/2*W,py=(1-q[1]/q[2])/2*H;
       c.lab.style.display=vis&&px>-90&&px<W+90&&py>-40&&py<H+60?"":"none";
       c.lab.style.transform=`translate(${px.toFixed(1)}px,${py.toFixed(1)}px) translate(-50%,-100%)`;
       c.lab.classList.toggle("old",old);
     }
     R.frame(items,v,performance.now()/1000);
   }};
-
+const wide=()=>innerWidth>=760||innerHeight<=480;
+const pad=()=>{const h=$("bottom").offsetHeight;return wide()?{left:sheet?380:0,right:0,top:0,bottom:0}:{left:0,right:0,top:sheet?40:0,bottom:sheet||call.on?h:0}};
 let touching=false,lastF=0;
 function tick(ts){
   requestAnimationFrame(tick);
   if(!map||ts-lastF<30||document.hidden)return;lastF=ts;
-  for(const c of cars.values()){const u=Math.min(1,(ts-c.t0)/c.dur);c.x=c.fx+(c.lng-c.fx)*u;c.y=c.fy+(c.lat-c.fy)*u;
-    const d=((c.h-c.hh+540)%360)-180;c.hh+=d*.09}
-  const f=follow&&cars.get(follow);if(f&&!touching&&!map.isMoving())map.jumpTo({center:[f.x,f.y]});
+  for(const c of cars.values()){const u=Math.min(1,(ts-c.t0)/c.dur);c.x=c.fx+(c.lng-c.fx)*u;c.y=c.fy+(c.lat-c.fy)*u;const d=((c.h-c.hh+540)%360)-180;c.hh+=d*.09}
+  const f=follow&&cars.get(follow);
+  if(f&&!touching&&!map.isMoving()){const o={center:[f.x,f.y],padding:pad()};if(S.headUp&&f.s>1.5){const d=((f.hh-map.getBearing()+540)%360)-180;if(Math.abs(d)>.3)o.bearing=map.getBearing()+d*.08}map.jumpTo(o)}
   if(cars.size)map.triggerRepaint();
 }
-function track(id){const c=cars.get(id);if(!c||!map)return;follow=id;map.easeTo({center:[c.x,c.y],zoom:Math.max(map.getZoom(),16.5),pitch:Math.max(map.getPitch(),52),duration:900});ui()}
+const pitch=()=>S.tilt?54:30;
+function track(id){const c=cars.get(id);if(!c||!map)return;follow=id;map.easeTo({center:[c.x,c.y],zoom:Math.max(map.getZoom(),16.5),pitch:pitch(),padding:pad(),duration:900});ui()}
 function showAll(){
   follow=null;const a=[...cars.values()];if(!a.length||!map){toast("Inga bilar att visa än.");return}
-  const b=new maplibregl.LngLatBounds();a.forEach(c=>b.extend([c.lng,c.lat]));
-  const s=Math.min(innerWidth,innerHeight);map.fitBounds(b,{padding:{top:s*.3,bottom:Math.min(innerHeight*.28,200),left:s*.14,right:s*.18},maxZoom:16.5,pitch:45,duration:900});ui();
+  const b=new maplibregl.LngLatBounds();a.forEach(c=>b.extend([c.lng,c.lat]));map.jumpTo({padding:{top:0,bottom:0,left:0,right:0}});
+  const s=Math.min(innerWidth,innerHeight),w=wide(),h=$("bottom").offsetHeight;
+  map.fitBounds(b,{padding:{top:s*.26,bottom:w?s*.12:Math.min(innerHeight*.55,h+40),left:(w&&sheet?380:0)+s*.13,right:s*.18},maxZoom:16.5,pitch:Math.min(pitch(),45),duration:900});ui();
 }
 function initMap(){
   if(!window.maplibregl){toast("Kartan kunde inte laddas. Kontrollera nätet och ladda om.");return}
-  map=new maplibregl.Map({container:"map",style:STYLES[styleId][1],center:[15.5,59.5],zoom:4.6,pitch:50,minPitch:30,maxPitch:70,antialias:true,attributionControl:false});
+  map=new maplibregl.Map({container:"map",style:STYLES[S.style][1],center:[15.5,59.5],zoom:4.6,pitch:50,minPitch:30,maxPitch:70,antialias:true,attributionControl:false});
   map.addControl(new maplibregl.AttributionControl({compact:true}),"bottom-right");
   map.on("style.load",()=>{
-    if(styleId==="ljus")for(const l of map.getStyle().layers)try{if(l.type==="fill"&&/water/.test(l.id))map.setPaintProperty(l.id,"fill-color","#cdd7de")}catch{}
+    if(S.style==="ljus")for(const l of map.getStyle().layers)try{if(l.type==="fill"&&/water/.test(l.id))map.setPaintProperty(l.id,"fill-color","#cdd7de")}catch{}
     if(!map.getLayer("bilar"))map.addLayer(layer);
   });
   map.on("webglcontextrestored",()=>{R=createRenderer(map.getCanvas().getContext("webgl2")||map.getCanvas().getContext("webgl"))});
@@ -455,75 +703,132 @@ function initMap(){
 }
 
 /* ================= GRÄNSSNITT ================= */
+let sheet=null;
+function openSheet(k){
+  sheet=sheet===k?null:k;$("sheet").hidden=!sheet;document.body.classList.toggle("sheet",!!sheet);
+  const c=sheet==="chat";for(const i of ["cwrap","cfoot"])$(i).hidden=!c;for(const i of ["people","vis"])$(i).hidden=c;$("shT").textContent=c?"Chatt":"Kollegor";
+  if(c){unread=0;if(msgs.length){readT=msgs[msgs.length-1].t;store.set("readT",readT)}$("msgs").textContent="";drawChat()}
+  ui();
+}
+$("dP").onclick=()=>openSheet("people");$("dC").onclick=()=>openSheet("chat");$("shX").onclick=()=>openSheet(sheet);
 function ago(t){const s=(now()-t)/1000;return s<60?"nu":Math.round(s/60)+" min sedan"}
 function ui(){
-  const a=[...cars].filter(([i])=>i!==uid);
-  $("dot").className=LIVE&&online&&code?"on":"";$("stat").textContent=!LIVE?"Demoläge":!code?"Ingen företagskod":online?"Ansluten":"Ansluter";
-  $("ptitle").textContent=a.length===1?"1 kollega på kartan":a.length+" kollegor på kartan";
-  $("sw").setAttribute("aria-checked",sharing);$("shTxt").textContent=sharing?"Kollegorna ser mig":"Jag är dold";
-  $("bMe").classList.toggle("on",follow===uid&&cars.has(uid));
-  if($("panel").classList.contains("open")){
-    const L=$("list");L.textContent="";
-    if(!a.length){const p=document.createElement("p");p.className="hint";p.style.padding="0 18px 12px";p.textContent="Ingen kollega är synlig just nu. Bjud in dem via bilknappen uppe till höger.";L.append(p)}
+  const a=[...cars].filter(([i])=>i!==uid),o=others().length;
+  $("dot").className=LIVE&&online?"on":"";$("dot").title=!LIVE?"Demoläge":online?"Ansluten":"Ansluter";$("speed").hidden=!S.speed;
+  $("dPt").textContent=a.length===1?"1 kollega":a.length+" kollegor";$("unr").hidden=!unread;$("unr").textContent=unread>99?"99+":unread;
+  $("dP").setAttribute("aria-expanded",sheet==="people");$("dC").setAttribute("aria-expanded",sheet==="chat");
+  $("dT").classList.toggle("live",call.on||o>0);$("dTt").textContent=call.busy&&!call.on?"Ansluter":call.on?"I samtal":o?"Gå med ("+o+")":"Prata";
+  $("visS").setAttribute("aria-checked",S.share);$("visT").textContent=S.share?"Kollegorna ser mig":"Jag är dold";
+  $("bMe").classList.toggle("on",follow===uid&&cars.has(uid));drawCall();
+  if(sheet==="people"){
+    const L=$("people");L.textContent="";if(!a.length)L.append(el("p","empty","Ingen kollega är synlig just nu."));
     a.sort((p,q)=>p[1].n.localeCompare(q[1].n,"sv")).forEach(([id,c])=>{
-      const r=document.createElement("button");r.className="row";const i=document.createElement("i");i.style.background=c.c;
-      const s=document.createElement("span"),b=document.createElement("b"),k=document.createElement("small");b.textContent=c.n;
-      const d=gps?dist(gps.lat,gps.lng,c.lat,c.lng):null;k.textContent=Geo.T[c.m].namn+(d==null?"":", "+(d<1000?Math.round(d/10)*10+" m bort":(d/1000).toFixed(d<1e4?1:0).replace(".",",")+" km bort"));
-      s.append(b,k);const e=document.createElement("em");e.textContent=now()-c.t>OLD?ago(c.t):Math.round(c.s*3.6)+" km/h";r.append(i,s,e);r.onclick=()=>track(id);L.append(r)});
+      const r=el("button","row"),s=el("span"),d=gps?dist(gps.lat,gps.lng,c.lat,c.lng):null;
+      s.append(el("b","",c.n),el("small","",Geo.T[c.m].namn+(d==null?"":", "+(d<1000?Math.round(d/10)*10+" m bort":(d/1000).toFixed(d<1e4?1:0).replace(".",",")+" km bort"))));
+      r.append(avatar(c.n,c.c),s,el("em","",now()-c.t>OLD?ago(c.t):Math.round(c.s*3.6)+" km/h"));r.onclick=()=>track(id);L.append(r)});
   }
-  document.documentElement.style.setProperty("--ph",$("panel").offsetHeight+"px");
 }
 setInterval(()=>{for(const [id,c] of cars)if(id!==uid&&now()-c.t>GONE)drop(id);ui()},5000);
-$("phead").onclick=()=>{const o=$("panel").classList.toggle("open");$("phead").setAttribute("aria-expanded",o);ui()};
-$("sw").onclick=()=>{sharing=!sharing;store.set("share",sharing);if(net)sharing?send(true):net.hide();ui()};
 $("bMe").onclick=()=>{if(cars.has(uid))track(uid);else{startGPS();toast("Väntar på GPS-position.")}};
-$("bAll").onclick=showAll;$("bSet").onclick=()=>openSetup();
-$("bStyle").onclick=()=>$("styles").hidden=!$("styles").hidden;
-function dark(){document.body.classList.toggle("dark",styleId==="mork")}
-for(const [k,[n]] of Object.entries(STYLES)){const b=document.createElement("button");b.textContent=n;b.setAttribute("aria-pressed",k===styleId);
-  b.onclick=()=>{styleId=k;store.set("style",k);[...$("styles").children].forEach(x=>x.setAttribute("aria-pressed",x===b));$("styles").hidden=true;dark();map&&map.setStyle(STYLES[k][1],{diff:false})};$("styles").append(b)}
-dark();
+$("bAll").onclick=showAll;
+$("bStyle").onclick=()=>{const k=Object.keys(STYLES);setOpt("style",k[(k.indexOf(S.style)+1)%k.length]);toast(STYLES[S.style][0])};
+if(window.visualViewport){const f=()=>{const v=visualViewport,k=innerHeight-v.height-v.offsetTop;document.documentElement.style.setProperty("--kb",(k>90&&v.scale===1?k:0)+"px")};visualViewport.addEventListener("resize",f);visualViewport.addEventListener("scroll",f)}
 
-/* Inställningar med roterande förhandsvisning */
-let edit,PR=null;
-function openSetup(){
-  edit={n:"",m:"suv",c:COLORS[0][0],...me};$("name").value=edit.n;$("code").value=code;$("grp").hidden=!LIVE;$("setup").hidden=false;pick();
-  requestAnimationFrame(preview);
+/* ================= INSTÄLLNINGAR ================= */
+function setOpt(k,v){
+  S[k]=v;store.set("set",S);
+  if(k==="style"&&map)map.setStyle(STYLES[v][1],{diff:false});
+  if(k==="share"&&net)v?send(true):net.hide();
+  if(k==="awake")wake();if(k==="tilt"&&map)map.easeTo({pitch:pitch(),duration:500});
+  if(k==="headUp"&&!v&&map)map.easeTo({bearing:0,duration:500});
+  if(k==="labSpeed")for(const c of cars.values()){c.lab.textContent=c.n;if(v)c.lab.append(el("small","",Math.round(c.s*3.6)+" km/h"))}
+  if(k==="ptt"&&call.on)micChanged();
+  look();ui();
 }
+function look(){document.body.classList.toggle("dark",S.theme==="mork"||(S.theme==="auto"&&S.style==="mork"));document.documentElement.style.setProperty("--fs",{s:"14px",m:"16px",l:"20px"}[S.text]);
+  document.querySelector("[name=theme-color]").content=document.body.classList.contains("dark")?"#1b1d21":"#f4f4f4"}
+const SETS=[
+  ["Synlighet",[["share","Visa mig på kartan","Stäng av när du inte vill att kollegorna ska se var du är"]]],
+  ["Karta",[["style","Kartstil","",Object.entries(STYLES).map(([k,v])=>[k,{ljus:"Ljus",mork:"Mörk"}[k]||v[0]])],["size","Storlek på bilarna","",[["s","Liten"],["m","Normal"],["l","Stor"]]],["arrows","Pilar ovanför bilarna"],["names","Namn ovanför bilarna"],["labSpeed","Hastighet bredvid namnet"],["headUp","Vrid kartan efter färdriktningen","Gäller när kartan följer en bil"],["tilt","Lutad 3D-vy"]]],
+  ["Skärm",[["theme","Utseende","",[["auto","Efter kartan"],["ljus","Ljust"],["mork","Mörkt"]]],["speed","Min hastighet i hörnet"],["awake","Håll skärmen tänd","Behövs för att din position ska fortsätta skickas"]]],
+  ["Chatt",[["pop","Visa nya meddelanden vid sidan"],["popTime","Hur länge de visas","",[["5","5 s"],["8","8 s"],["15","15 s"]]],["read","Läs upp meddelanden","Praktiskt när du kör"],["sound","Ljud vid meddelanden och samtal"],["text","Textstorlek i chatten","",[["s","Liten"],["m","Normal"],["l","Stor"]]]]],
+  ["Samtal",[["ptt","Håll in för att prata","Mikrofonen är bara på när du håller in knappen"],["micOff","Gå med med mikrofonen avstängd"],["noise","Dämpa bakgrundsljud","Gäller från nästa samtal"]]]];
+function opt([k,l,d,o]){
+  const r=el("div","opt"+(o?" col":"")),t=el("span","",l);t.id="o_"+k;if(d)t.append(el("small","",d));r.append(t);
+  if(o){const s=el("div","seg");s.setAttribute("role","group");s.setAttribute("aria-labelledby",t.id);for(const [v,n] of o){const b=el("button","",n);b.setAttribute("aria-pressed",S[k]===v);b.onclick=()=>{setOpt(k,v);[...s.children].forEach(x=>x.setAttribute("aria-pressed",x===b))};s.append(b)}r.append(s)}
+  else{const b=el("button","sw");b.setAttribute("role","switch");b.setAttribute("aria-labelledby",t.id);b.setAttribute("aria-checked",S[k]);b.onclick=()=>{setOpt(k,!S[k]);b.setAttribute("aria-checked",S[k])};r.append(b)}
+  return r;
+}
+const field=(ph,type,ac)=>{const i=el("input","f");i.placeholder=ph;i.setAttribute("aria-label",ph);i.type=type||"text";i.autocomplete=ac||"off";if(type!=="password")i.autocapitalize="none";return i};
+const btn=(t,f,c)=>{const b=el("button",c||"btn",t);b.type="button";b.onclick=async()=>{b.disabled=true;try{await f()}finally{b.disabled=false}};return b};
+const sect=(t,...x)=>{const B=$("setB"),c=el("div","card");c.append(...x);B.append(el("h2","",t),c);return c};
+const linkRow=(t,d,f,c)=>{const b=el("button","opt "+(c||"")),s=el("span","",t);if(d)s.append(el("small","",d));b.append(s);b.onclick=f;return b};
+const col=(...x)=>{const d=el("div","opt col");d.append(...x);return d};
+function openSettings(){
+  $("setB").textContent="";$("settings").hidden=false;$("settings").scrollTop=0;
+  const mb=linkRow(me.n,Geo.T[me.m].namn+". Ändra namn, modell och färg",openSetup);mb.prepend(avatar(me.n,me.c));mb.style.justifyContent="flex-start";sect("Min bil",mb);
+  for(const [t,o] of SETS)sect(t,...o.map(opt));
+  if(LIVE){
+    const a=field("Nuvarande lösenord","password","current-password"),b=field("Nytt lösenord, minst 8 tecken","password","new-password"),e=el("p","err");e.style.margin=0;
+    sect("Konto",linkRow("Inloggad som "+uname,admin?"Administratör":"",null),col(el("span","","Byt lösenord"),a,b,e,btn("Byt lösenord",async()=>{
+      e.textContent="";if(b.value.length<8){e.textContent="Det nya lösenordet ska ha minst 8 tecken.";return}
+      try{const B=fb.b,u=fb.auth.currentUser;await B.reauthenticateWithCredential(u,B.EmailAuthProvider.credential(u.email,a.value));await B.updatePassword(u,b.value);a.value=b.value="";toast("Lösenordet är bytt.")}catch(x){e.textContent=why(x)}})),linkRow("Logga ut","",logout,"danger"));
+    if(admin)adminSect();
+  }else sect("Konto",linkRow("Demoläge","Inloggning och konton slås på när Firebase är inkopplat",null),linkRow("Avsluta demo","",logout,"danger"));
+}
+function adminSect(){
+  const u=field("Användarnamn"),p=field("Lösenord, minst 8 tecken"),e=el("p","err");e.style.margin=0;u.maxLength=30;
+  const list=el("div");list.id="users";
+  sect("Användare",list,col(el("span","","Lägg till kollega"),u,p,e,btn("Skapa konto",async()=>{
+    const n=u.value.trim();e.textContent="";if(!n||badUser(n)){e.textContent="Använd bara bokstäver och siffror i användarnamnet.";return}
+    if(p.value.length<8){e.textContent="Lösenordet ska ha minst 8 tecken.";return}
+    const {a,b,d,db}=fb;let x;try{x=a.initializeApp(FIREBASE,"ny"+Date.now());const A=b.getAuth(x),c=await b.createUserWithEmailAndPassword(A,mail(n),p.value);
+      await d.set(d.ref(db,"members/"+c.user.uid),{n,on:true});await b.signOut(A);toast("Kontot "+n+" är skapat. Ge kollegan användarnamnet och lösenordet.");u.value=p.value=""}
+    catch(q){e.textContent=why(q)}finally{if(x)a.deleteApp(x).catch(()=>{})}})));
+  const tu=field("Adress, t.ex. turn:server.se:3478"),tn=field("Användare"),tp=field("Lösenord","password","off");if(turn){tu.value=turn.url||"";tn.value=turn.user||"";tp.value=turn.pass||""}
+  const ts=el("span","","Samtalsserver (TURN)");ts.append(el("small","","Behövs om samtal inte går fram i mobilnätet"));
+  sect("Samtalsserver",col(ts,tu,tn,tp,btn("Spara",async()=>{try{await fb.d.set(fb.d.ref(fb.db,"config/turn"),tu.value.trim()?{url:tu.value.trim(),user:tn.value.trim(),pass:tp.value}:null);toast("Sparat. Gäller från nästa samtal.")}catch(x){toast(why(x))}})));
+  drawUsers();
+}
+function drawUsers(){
+  const L=$("users");if(!L)return;L.textContent="";
+  for(const [id,m] of Object.entries(members).sort((a,b)=>a[1].n.localeCompare(b[1].n,"sv"))){
+    const r=el("div","opt"),t=el("span","",m.n);t.id="u_"+id;t.append(el("small","",m.admin?"Administratör":m.on?"Har tillgång":"Avstängd"));r.append(t);
+    if(id!==uid){const b=el("button","sw");b.setAttribute("role","switch");b.setAttribute("aria-labelledby",t.id);b.setAttribute("aria-checked",!!m.on);
+      b.onclick=async()=>{const {d,db}=fb;try{await d.set(d.ref(db,"members/"+id),{...m,on:!m.on});if(m.on)d.remove(d.ref(db,"cars/"+id)).catch(()=>{})}catch(x){toast(why(x))}};r.append(b)}
+    L.append(r)}
+}
+$("bSet").onclick=()=>me?openSettings():openSetup();$("setX").onclick=()=>$("settings").hidden=true;
+
+/* Min bil med roterande förhandsvisning */
+let edit,PR=null;
+function openSetup(){edit={n:uname==="demo"?"":uname.slice(0,20),m:"suv",c:COLORS[0][0],...me};$("name").value=edit.n;$("setup").hidden=false;pick();requestAnimationFrame(preview)}
 function pick(){
   [...$("types").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===edit.m));
-  let hit=false;[...$("cols").querySelectorAll("button")].forEach(b=>{const o=b.dataset.k===edit.c;hit=hit||o;b.setAttribute("aria-pressed",o)});
-  $("cols").lastChild.setAttribute("aria-pressed",!hit);
+  let hit=false;[...$("cols").querySelectorAll("button")].forEach(b=>{const o=b.dataset.k===edit.c;hit=hit||o;b.setAttribute("aria-pressed",o)});$("cols").lastChild.setAttribute("aria-pressed",!hit);
 }
-for(const k in Geo.T){const b=document.createElement("button");b.type="button";b.dataset.k=k;b.textContent=Geo.T[k].namn;b.onclick=()=>{edit.m=k;pick()};$("types").append(b)}
-for(const [h,n] of COLORS){const b=document.createElement("button");b.type="button";b.dataset.k=h;b.style.background=h;b.setAttribute("aria-label",n);b.onclick=()=>{edit.c=h;pick()};$("cols").append(b)}
-{const l=document.createElement("label"),i=document.createElement("input");i.type="color";i.value="#7a2fb0";i.setAttribute("aria-label","Egen färg");i.oninput=()=>{edit.c=i.value;pick()};l.append(i);$("cols").append(l)}
+for(const k in Geo.T){const b=el("button","",Geo.T[k].namn);b.type="button";b.dataset.k=k;b.onclick=()=>{edit.m=k;pick()};$("types").append(b)}
+for(const [h,n] of COLORS){const b=el("button");b.type="button";b.dataset.k=h;b.style.background=h;b.setAttribute("aria-label",n);b.onclick=()=>{edit.c=h;pick()};$("cols").append(b)}
+{const l=el("label"),i=el("input");i.type="color";i.value="#7a2fb0";i.setAttribute("aria-label","Egen färg");i.oninput=()=>{edit.c=i.value;pick()};l.append(i);$("cols").append(l)}
 function preview(ts){
   if($("setup").hidden)return;requestAnimationFrame(preview);
   const c=$("prev"),d=Math.min(2,devicePixelRatio||1),w=c.clientWidth*d|0,h=c.clientHeight*d|0;if(c.width!==w||c.height!==h){c.width=w;c.height=h}
   const gl=preview.gl||(preview.gl=c.getContext("webgl",{antialias:true,alpha:true}));if(!gl){c.hidden=true;return}PR=PR||createRenderer(gl);
   gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
   const g=PR.size(edit.m),p=1.2,top=g.H+.6+g.L*.25*1.75,D=Math.max(g.L*1.95/Math.min(1.5,w/h),top*2.3),f=1/Math.tan(.3),n=1,F=80;
-  const P=[f*h/w,0,0,0,0,f,0,0,0,0,(F+n)/(n-F),-1,0,0,2*F*n/(n-F),0],cp=Math.cos(p),sp=Math.sin(p);
-  const RX=[1,0,0,0,0,cp,-sp,0,0,sp,cp,0,0,0,0,1];
+  const P=[f*h/w,0,0,0,0,f,0,0,0,0,(F+n)/(n-F),-1,0,0,2*F*n/(n-F),0],cp=Math.cos(p),sp=Math.sin(p),RX=[1,0,0,0,0,cp,-sp,0,0,sp,cp,0,0,0,0,1];
   const M=mul(mul(mul(P,trs(0,0,-D,1,1,1)),RX),trs(0,0,-top*.47,1,1,1));
   PR.frame([{M,type:edit.m,color:edit.c,head:ts/2600+2.4,arrow:"#5b90ff",alpha:1}],viewDir(0,p),ts/1000);
 }
-const clean=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,"");
-$("newCode").onclick=()=>{const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";$("code").value=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>A[b%32]).join("")};
-$("invite").onclick=async()=>{const k=clean($("code").value);if(k.length<12){toast("Skapa en kod först.");return}
-  const url=location.href.split("#")[0]+"#g="+k;try{if(navigator.share)await navigator.share({title:"Tracker",url});else{await navigator.clipboard.writeText(url);toast("Länken är kopierad.")}}catch(e){if(e.name!=="AbortError")prompt("Kopiera länken:",url)}};
 $("setup").firstElementChild.onsubmit=e=>{
   e.preventDefault();const n=$("name").value.trim();if(!n){$("name").focus();return}
-  const k=clean($("code").value);if(LIVE&&k.length<12){toast("Företagskoden ska ha 12 tecken. Skapa en ny eller använd länken du fått.");$("code").focus();return}
-  const chg=LIVE&&(k!==code||!net);me={n,m:edit.m,c:edit.c};store.set("me",me);if(LIVE){code=k;store.set("code",code)}
-  $("setup").hidden=true;if(gps)put(uid,{...me,lat:gps.lat,lng:gps.lng,h:gps.h,s:gps.s,t:now()});
-  startGPS();wake();chg?connect():send(true);ui();
+  me={n,m:edit.m,c:edit.c};store.set("me",me);$("setup").hidden=true;if(!$("settings").hidden)openSettings();
+  putMe();startGPS();wake();send(true);if(call.on)net.join(state());ui();
 };
 
+look();
 try{initMap()}catch(e){console.error(e);map=null;toast(/webgl/i.test(e.message+e.type)?"Webbläsaren saknar 3D-stöd (WebGL). Prova Chrome eller Safari.":"Kartan startade inte: "+e.message)}
-ui();
-if(me&&(!LIVE||code)){startGPS();wake();connect()}else openSetup();
+ui();boot();
 </script>
 </body>
 </html>

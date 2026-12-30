@@ -1,0 +1,51 @@
+{
+  "rules": {
+    "setup": {
+      ".read": true,
+      ".write": "auth != null && root.child('members/' + auth.uid + '/admin').val() === true && newData.val() === true"
+    },
+    "members": {
+      ".read": "auth != null && root.child('members/' + auth.uid + '/on').val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && ((!root.child('members').exists() && auth.uid === $uid && newData.child('admin').val() === true) || (root.child('members/' + auth.uid + '/admin').val() === true && root.child('members/' + auth.uid + '/on').val() === true && auth.uid !== $uid))",
+        ".validate": "newData.hasChildren(['n', 'on']) && newData.child('n').isString() && newData.child('n').val().length <= 30"
+      }
+    },
+    "cars": {
+      ".read": "auth != null && root.child('members/' + auth.uid + '/on').val() === true",
+      "$uid": {
+        ".write": "auth != null && root.child('members/' + auth.uid + '/on').val() === true && (auth.uid === $uid || (!newData.exists() && (data.child('p/t').val() < now - 900000 || root.child('members/' + auth.uid + '/admin').val() === true)))",
+        ".validate": "newData.hasChildren(['n', 'm', 'c', 'p']) && newData.child('n').isString() && newData.child('n').val().length > 0 && newData.child('n').val().length <= 20"
+      }
+    },
+    "chat": {
+      ".read": "auth != null && root.child('members/' + auth.uid + '/on').val() === true",
+      ".indexOn": "t",
+      "$id": {
+        ".write": "auth != null && root.child('members/' + auth.uid + '/on').val() === true && ((!data.exists() && newData.child('u').val() === auth.uid) || (!newData.exists() && data.child('t').val() < now - 2592000000))",
+        ".validate": "newData.hasChildren(['u', 'n', 'x', 't']) && newData.child('x').isString() && newData.child('x').val().length > 0 && newData.child('x').val().length <= 500 && newData.child('t').val() === now"
+      }
+    },
+    "call": {
+      "members": {
+        ".read": "auth != null && root.child('members/' + auth.uid + '/on').val() === true",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && root.child('members/' + auth.uid + '/on').val() === true"
+        }
+      },
+      "sig": {
+        "$to": {
+          ".read": "auth != null && auth.uid === $to && root.child('members/' + auth.uid + '/on').val() === true",
+          "$id": {
+            ".write": "auth != null && root.child('members/' + auth.uid + '/on').val() === true && ((!data.exists() && newData.child('f').val() === auth.uid) || (!newData.exists() && auth.uid === $to))"
+          }
+        }
+      }
+    },
+    "config": {
+      ".read": "auth != null && root.child('members/' + auth.uid + '/on').val() === true",
+      ".write": "auth != null && root.child('members/' + auth.uid + '/admin').val() === true && root.child('members/' + auth.uid + '/on').val() === true"
+    }
+  }
+}
