@@ -24,6 +24,15 @@ body{background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Inter,Ro
 .fade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,var(--bg) 0,var(--bg0) 42%),linear-gradient(to top,var(--bg) 0,var(--bg0) 14%),linear-gradient(to bottom,var(--bg) 0,var(--bg0) 22%)}
 #car{position:absolute;width:58px;height:58px;margin:-29px;transition:transform .6s;display:none}
 #car svg{display:none;width:100%;height:100%;overflow:visible}
+:root{--l1:#4a4e55;--l2:#1b1d20;--l3:#08090a;--kant:#868c95}
+body.tre .mY,body:not(.tre) .m3{display:none}
+#prov{height:128px;margin:6px 0 4px;display:grid;place-items:center;border-radius:16px;background:var(--line)}
+#prov svg{height:112px;filter:drop-shadow(0 5px 6px #0006)}
+.rad.fargrad{flex-direction:column;align-items:stretch;gap:10px;padding:12px 0}.rad.fargrad small{display:inline;margin-left:8px;font-size:16px}
+.farger{display:flex;justify-content:space-between}
+.farger button{width:44px;height:44px;min-width:0;min-height:0;padding:0;border-radius:50%;border:4px solid var(--bg);box-shadow:0 0 0 1px var(--line)}
+.farger button.sel{box-shadow:0 0 0 3px var(--blue)}
+#bilval[hidden]{display:none}
 #car.pil .pil,#car.bak .bak,#car.topp .topp{display:block}
 #car.bak,#car.topp{width:84px;height:92px;margin:-46px 0 0 -42px;filter:drop-shadow(0 6px 7px #0007)}
 #car.topp{width:44px;height:84px;margin:-42px 0 0 -22px}
@@ -46,7 +55,8 @@ dialog h2{margin:0 0 6px;font-size:25px;font-weight:600}
 .val button{min-height:44px;min-width:0;padding:0 13px;background:none;box-shadow:none;font-size:16px;border-radius:10px}
 .val button.sel{background:var(--bg);box-shadow:0 1px 4px #0004}
 dialog p{color:var(--lab);font-size:14px;line-height:1.45;margin:14px 0}
-.klar{width:100%;background:var(--blue);color:#fff}.dark .klar{color:#0b0d12}
+.klar{position:sticky;bottom:0;width:100%;box-shadow:0 14px 0 14px var(--bg);background:var(--blue);color:#fff}.dark .klar{color:#0b0d12}
+@media(max-width:380px){.val button{padding:0 9px;font-size:15px}.rad{gap:10px}}
 #install{width:100%;margin-bottom:10px;box-shadow:inset 0 0 0 1px var(--line)}
 .panel{position:absolute;inset:0 56% 0 0;padding:clamp(18px,4vh,40px) 0 clamp(18px,4vh,40px) clamp(24px,3.4vw,56px);display:flex;flex-direction:column}
 #status{font-size:18px;color:var(--lab);min-height:26px}
@@ -123,16 +133,16 @@ button[hidden]{display:none!important}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-     <linearGradient id="lack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4e55"/><stop offset=".5" stop-color="#1b1d20"/><stop offset="1" stop-color="#08090a"/></linearGradient>
+     <linearGradient id="lack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--l1)"/><stop offset=".5" style="stop-color:var(--l2)"/><stop offset="1" style="stop-color:var(--l3)"/></linearGradient>
      <linearGradient id="glas" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d6b7a"/><stop offset=".45" stop-color="#1c2229"/><stop offset="1" stop-color="#0d1014"/></linearGradient></defs></svg>
 <div class="view" id="view">
  <div id="mapbox"><div id="map"></div><div class="fade"></div>
   <div id="car" aria-hidden="true">
    <svg class="pil" viewBox="-29 -29 58 58"><circle r="27" fill="var(--blue)" opacity=".18"/><path d="M0-18L13 14L0 7L-13 14Z" fill="var(--blue)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>
-   <svg class="bak" viewBox="0 0 100 110">
+   <svg class="bak" viewBox="0 0 100 110"><g class="mY">
     <rect x="10" y="80" width="17" height="24" rx="5" fill="#050505"/><rect x="73" y="80" width="17" height="24" rx="5" fill="#050505"/>
     <path d="M20 38l-9 2q-2 5 1 7l9-2zM80 38l9 2q2 5-1 7l-9-2z" fill="#15171a" stroke="#6b7078" stroke-width=".8"/>
-    <path d="M27 17C33 6 67 6 73 17L82 52C90 62 92 84 87 97C76 102 24 102 13 97C8 84 10 62 18 52Z" fill="url(#lack)" stroke="#868c95" stroke-width="1.2"/>
+    <path d="M27 17C33 6 67 6 73 17L82 52C90 62 92 84 87 97C76 102 24 102 13 97C8 84 10 62 18 52Z" fill="url(#lack)" stroke="var(--kant)" stroke-width="1.2"/>
     <path d="M32 13C40 9 60 9 68 13" fill="none" stroke="#aab0b8" stroke-width="1" opacity=".7"/>
     <path d="M30 27C40 21 60 21 70 27L74 38C60 33 40 33 26 38Z" fill="url(#glas)"/>
     <path d="M26 40C40 35 60 35 74 40L78 62C60 66 40 66 22 62Z" fill="#0e1114" stroke="#3a3f46" stroke-width=".8"/>
@@ -140,13 +150,28 @@ button[hidden]{display:none!important}
     <path d="M22 65C40 69 60 69 78 65L83 77C62 82 38 82 17 77Z" fill="url(#glas)"/>
     <path d="M13 80C17 81 27 83 36 84L35 88C26 88 17 87 12 86ZM87 80C83 81 73 83 64 84L65 88C74 88 83 87 88 86Z" fill="#ff2d2d"/>
     <rect x="40" y="89" width="20" height="5.5" rx="1" fill="#e9ebee"/>
-   </svg>
-   <svg class="topp" viewBox="0 0 52 100">
+   </g><g class="m3">
+    <rect x="13" y="82" width="16" height="22" rx="5" fill="#050505"/><rect x="71" y="82" width="16" height="22" rx="5" fill="#050505"/>
+    <path d="M23 43l-9 2q-2 4 1 6l9-1zM77 43l9 2q2 4-1 6l-9-1z" fill="#15171a" stroke="#6b7078" stroke-width=".8"/>
+    <path d="M28 20C35 11 65 11 72 20L79 54C87 63 90 84 86 97C76 101.500 24 101.500 14 97C10 84 13 63 21 54Z" fill="url(#lack)" stroke="var(--kant)" stroke-width="1.2"/>
+    <path d="M33 33C42 28 58 28 67 33L71 43C58 39 42 39 29 43Z" fill="url(#glas)"/>
+    <path d="M29 45C42 41 58 41 71 45L73 57C60 60 40 60 27 57Z" fill="#0e1114" stroke="#3a3f46" stroke-width=".8"/>
+    <path d="M27 59C40 62 60 62 73 59L76 71C62 75 38 75 24 71Z" fill="url(#glas)"/>
+    <path d="M20 77C38 82 62 82 80 77" fill="none" stroke="#000" stroke-width="1.6" opacity=".45"/>
+    <path d="M14 82C19 83 28 85 35 86L32 90C24 90 17 89 13 88ZM86 82C81 83 72 85 65 86L68 90C76 90 83 89 87 88Z" fill="#ff2d2d"/>
+    <rect x="40" y="91" width="20" height="5" rx="1" fill="#e9ebee"/>
+   </g></svg>
+   <svg class="topp" viewBox="0 0 52 100"><g class="mY">
     <path d="M6 32l-4 2v5l5-1zM46 32l4 2v5l-5-1z" fill="#15171a"/>
-    <path d="M10 14C14 2 38 2 42 14C46 34 46 70 43 90C38 98 14 98 9 90C6 70 6 34 10 14Z" fill="url(#lack)" stroke="#868c95" stroke-width="1.2"/>
+    <path d="M10 14C14 2 38 2 42 14C46 34 46 70 43 90C38 98 14 98 9 90C6 70 6 34 10 14Z" fill="url(#lack)" stroke="var(--kant)" stroke-width="1.2"/>
     <path d="M12 32C20 26 32 26 40 32L38 42C31 39 21 39 14 42Z" fill="url(#glas)"/><path d="M14 44C21 41 31 41 38 44V74H14Z" fill="#0e1114"/><path d="M14 76H38L40 86C32 89 20 89 12 86Z" fill="url(#glas)"/>
     <path d="M11 11l7-4M41 11l-7-4" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M10 91l8 3M42 91l-8 3" stroke="#ff2d2d" stroke-width="2.4" stroke-linecap="round"/>
-   </svg>
+   </g><g class="m3">
+    <path d="M8 36l-4 2v4l5-1zM44 36l4 2v4l-5-1z" fill="#15171a"/>
+    <path d="M11 13C15 1 37 1 41 13C44.500 34 44.500 70 41 91C36 98 16 98 11 91C7.500 70 7.500 34 11 13Z" fill="url(#lack)" stroke="var(--kant)" stroke-width="1.2"/>
+    <path d="M13 36C20 30 32 30 39 36L36 46C30 43 22 43 16 46Z" fill="url(#glas)"/><path d="M16 48C22 45 30 45 36 48V66H16Z" fill="#0e1114"/><path d="M16 68H36L39 79C32 82 20 82 13 79Z" fill="url(#glas)"/>
+    <path d="M12 10l7-4M40 10l-7-4" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12 91l7 3M40 91l-7 3" stroke="#ff2d2d" stroke-width="2.4" stroke-linecap="round"/>
+   </g></svg>
   </div>
  </div>
  <section class="panel">
@@ -165,7 +190,12 @@ button[hidden]{display:none!important}
 </div>
 <dialog id="dlg">
  <h2>Inställningar</h2>
- <div class="rad"><span>Symbol på kartan</span><div class="val" data-k="symbol"><button data-v="bil">Svart bil</button><button data-v="pil">Pil</button></div></div>
+ <div class="rad"><span>Symbol på kartan</span><div class="val" data-k="symbol"><button data-v="bil">Bil</button><button data-v="pil">Pil</button></div></div>
+ <div id="bilval">
+  <div id="prov" aria-hidden="true"></div>
+  <div class="rad"><span>Modell</span><div class="val" data-k="modell"><button data-v="3">Model 3</button><button data-v="Y">Model Y</button></div></div>
+  <div class="rad fargrad"><span>Färg<small id="fargnamn"></small></span><div class="farger" id="farger"></div></div>
+ </div>
  <div class="rad"><span>Utseende</span><div class="val" data-k="theme"><button data-v="auto">Auto</button><button data-v="light">Ljust</button><button data-v="dark">Mörkt</button></div></div>
  <label class="rad"><span>Varna för fartkameror<small>Visar kameror på kartan och avståndet dit</small></span><input type="checkbox" id="kamPa"></label>
  <label class="rad"><span>Ljud vid fartkamera<small>Två korta toner</small></span><input type="checkbox" id="kamLjud"></label>
@@ -442,13 +472,27 @@ function start(){
 }
 $('demo').onclick = () => demo ? stopDemo() : startDemo();
 $('reset').onclick = () => { trip = ny(); if (!demo) store.set('trip', trip); stats(); };
+let modell = store.get('modell', 'Y'), farg = store.get('farg', 'Svart');
+const FARGER = {Svart:['#4a4e55','#1b1d20','#08090a','#868c95'], Grå:['#858b93','#565b63','#33373c','#a9afb7'], Silver:['#e3e6e9','#b3b8be','#83898f','#70767d'], Vit:['#ffffff','#eceef0','#c3c7cc','#8d939a'], Blå:['#4b7fd0','#1f4c9c','#102b60','#86aae0'], Röd:['#e0474d','#a8161f','#5e0a10','#ee8d91']};
+function malaBil(){
+  const c = FARGER[farg] || FARGER.Svart, st = document.documentElement.style;
+  ['--l1', '--l2', '--l3', '--kant'].forEach((v, i) => st.setProperty(v, c[i])); document.body.classList.toggle('tre', modell === '3');
+}
+$('prov').append(document.querySelector('#car .bak').cloneNode(true));
+for (const [n, c] of Object.entries(FARGER)){
+  const b = document.createElement('button'); b.style.background = c[1]; b.dataset.f = n; b.setAttribute('aria-label', n);
+  b.onclick = () => { farg = n; store.set('farg', n); malaBil(); visaVal(); }; $('farger').append(b);
+}
+malaBil();
 function visaVal(){
-  for (const v of document.querySelectorAll('.val')) for (const b of v.children){ const on = b.dataset.v === (v.dataset.k === 'symbol' ? symbol : want); b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); }
+  $('bilval').hidden = symbol === 'pil'; $('fargnamn').textContent = farg;
+  for (const b of $('farger').children){ b.classList.toggle('sel', b.dataset.f === farg); b.setAttribute('aria-pressed', b.dataset.f === farg); }
+  for (const v of document.querySelectorAll('.val')) for (const b of v.children){ const on = b.dataset.v === {symbol, modell, theme:want}[v.dataset.k]; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); }
   $('kamPa').checked = kamPa; $('kamLjud').checked = kamLjud; $('kamLjud').disabled = !kamPa;
 }
 document.querySelectorAll('.val button').forEach(b => b.onclick = () => {
-  const k = b.parentNode.dataset.k; if (k === 'symbol') symbol = b.dataset.v; else want = b.dataset.v;
-  store.set(k, b.dataset.v); visaVal(); place(); theme();
+  const k = b.parentNode.dataset.k; if (k === 'symbol') symbol = b.dataset.v; else if (k === 'modell') modell = b.dataset.v; else want = b.dataset.v;
+  store.set(k, b.dataset.v); malaBil(); visaVal(); place(); theme();
 });
 $('kamPa').onchange = e => { kamPa = e.target.checked; store.set('kamera', kamPa); if (!kamPa) $('cam').hidden = true; kamMarks(); visaVal(); };
 $('kamLjud').onchange = e => { kamLjud = e.target.checked; store.set('ljud', kamLjud); vackLjud(); ljud(); };
