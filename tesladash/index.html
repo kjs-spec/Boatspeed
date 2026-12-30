@@ -25,9 +25,40 @@ body{background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Inter,Ro
 #car{position:absolute;width:58px;height:58px;margin:-29px;transition:transform .6s;display:none}
 #car svg{display:none;width:100%;height:100%;overflow:visible}
 :root{--l1:#4a4e55;--l2:#1b1d20;--l3:#08090a;--kant:#868c95}
-body.tre .mY,body:not(.tre) .m3{display:none}
+.mY,.m3,.mH{display:none}
+[data-m="Y"] .mY,[data-m="3"] .m3,[data-m="H"] .mH{display:inline}
+[data-m="H"] #car.bak{width:94px;height:104px;margin:-56px 0 0 -47px}
+[data-m="H"] #car.topp{width:44px;height:96px;margin:-48px 0 0 -22px}
+/* Navigation */
+#sok{display:flex;align-items:center;gap:12px;align-self:flex-start;margin-top:14px;padding:0 22px 0 16px;border-radius:28px;font-size:18px}
+#man,#forh{margin-top:12px;border-radius:18px;padding:12px 16px;background:#1d55cf;color:#fff;box-shadow:0 2px 12px #0004}
+.dark #man,.dark #forh{background:#1b49b0}
+#sok[hidden],#man[hidden],#forh[hidden],.trip[hidden]{display:none}
+#man{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center}
+#man .ikon svg{width:68px;height:68px;display:block}
+#man b{display:block;font-size:33px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
+#man span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:19px;line-height:1.25;font-weight:500}
+#sen{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid #fff4;font-size:16px}
+#sen[hidden]{display:none}#sen svg{width:26px;height:26px}
+#forh b{display:block;font-size:22px;font-weight:600;overflow-wrap:anywhere}
+#forh span{display:block;font-size:17px;margin:3px 0 12px}
+#forh div{display:flex;gap:8px}
+#forh button{flex:1;padding:0 8px;min-height:50px;background:#ffffff2b;color:#fff;box-shadow:none}
+#forh .go{background:#fff;color:#12337d;font-weight:700}
+.mal{width:26px;height:26px;border-radius:50%;background:#1d55cf;border:6px solid #fff;box-shadow:0 2px 8px #0007}
+#sokform{display:flex;gap:8px;margin:12px 0 6px}
+#q{flex:1;min-width:0;min-height:54px;padding:0 16px;border:1px solid var(--line);border-radius:14px;background:var(--btn);color:var(--ink);font:18px "Helvetica Neue",Inter,Roboto,Arial,sans-serif}
+#sokform button{background:var(--blue);color:#fff}.dark #sokform button{color:#0b0d12}
+#sokt{margin:10px 0 2px}
+#traff button{display:block;width:100%;min-height:62px;padding:9px 4px;text-align:left;background:none;box-shadow:none;border-radius:0;border-bottom:1px solid var(--line);font-size:18px;overflow-wrap:anywhere}
+#traff small{display:block;color:var(--lab);font-size:15px;font-weight:400;margin-top:2px}
+.matt{display:grid;grid-template-columns:1fr 1fr;gap:12px}.matt label{font-size:16px;color:var(--lab)}
+.rad .matt input{appearance:auto;-webkit-appearance:none;display:block;width:100%;height:auto;min-height:48px;margin-top:4px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--btn);color:var(--ink);font-size:18px}
+.rad .matt input::after{content:none}
+#husmatt[hidden]{display:none}
 #prov{height:128px;margin:6px 0 4px;display:grid;place-items:center;border-radius:16px;background:var(--line)}
 #prov svg{height:112px;filter:drop-shadow(0 5px 6px #0006)}
+.rad[hidden]{display:none!important}
 .rad.fargrad{flex-direction:column;align-items:stretch;gap:10px;padding:12px 0}.rad.fargrad small{display:inline;margin-left:8px;font-size:16px}
 .farger{display:flex;justify-content:space-between}
 .farger button{width:44px;height:44px;min-width:0;min-height:0;padding:0;border-radius:50%;border:4px solid var(--bg);box-shadow:0 0 0 1px var(--line)}
@@ -51,6 +82,7 @@ dialog h2{margin:0 0 6px;font-size:25px;font-weight:600}
 .rad input::after{content:"";position:absolute;left:3px;top:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .2s}
 .rad input:checked{background:var(--blue)}.rad input:checked::after{transform:translateX(24px)}
 .rad input:disabled{opacity:.4}
+.val.brett button{flex:1}
 .val{display:flex;flex:none;background:var(--line);border-radius:12px;padding:3px}
 .val button{min-height:44px;min-width:0;padding:0 13px;background:none;box-shadow:none;font-size:16px;border-radius:10px}
 .val button.sel{background:var(--bg);box-shadow:0 1px 4px #0004}
@@ -114,6 +146,14 @@ button[hidden]{display:none!important}
  .zoom button{min-width:48px;min-height:48px}
  .att{right:18px;bottom:calc(env(safe-area-inset-bottom) + 9px);font-size:11px}
 }
+@media(orientation:portrait){
+ .nav #speed{font-size:min(25vw,13vh)}.nav #sign{width:min(20vw,11vh);font-size:min(8.5vw,4.7vh)}.nav #sign.text{font-size:12px}
+ .nav .main{margin-top:2px}.nav .unit{font-size:16px}.nav .bar{display:none}.nav #road{font-size:17px;margin-top:4px}
+}
+@media(orientation:landscape){
+ #sok,#man,#forh{position:fixed;left:46%;top:20px;margin:0;max-width:460px;pointer-events:auto}
+ #man,#forh{right:100px}
+}
 /* Mobil, liggande */
 @media(min-aspect-ratio:1/1) and (max-height:500px){
  .panel{padding:12px 0 12px calc(env(safe-area-inset-left) + 20px)}
@@ -125,6 +165,7 @@ button[hidden]{display:none!important}
  .trip button{min-height:44px;font-size:15px;padding:0 10px}
  .ctl{bottom:30px;right:calc(env(safe-area-inset-right) + 14px);gap:8px}
  .ctl button{min-height:44px;font-size:15px;padding:0 12px}
+ #sok,#man,#forh{top:10px}#man,#forh{right:calc(env(safe-area-inset-right) + 70px);padding:8px 12px}#man .ikon svg{width:50px;height:50px}#man b{font-size:25px}#man span{font-size:16px}#sen{margin-top:5px;padding-top:5px;font-size:14px}
  .zoom{top:12px;right:calc(env(safe-area-inset-right) + 14px);gap:8px}.zoom button{min-width:44px;min-height:44px}
  .att{bottom:9px;right:calc(env(safe-area-inset-right) + 14px);font-size:11px}
 }
@@ -134,7 +175,7 @@ button[hidden]{display:none!important}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
      <linearGradient id="lack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--l1)"/><stop offset=".5" style="stop-color:var(--l2)"/><stop offset="1" style="stop-color:var(--l3)"/></linearGradient>
-     <linearGradient id="glas" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d6b7a"/><stop offset=".45" stop-color="#1c2229"/><stop offset="1" stop-color="#0d1014"/></linearGradient></defs></svg>
+     <linearGradient id="glas" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d6b7a"/><stop offset=".45" stop-color="#1c2229"/><stop offset="1" stop-color="#0d1014"/></linearGradient><linearGradient id="tak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dde1"/><stop offset="1" stop-color="#fdfdfe"/></linearGradient><linearGradient id="vagg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfd4d9"/></linearGradient></defs></svg>
 <div class="view" id="view">
  <div id="mapbox"><div id="map"></div><div class="fade"></div>
   <div id="car" aria-hidden="true">
@@ -160,6 +201,17 @@ button[hidden]{display:none!important}
     <path d="M20 77C38 82 62 82 80 77" fill="none" stroke="#000" stroke-width="1.6" opacity=".45"/>
     <path d="M14 82C19 83 28 85 35 86L32 90C24 90 17 89 13 88ZM86 82C81 83 72 85 65 86L68 90C76 90 83 89 87 88Z" fill="#ff2d2d"/>
     <rect x="40" y="91" width="20" height="5" rx="1" fill="#e9ebee"/>
+   </g><g class="mH">
+    <rect x="13" y="90" width="15" height="17" rx="4" fill="#050505"/><rect x="72" y="90" width="15" height="17" rx="4" fill="#050505"/>
+    <path d="M17 30l-9 3v12l8-1zM83 30l9 3v12l-8-1z" fill="#1b1e22" stroke="#7a8088" stroke-width=".8"/>
+    <path d="M24 9Q26 5 31 5H69Q74 5 76 9L88 47H12Z" fill="url(#tak)" stroke="#8d939a" stroke-width="1"/>
+    <path d="M12 47H88L90 92Q90 99 84 99H16Q10 99 10 92Z" fill="url(#vagg)" stroke="#8d939a" stroke-width="1"/>
+    <path d="M31 12H48L46 25H27ZM53 12H68L72 25H54Z" fill="#26384f" stroke="#5d7391" stroke-width=".8"/><path d="M39 12l-3 13M61 12l2 13" stroke="#5d7391" stroke-width=".7"/>
+    <rect x="37" y="30" width="26" height="11" rx="2" fill="#dfe3e7" stroke="#a2a8af" stroke-width=".9"/>
+    <rect x="28" y="54" width="44" height="17" rx="4" fill="url(#glas)" stroke="#6f757d"/>
+    <path d="M10.500 78H89.500L90 86H10Z" fill="#4c78b8"/><path d="M10.300 87.500H89.700" stroke="#9db6d8" stroke-width="1.500"/>
+    <rect x="13" y="70" width="6" height="19" rx="2" fill="#ff2d2d" stroke="#fff" stroke-width=".6"/><rect x="81" y="70" width="6" height="19" rx="2" fill="#ff2d2d" stroke="#fff" stroke-width=".6"/>
+    <path d="M30 50h40" stroke="#ff4a4a" stroke-width="1.600" stroke-linecap="round"/><rect x="40" y="90.500" width="20" height="5.500" rx="1" fill="#fff" stroke="#9aa0a6" stroke-width=".6"/>
    </g></svg>
    <svg class="topp" viewBox="0 0 52 100"><g class="mY">
     <path d="M6 32l-4 2v5l5-1zM46 32l4 2v5l-5-1z" fill="#15171a"/>
@@ -171,6 +223,13 @@ button[hidden]{display:none!important}
     <path d="M11 13C15 1 37 1 41 13C44.500 34 44.500 70 41 91C36 98 16 98 11 91C7.500 70 7.500 34 11 13Z" fill="url(#lack)" stroke="var(--kant)" stroke-width="1.2"/>
     <path d="M13 36C20 30 32 30 39 36L36 46C30 43 22 43 16 46Z" fill="url(#glas)"/><path d="M16 48C22 45 30 45 36 48V66H16Z" fill="#0e1114"/><path d="M16 68H36L39 79C32 82 20 82 13 79Z" fill="url(#glas)"/>
     <path d="M12 10l7-4M40 10l-7-4" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12 91l7 3M40 91l-7 3" stroke="#ff2d2d" stroke-width="2.4" stroke-linecap="round"/>
+   </g><g class="mH">
+    <path d="M8 18l-6 3v6l6-2zM44 18l6 3v6l-6-2z" fill="#1b1e22"/>
+    <path d="M12 8Q13 1 26 1T40 8L43 24V93Q43 98 38 98H14Q9 98 9 93V24Z" fill="url(#vagg)" stroke="#8d939a" stroke-width="1"/>
+    <path d="M12 14Q26 8 40 14L41 23Q26 18 11 23Z" fill="url(#glas)"/>
+    <rect x="14" y="32" width="24" height="20" rx="1" fill="#26384f" stroke="#5d7391"/><path d="M26 32V52M14 42H38" stroke="#5d7391" stroke-width=".8"/>
+    <rect x="17" y="60" width="18" height="13" rx="2" fill="#dfe3e7" stroke="#a2a8af"/><rect x="19" y="80" width="14" height="9" rx="2" fill="#dfe3e7" stroke="#a2a8af"/>
+    <path d="M10 97h6M42 97h-6" stroke="#ff2d2d" stroke-width="2.200"/><path d="M14 4l5-2M38 4l-5-2" stroke="#fff" stroke-width="2"/>
    </g></svg>
   </div>
  </div>
@@ -180,9 +239,13 @@ button[hidden]{display:none!important}
    <div class="row"><div class="num"><div id="speed">–</div><div class="unit">km/h</div></div><div id="sign" class="none" role="img" aria-label="Hastighetsgräns okänd">–</div></div>
    <div class="bar"><div id="fill"></div><div id="mark" hidden></div></div>
    <div id="road"></div>
+   <button id="sok" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.500 16.500L21 21"/></svg>Vart ska du?</button>
+   <div id="forh" hidden><b></b><span></span><div><button class="go" id="starta">Starta</button><button id="provk">Provkör</button><button id="avb">Avbryt</button></div></div>
+   <div id="man" hidden><div class="ikon"></div><div><b></b><span></span></div><div id="sen" hidden></div></div>
    <div id="cam" role="alert" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg><span></span></div>
   </div>
-  <div class="trip"><div><b id="dist">0,0 km</b><span>Sträcka</span></div><div><b id="avg">–</b><span>Snittfart</span></div><div><b id="time">0 min</b><span>Körtid</span></div><button id="reset">Nollställ</button></div>
+  <div class="trip" id="eta" hidden><div><b></b><span>Framme</span></div><div><b></b><span>Kvar</span></div><div><b></b><span>Restid</span></div><button id="avsl">Avsluta</button></div>
+  <div class="trip" id="tur"><div><b id="dist">0,0 km</b><span>Sträcka</span></div><div><b id="avg">–</b><span>Snittfart</span></div><div><b id="time">0 min</b><span>Körtid</span></div><button id="reset">Nollställ</button></div>
  </section>
  <div class="zoom"><button id="zin" aria-label="Zooma in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Zooma ut"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
  <div class="ctl"><button id="dir">Färdriktning</button><button id="set">Inställningar</button><button id="demo">Demo</button></div>
@@ -193,15 +256,27 @@ button[hidden]{display:none!important}
  <div class="rad"><span>Symbol på kartan</span><div class="val" data-k="symbol"><button data-v="bil">Bil</button><button data-v="pil">Pil</button></div></div>
  <div id="bilval">
   <div id="prov" aria-hidden="true"></div>
-  <div class="rad"><span>Modell</span><div class="val" data-k="modell"><button data-v="3">Model 3</button><button data-v="Y">Model Y</button></div></div>
-  <div class="rad fargrad"><span>Färg<small id="fargnamn"></small></span><div class="farger" id="farger"></div></div>
+  <div class="rad fargrad"><span>Modell</span><div class="val brett" data-k="modell"><button data-v="3">Model 3</button><button data-v="Y">Model Y</button><button data-v="H">Husbil</button></div></div>
+  <div class="rad fargrad" id="fargrad"><span>Färg<small id="fargnamn"></small></span><div class="farger" id="farger"></div></div>
  </div>
  <div class="rad"><span>Utseende</span><div class="val" data-k="theme"><button data-v="auto">Auto</button><button data-v="light">Ljust</button><button data-v="dark">Mörkt</button></div></div>
+ <label class="rad"><span>Navigation<small>Sök adress och få vägvisning med pilar</small></span><input type="checkbox" id="navPa"></label>
+ <label class="rad"><span>Röst<small>Läser upp svängarna på svenska</small></span><input type="checkbox" id="rost"></label>
+ <div class="rad fargrad" id="husmatt"><span>Husbilens mått<small>fyll i dina egna och räkna med takluckor och antenn</small></span><div class="matt"><label>Höjd, meter<input id="mh" type="number" inputmode="decimal" min="1.5" max="4.5" step="0.05"></label><label>Bredd, meter<input id="mb" type="number" inputmode="decimal" min="1.5" max="2.6" step="0.05"></label><label>Längd, meter<input id="ml" type="number" inputmode="decimal" min="4" max="12" step="0.1"></label><label>Totalvikt, ton<input id="mv" type="number" inputmode="decimal" min="2" max="12" step="0.1"></label></div></div>
  <label class="rad"><span>Varna för fartkameror<small>Visar kameror på kartan och avståndet dit</small></span><input type="checkbox" id="kamPa"></label>
  <label class="rad"><span>Ljud vid fartkamera<small>Två korta toner</small></span><input type="checkbox" id="kamLjud"></label>
  <p>Hastighetsgränser och kameror kommer från OpenStreetMap och kan vara gamla eller saknas. Mobila kontroller visas inte. Kameravarning är förbjuden i en del länder, så stäng av den om du kör utomlands och är osäker.</p>
+ <p>Navigationen har ingen trafikinformation. Skyltar och avstängningar vid vägen gäller alltid, även höjd- och viktgränser.</p>
  <button id="install" hidden>Installera appen</button>
  <button class="klar" id="klar">Klar</button>
+</dialog>
+<dialog id="sokd">
+ <h2>Vart ska du?</h2>
+ <form id="sokform"><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Adress eller plats" aria-label="Adress eller plats"><button>Sök</button></form>
+ <p id="sokt" role="status"></p>
+ <div id="traff"></div>
+ <p>Sök innan du kör, eller låt en passagerare göra det.</p>
+ <button class="klar" id="sokst">Stäng</button>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
@@ -371,7 +446,7 @@ function onPos(p){
   else if (v > 0 && dt < 10){ trip.d += d; trip.s += dt; }
   trip.t = Date.now(); last = now; kmh = v;
   say(demo ? 'Demo, påhittad körning' : roadFail && limit === null ? 'Hastighetsgränser kan inte hämtas just nu' : 'GPS ±' + Math.round(c.accuracy) + ' m', !!demo);
-  roads(now, head, v || 0, c.accuracy); kolla(now, head, v || 0); drive(now); stats(); show();
+  roads(now, head, v || 0, c.accuracy); kolla(now, head, v || 0); const pv = navSteg(now, v || 0, c.accuracy); drive(pv || now); if (ater && navPa && good > 1 && !demo) ateruppta(); stats(); show();
 }
 function onErr(e){ if (demo) return; if (e.code === 1) lose('Tillåt plats för sidan i webbläsaren och ladda om'); else if (Date.now()-lastNew > 8000) lose('Söker GPS …'); }
 const OPT = {enableHighAccuracy:true, maximumAge:0, timeout:15000};
@@ -384,7 +459,7 @@ function stats(){
 let tick = 0;
 setInterval(() => {
   tick++;
-  if (tick%15 === 0 && !demo) store.set('trip', trip);
+  if (tick%15 === 0 && !demo){ store.set('trip', trip); if (nav && !nav.klar) store.set('aktiv', {mal:nav.mal, t:Date.now()}); }
   if (tick%60 === 0){ theme(); kamMarks(); }
   if (demo || !wid) return;
   const still = Date.now()-lastNew; // bilens webbläsare kan sluta skicka positioner: fråga själv, och starta om
@@ -429,10 +504,10 @@ async function theme(){
     const s = await style(dark); if (no !== styleNo) return;
     if (map) return map.setStyle(s, {diff:false});
     map = new maplibregl.Map({container:'map', style:s, center:last ? [last.lon, last.lat] : [11.97, 57.7], zoom:last ? 15 : 11, pitch:last && !north ? 50 : 0, interactive:false, attributionControl:false, fadeDuration:0, maxPitch:60});
-    map.on('resize', place); kamMarks(); if (last) drive(last, true);
+    map.on('resize', place); map.on('style.load', ritaRutt); kamMarks(); ritaRutt(); if (last) drive(last, true);
   } catch(e){ isDark = null; if (!last) say('Kartan kunde inte laddas', true); }
 }
-function pad(){ const b = $('mapbox').getBoundingClientRect(), wide = innerWidth > innerHeight; return {left:wide ? b.width*.24 : 0, right:0, bottom:wide || north ? 0 : b.height*.02, top:b.height*(north ? 0 : wide ? .38 : .1)}; }
+function pad(){ const b = $('mapbox').getBoundingClientRect(), wide = innerWidth > innerHeight; return {left:wide ? b.width*.24 : 0, right:0, bottom:wide || north ? 0 : b.height*.02, top:b.height*(north ? 0 : wide ? (innerHeight < 500 ? .2 : .38) : .1)}; }
 function place(){
   $('car').className = symbol === 'pil' ? 'pil' : north ? 'topp' : 'bak'; // bilen står alltid på samma ställe, kartan rör sig under den
   const b = $('mapbox').getBoundingClientRect(), q = pad(), c = $('car').style;
@@ -440,32 +515,204 @@ function place(){
   c.transform = `rotate(${north && head !== null ? head : 0}deg)`;
 }
 function drive(p, jump){
-  if (!map) return; place();
-  const z = Math.max(12, Math.min(18, 16.8 - Math.min(kmh || 0, 120)/60 + zoomAdj));
+  if (!map || forslag) return; place();
+  const z = Math.max(12, Math.min(18, 16.8 - Math.min(kmh || 0, 120)/60 + zoomAdj + (nav && nav.d < 220 ? .5 : 0)));
   const o = {center:[p.lon, p.lat], zoom:z, bearing:north ? 0 : head || 0, pitch:north ? 0 : 50, padding:pad()};
   if (jump || metres({lat:map.getCenter().lat, lon:map.getCenter().lng}, p) > 2000) map.jumpTo(o);
   else map.easeTo({...o, duration:1100, easing:t => t, essential:true});
 }
 
+/* ---------- Navigation ---------- */
+// Rutter: Valhalla hos FOSSGIS. Adresser: Photon, med Nominatim i reserv. Allt bygger på OpenStreetMap.
+let navPa = store.get('nav', true), rost = store.get('rost', true), matt = {h:3.2, b:2.35, l:7, v:3.5, ...store.get('matt', {})};
+let nav = null, forslag = null, sokNo = 0, ater = store.get('aktiv', null);
+if (!ater || Date.now()-ater.t > 20*6e4) ater = null;
+const kort = t => (t || '').replace(/Därefter,? (i \d+ \S+, )?([A-ZÅÄÖ])/g, (m, i, b) => 'Därefter ' + (i || '') + b.toLowerCase()).replace(/(\d+):[ae] avfarten/g, (m, n) => (['', 'första', 'andra', 'tredje', 'fjärde', 'femte', 'sjätte', 'sjunde', 'åttonde'][n] || m.split(' ')[0]) + ' avfarten');
+const liten = t => t.charAt(0).toLowerCase() + t.slice(1);
+const avst = m => m < 15 ? 'Nu' : m < 250 ? Math.round(m/10)*10 + ' m' : m < 975 ? Math.round(m/50)*50 + ' m' : m < 9950 ? komma(m/1000, 1) + ' km' : Math.round(m/1000) + ' km';
+const tid = t => { const m = Math.max(1, Math.round(t/60)); return m < 60 ? m + ' min' : Math.floor(m/60) + ' h ' + m%60 + ' min'; };
+const klocka = t => new Date(Date.now()+t*1000).toLocaleTimeString('sv-SE', {hour:'2-digit', minute:'2-digit'});
+function tala(t){
+  if (!rost || !window.speechSynthesis || !t) return;
+  try { const u = new SpeechSynthesisUtterance(kort(t)); u.lang = 'sv-SE'; const v = speechSynthesis.getVoices().find(v => /^sv/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){}
+}
+function avkoda(str){ // polyline med sex decimaler
+  const ut = []; let i = 0, a = 0, o = 0;
+  const n = () => { let b, sh = 0, r = 0; do { b = str.charCodeAt(i++)-63; r |= (b & 31) << sh; sh += 5; } while (b >= 32); return r & 1 ? ~(r >> 1) : r >> 1; };
+  while (i < str.length){ a += n(); o += n(); ut.push([a/1e6, o/1e6]); } return ut;
+}
+function bygg(j, mal){
+  const l = j.trip.legs[0], g = avkoda(l.shape), cum = [0]; for (let i = 1; i < g.length; i++) cum.push(cum[i-1] + metres({lat:g[i-1][0], lon:g[i-1][1]}, {lat:g[i][0], lon:g[i][1]}));
+  const alla = l.maneuvers.map((m, k) => { const ut = l.maneuvers[k+1], ex = m.type === 26 && ut && ut.type === 27 ? ut : null, sk = m.sign || {}, txt = a => (a || []).map(e => e.text).join(' ');
+    const gata = ((ex || m).street_names || []).slice(0, 2).join(' / '), mot = (sk.exit_toward_elements || sk.exit_branch_elements || []).slice(0, 2).map(e => e.text).join(', '), nr = txt(sk.exit_number_elements);
+    return {t:m.type, pos:cum[m.begin_shape_index], slut:ex ? cum[ex.begin_shape_index] : 0, time:m.time, n:m.roundabout_exit_count, v:ex && m.bearing_before !== undefined && ex.bearing_after !== undefined ? ex.bearing_after-m.bearing_before : null, sagt:0,
+      text:m.type > 3 && m.type < 7 ? ['Framme vid målet', 'Målet är till höger', 'Målet är till vänster'][m.type-4] : m.type === 26 ? `Rondell, ${kort((m.roundabout_exit_count || 1) + ':a avfarten')}${gata ? ' mot ' + gata : ''}` : nr || mot ? [nr && 'Avfart ' + nr, mot && 'mot ' + mot].filter(Boolean).join(' ') : gata && m.type > 6 ? gata : kort(m.instruction), alert:m.verbal_transition_alert_instruction || m.instruction, pre:m.verbal_pre_transition_instruction || m.instruction, post:m.verbal_post_transition_instruction}; });
+  return {mal, g, cum, L:cum[cum.length-1], alla, man:alla.filter(m => ![1, 2, 3, 7, 8, 27].includes(m.t)), tid:j.trip.summary.time, i:0, s:0, av:0, nu:-1, omTid:0, farja:j.trip.summary.has_ferry, tull:j.trip.summary.has_toll};
+}
+async function hamtaRutt(fran, mal, h){
+  const q = {locations:[{lat:fran.lat, lon:fran.lon, ...(h !== null && h !== undefined ? {heading:Math.round(h), heading_tolerance:60} : {})}, {lat:mal.lat, lon:mal.lon}], costing:'auto', language:'sv-SE', units:'kilometers'};
+  if (modell === 'H') q.costing_options = {auto:{height:matt.h, width:matt.b, length:matt.l, weight:matt.v, top_speed:100}};
+  const res = await fetch('https://valhalla1.openstreetmap.de/route?json=' + encodeURIComponent(JSON.stringify(q)), {signal:AbortSignal.timeout(20000)});
+  if (!res.ok) throw new Error(res.status === 400 ? 'Hittar ingen väg dit' : 'Ruttservern svarar inte, försök igen');
+  return bygg(await res.json(), mal);
+}
+/* Pilar */
+function pil(m, st = 2.6){
+  const V = {9:45, 10:90, 11:135, 14:-135, 15:-90, 16:-45, 18:40, 19:-40, 20:40, 21:-40, 23:30, 24:-30, 37:30, 38:-30}, ra = `fill="none" stroke="currentColor" stroke-width="${st}" stroke-linecap="round" stroke-linejoin="round"`;
+  const huvud = (x, y, a) => `<path d="M-4.200 1L0-4L4.200 1" transform="translate(${x} ${y}) rotate(${a})" ${ra}/>`, svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  if (m.t >= 4 && m.t <= 6) return svg(`<path d="M12 21.500C7 15.500 5 12.500 5 9.500a7 7 0 0 1 14 0c0 3-2 6-7 12z" ${ra}/><circle cx="12" cy="9.500" r="2.400" fill="currentColor"/>`);
+  if (m.t === 12 || m.t === 13) return svg(`<g${m.t === 12 ? ' transform="matrix(-1 0 0 1 24 0)"' : ''}><path d="M17 21V9.500a5 5 0 0 0-10 0V16" ${ra}/>${huvud(7, 17, 180)}</g>`);
+  if (m.t === 26){ const a = m.v === null ? 90 : ((m.v+540)%360)-180, x = 12+Math.sin(a*R)*5, y = 11-Math.cos(a*R)*5, X = 12+Math.sin(a*R)*9.500, Y = 11-Math.cos(a*R)*9.500;
+    return svg(`<circle cx="12" cy="11" r="5" ${ra} stroke-width="2" opacity=".5"/><path d="M12 22.500V16" ${ra}/><path d="M${x} ${y}L${X} ${Y}" ${ra}/><g transform="translate(${X} ${Y}) rotate(${a}) scale(.7)"><path d="M-4 2.500L0-2L4 2.500" ${ra}/></g><text x="12" y="13.600" text-anchor="middle" font-size="7.500" font-weight="700" fill="currentColor">${m.n || ''}</text>`); }
+  if (m.t === 28 || m.t === 29) return svg(`<path d="M4 14h16l-2.500 5h-11zM7 14V9h10v5M10 9V5h4v4" ${ra} stroke-width="2"/>`);
+  const a = V[m.t] || 0; if (!a) return svg(`<path d="M12 21V5" ${ra}/>${huvud(12, 6.500, 0)}`);
+  const x = 12+Math.sin(a*R)*7, y = 12-Math.cos(a*R)*7, dx = a > 0 ? -2 : 2, gaffel = [18, 19, 20, 21, 23, 24].includes(m.t) ? `<path d="M${12+dx} 13V3.500" ${ra} opacity=".4"/>` : '';
+  return svg(`${gaffel}<path d="M${12+dx} 21V14Q${12+dx} 12 ${12+dx+(x-12)*.35} ${12+(y-12)*.35}L${x+dx} ${y}" ${ra}/>${huvud(x+dx+Math.sin(a*R)*1.500, y-Math.cos(a*R)*1.500, a)}`);
+}
+/* Linjen på kartan */
+function linje(){
+  const n = nav || forslag; let c = [];
+  if (n){ c = n.g.slice(n.i+1).map(p => [p[1], p[0]]); const f = n.pa || n.g[n.i]; c.unshift([f[1], f[0]]); }
+  return {type:'Feature', properties:{}, geometry:{type:'LineString', coordinates:c.length > 1 ? c : [[0, 0], [0, 0]]}};
+}
+let malMark = null;
+function ritaRutt(){
+  if (!map) return; const n = nav || forslag;
+  try {
+    const k = map.getSource('rutt');
+    if (k) k.setData(linje());
+    else if (n){
+      const fore = map.getStyle().layers.find(l => l.type === 'symbol')?.id, w = f => ['interpolate', ['linear'], ['zoom'], 8, 4*f, 14, 7*f, 18, 16*f], lay = {'line-cap':'round', 'line-join':'round'};
+      map.addSource('rutt', {type:'geojson', data:linje()});
+      map.addLayer({id:'rutt-kant', type:'line', source:'rutt', layout:lay, paint:{'line-color':isDark ? '#0d2a66' : '#ffffff', 'line-width':w(1.5)}}, fore);
+      map.addLayer({id:'rutt', type:'line', source:'rutt', layout:lay, paint:{'line-color':isDark ? '#4d8bff' : '#2f6df0', 'line-width':w(1)}}, fore);
+    }
+  } catch(e){} // stilen laddas, ritas när den är klar
+  if (malMark && (!n || malMark.mal !== n.mal)){ malMark.remove(); malMark = null; }
+  if (n && !malMark){ const e = document.createElement('div'); e.className = 'mal'; malMark = new maplibregl.Marker({element:e}).setLngLat([n.mal.lon, n.mal.lat]).addTo(map); malMark.mal = n.mal; }
+}
+function visaNav(){
+  $('sok').hidden = !navPa || !!nav || !!forslag; $('forh').hidden = !forslag; $('man').hidden = !nav; $('eta').hidden = !nav; $('tur').hidden = !!nav;
+  document.body.classList.toggle('nav', !!(nav || forslag)); hojd();
+}
+/* Sökning */
+const senaste = () => store.get('senaste', []);
+function listaTraffar(l, rubrik){
+  $('sokt').textContent = rubrik; $('traff').textContent = '';
+  for (const t of l){ const b = document.createElement('button'), sm = document.createElement('small'); b.type = 'button'; b.append(t.n); sm.textContent = [t.a, last && avst(metres(last, t)) + ' bort'].filter(Boolean).join(' · '); b.append(sm); b.onclick = () => valj(t); $('traff').append(b); }
+}
+async function sok(q, enter){
+  const no = ++sokNo; q = q.trim(); if (q.length < 3) return listaTraffar(senaste(), senaste().length ? 'Senaste' : ''); $('sokt').textContent = 'Söker …';
+  let l = null;
+  try {
+    const res = await fetch('https://photon.komoot.io/api/?limit=7&q=' + encodeURIComponent(q) + (last ? `&lat=${last.lat.toFixed(2)}&lon=${last.lon.toFixed(2)}` : ''), {signal:AbortSignal.timeout(8000)}); if (!res.ok) throw 0;
+    l = (await res.json()).features.map(f => { const p = f.properties, g = [p.street, p.housenumber].filter(Boolean).join(' '); return {lat:f.geometry.coordinates[1], lon:f.geometry.coordinates[0], n:p.name || g || p.city || q, a:[p.name && g, p.city || p.county, p.countrycode !== 'SE' && p.country].filter(Boolean).join(', ')}; });
+  } catch(e){
+    if (!enter){ if (no === sokNo) $('sokt').textContent = 'Tryck Sök för att leta'; return; } // reservtjänsten tillåter inte sökning medan man skriver
+    try {
+      const res = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=sv&q=' + encodeURIComponent(q), {signal:AbortSignal.timeout(10000)}); if (!res.ok) throw 0;
+      l = (await res.json()).map(p => { const d = p.display_name.split(', '), k = p.name && p.name !== d[0] ? 0 : /^\d+\w?$/.test(d[0]) ? 2 : 1; return {lat:+p.lat, lon:+p.lon, n:k === 2 ? d[1] + ' ' + d[0] : d[0], a:d.slice(k || 1, (k || 1)+3).join(', ')}; });
+    } catch(e){}
+  }
+  if (no !== sokNo) return;
+  if (!l) return listaTraffar([], 'Adressökningen svarar inte. Försök igen om en stund.');
+  const sett = new Set(); l = l.filter(t => { const k = t.n + t.a; return !sett.has(k) && sett.add(k); });
+  listaTraffar(l, l.length ? '' : 'Inga träffar. Prova med ort, till exempel Storgatan 10 Borås.');
+}
+async function valj(mal){
+  if (!last) return $('sokt').textContent = 'Väntar på din position. Försök igen när GPS:en hittat dig.';
+  $('sokt').textContent = 'Räknar ut rutten …';
+  try {
+    const n = await hamtaRutt(last, mal, null);
+    store.set('senaste', [mal, ...senaste().filter(t => t.n !== mal.n || t.a !== mal.a)].slice(0, 6));
+    if ($('sokd').open) $('sokd').close(); forslag = n; visaForslag();
+  } catch(e){ $('sokt').textContent = /^(Hittar|Rutt)/.test(e.message) ? e.message : 'Rutten kunde inte hämtas. Kontrollera internet.'; }
+}
+function visaForslag(){
+  const n = forslag; $('forh').querySelector('b').textContent = n.mal.n;
+  $('forh').querySelector('span').textContent = [avst(n.L), tid(n.tid), 'framme ' + klocka(n.tid), n.farja && 'färja', n.tull && 'vägtull'].filter(Boolean).join(' · ');
+  visaNav(); ritaRutt(); if (!map) return; $('car').style.display = 'none';
+  const la = n.g.map(p => p[0]), lo = n.g.map(p => p[1]), b = $('mapbox').getBoundingClientRect(), wide = innerWidth > innerHeight;
+  const mm = (a, f) => a.reduce((x, y) => f(x, y)); map.setPadding({left:0, right:0, top:0, bottom:0});
+  map.fitBounds([[mm(lo, Math.min), mm(la, Math.min)], [mm(lo, Math.max), mm(la, Math.max)]], {padding:{left:wide ? b.width*.3 : 45, right:wide ? 80 : 75, top:b.height*(wide ? .3 : .25), bottom:b.height*(wide ? .2 : .36)}, bearing:0, pitch:0, duration:900, maxZoom:16});
+}
+function starta(prov){
+  const n = forslag; if (!n) return; forslag = null; nav = n; n.i = 0; n.pa = null; store.set('aktiv', prov ? null : {mal:n.mal, t:Date.now()}); visaNav();
+  tala(n.alla[0]?.pre); if (prov || demo) startDemo(n.g); else { navSteg(last, kmh || 0, 5); drive(last, true); } ritaRutt();
+}
+function avslutaNav(){ nav = forslag = null; ater = null; store.set('aktiv', null); try { speechSynthesis.cancel(); } catch(e){} visaNav(); ritaRutt(); if (last) drive(last, true); }
+/* Följ rutten. Ger tillbaka positionen på vägen när bilen är nära linjen. */
+function narmast(n, p, a, b){
+  let best = null; const kx = 111195*Math.cos(p.lat*R), ky = 111195;
+  for (let i = Math.max(0, a); i < Math.min(n.g.length-1, b); i++){
+    const ax = (n.g[i][1]-p.lon)*kx, ay = (n.g[i][0]-p.lat)*ky, dx = (n.g[i+1][1]-n.g[i][1])*kx, dy = (n.g[i+1][0]-n.g[i][0])*ky, l = dx*dx+dy*dy, t = l ? Math.max(0, Math.min(1, -(ax*dx+ay*dy)/l)) : 0, d = Math.hypot(ax+t*dx, ay+t*dy);
+    if (!best || d < best.d-.5) best = {d, i, t, h:l ? (Math.atan2(dx, dy)/R+360)%360 : null};
+  }
+  return best;
+}
+function navSteg(p, v, acc){
+  const n = nav; if (!n || n.klar) return null;
+  let fram = n.i; while (fram < n.g.length-1 && n.cum[fram]-n.s < 400) fram++;
+  const gr = Math.max(40, Math.min(70, acc+30)); let q = narmast(n, p, n.i-3, fram+1); if (q.d > gr){ const hel = narmast(n, p, 0, n.g.length); if (hel.d < gr) q = hel; }
+  const fel = q.d > gr || (v > 15 && head !== null && q.h !== null && vinkel(q.h, head) > 120);
+  if (fel){ if (++n.av >= 4 && v > 4) raknaOm(p); if (q.d > gr) return null; } else n.av = 0;
+  n.i = q.i; n.s = n.cum[q.i]+q.t*(n.cum[q.i+1]-n.cum[q.i]); const A = n.g[q.i], B = n.g[q.i+1]; n.pa = [A[0]+(B[0]-A[0])*q.t, A[1]+(B[1]-A[1])*q.t];
+  const k = n.man.findIndex(m => n.s < (m.slut || m.pos)+8), m = n.man[k < 0 ? n.man.length-1 : k], kvar = n.L-n.s, d = Math.max(0, m.pos-n.s);
+  // restid: tiden för alla kommande delar plus det som är kvar av den här
+  let t = 0; n.alla.forEach((x, i) => { const e = n.alla[i+1] ? n.alla[i+1].pos : n.L; if (n.s <= x.pos) t += x.time; else if (n.s < e) t += x.time*(e-n.s)/(e-x.pos); });
+  const e = $('eta').querySelectorAll('b'); e[0].textContent = klocka(t); e[1].textContent = avst(kvar); e[2].textContent = tid(t);
+  if (kvar < 30 || (kvar < 80 && metres(p, n.mal) < 35)){ framme(m); return null; }
+  if (k !== n.nu){ if (n.nu >= 0 && k > n.nu && d > 2500) tala(n.man[n.nu].post || `Fortsätt i ${Math.round(d/1000)} kilometer.`); n.nu = k; $('man').querySelector('.ikon').innerHTML = pil(m); $('man').querySelector('span').textContent = m.text; }
+  $('man').querySelector('b').textContent = avst(d);
+  const nx = n.man[k+1], tatt = nx && nx.pos-(m.slut || m.pos) < 250; $('sen').hidden = !tatt; if (tatt && $('sen').dataset.k !== k + n.mal.n){ $('sen').dataset.k = k + n.mal.n; $('sen').innerHTML = '<span style="font-size:inherit">Därefter</span>' + pil(nx) + '<span style="font-size:inherit"></span>'; $('sen').lastChild.textContent = nx.text; }
+  const d1 = Math.max(250, Math.min(1500, v/3.6*25)), d2 = Math.max(35, Math.min(170, v/3.6*6));
+  if (d <= d2 && m.sagt < 2){ m.sagt = 2; tala(m.pre); }
+  else if (d <= d1 && d > d2+60 && m.sagt < 1){ m.sagt = 1; const a = d < 975 ? Math.round(d/50)*50 + ' meter' : d < 1250 ? 'en kilometer' : 'en och en halv kilometer'; tala(`Om ${a}, ${liten(m.alert)}`); }
+  n.d = d; ritaRutt(); return q.d < 20 && !fel ? {lat:n.pa[0], lon:n.pa[1]} : null;
+}
+async function raknaOm(p){
+  const n = nav; if (!n || n.raknar || Date.now() < n.omTid) return;
+  n.raknar = true; $('man').querySelector('b').textContent = 'Ny rutt …';
+  try { const ny = await hamtaRutt(p, n.mal, head); if (nav !== n) return; nav = ny; ny.omTid = Date.now()+12000; visaNav(); ritaRutt(); if (last) navSteg(last, kmh || 0, 5); }
+  catch(e){ n.fel = (n.fel || 0)+1; n.omTid = Date.now()+Math.min(60, 12*n.fel)*1000; }
+  finally { n.raknar = false; }
+}
+function framme(m){
+  const n = nav; n.klar = true; if (m.sagt < 2) tala('Du är framme.'); $('man').querySelector('.ikon').innerHTML = pil({t:4}); $('man').querySelector('b').textContent = 'Framme'; $('man').querySelector('span').textContent = n.mal.n; $('sen').hidden = true; store.set('aktiv', null);
+  setTimeout(() => { if (nav === n){ if (demo) stopDemo(); else avslutaNav(); } }, 12000);
+}
+async function ateruppta(){ // sidan laddades om mitt i en resa
+  const mal = ater.mal; ater = null;
+  try { const n = await hamtaRutt(last, mal, head); if (!nav && !forslag && navPa){ nav = n; visaNav(); ritaRutt(); } } catch(e){}
+}
+$('sok').onclick = () => { $('q').value = ''; sok(''); $('sokd').showModal(); $('q').focus(); };
+let sokT = 0; $('q').oninput = () => { clearTimeout(sokT); sokT = setTimeout(() => sok($('q').value), 600); };
+$('sokform').onsubmit = e => { e.preventDefault(); clearTimeout(sokT); $('q').blur(); sok($('q').value, true); };
+$('sokst').onclick = () => $('sokd').close(); $('sokd').onclick = e => { if (e.target === $('sokd')) $('sokd').close(); };
+$('starta').onclick = () => starta(false); $('provk').onclick = () => starta(true); $('avb').onclick = avslutaNav; $('avsl').onclick = () => demo ? stopDemo() : avslutaNav();
+$('navPa').onchange = e => { navPa = e.target.checked; store.set('nav', navPa); if (!navPa && (nav || forslag)){ if (demo) stopDemo(); else avslutaNav(); } visaNav(); visaVal(); };
+$('rost').onchange = e => { rost = e.target.checked; store.set('rost', rost); if (rost) tala('Rösten är på.'); };
+for (const [id, k, lo, hi] of [['mh', 'h', 1.5, 4.5], ['mb', 'b', 1.5, 2.6], ['ml', 'l', 4, 12], ['mv', 'v', 2, 12]]) $(id).onchange = e => { const x = parseFloat(String(e.target.value).replace(',', '.')); if (x >= lo && x <= hi){ matt[k] = x; store.set('matt', matt); } e.target.value = matt[k]; };
+
 /* ---------- Demo: kör fram och tillbaka på en riktig väg ---------- */
-async function startDemo(){
+async function startDemo(vag){
   if (wid !== null) navigator.geolocation.clearWatch(wid);
-  real = trip; trip = ny(); last = null; hist = []; good = 0; head = null; cur = null; demo = 1; $('demo').textContent = 'Stoppa'; say('Startar demo …');
-  const from = {lat:57.7030, lon:11.9900}; await loadRuta(rutId(from.lat, from.lon)); if (!demo) return;
+  if (demo) clearInterval(demo); else real = trip; trip = ny(); last = null; hist = []; good = 0; head = null; cur = null; demo = 1; $('demo').textContent = 'Stoppa'; say('Startar demo …');
+  const from = {lat:57.7030, lon:11.9900}; if (!vag){ await loadRuta(rutId(from.lat, from.lon)); if (!demo) return; }
   const len = w => w.g.slice(1).reduce((s, q, i) => s + metres({lat:w.g[i][0], lon:w.g[i][1]}, {lat:q[0], lon:q[1]}), 0);
   const w = (rutor.get(rutId(from.lat, from.lon)) || []).filter(w => typeof parse(w.m) === 'number' && !w.o).sort((a, b) => len(b)-len(a))[0];
-  const g = w ? w.g : [[57.7030, 11.9900], [57.7120, 12.0150]], L = w ? len(w) : metres({lat:g[0][0], lon:g[0][1]}, {lat:g[1][0], lon:g[1][1]});
+  const g = vag || (w ? w.g : [[57.7030, 11.9900], [57.7120, 12.0150]]), L = vag ? len({g}) : w ? len(w) : metres({lat:g[0][0], lon:g[0][1]}, {lat:g[1][0], lon:g[1][1]});
   let s = 0, dir = 1, v = 0, i = 0;
   const at = x => { for (let k = 1; k < g.length; k++){ const a = {lat:g[k-1][0], lon:g[k-1][1]}, b = {lat:g[k][0], lon:g[k][1]}, d = metres(a, b); if (x <= d || k === g.length-1){ const f = d ? Math.min(1, x/d) : 0; return {lat:a.lat+(b.lat-a.lat)*f, lon:a.lon+(b.lon-a.lon)*f, h:bearing(a, b)}; } x -= d; } };
-  const kp = at(Math.min(L*.75, 550)); kameror.set('demo', {id:'demo', lat:kp.lat, lon:kp.lon, d:null}); kamMarks();
+  const kp = at(Math.min(L*.75, 550)); if (!vag){ kameror.set('demo', {id:'demo', lat:kp.lat, lon:kp.lon, d:null}); kamMarks(); }
   const step = () => {
     const goal = (typeof limit === 'number' ? limit : 50) + Math.sin(++i/9)*7; v += Math.max(-8, Math.min(6, goal-v)); s += dir*v/3.6;
-    if (s > L || s < 0){ dir *= -1; s = Math.max(0, Math.min(L, s)); }
+    if (vag && s > L) s = L, v = 0; else if (s > L || s < 0){ dir *= -1; s = Math.max(0, Math.min(L, s)); }
     const q = at(s); onPos({timestamp:Date.now(), coords:{latitude:q.lat, longitude:q.lon, accuracy:4, speed:v/3.6, heading:dir > 0 ? q.h : (q.h+180)%360}});
   };
   step(); demo = setInterval(step, 1000);
 }
-function stopDemo(){ kameror.get('demo')?.mark?.remove(); kameror.delete('demo'); $('cam').hidden = true; clearInterval(demo); demo = null; trip = real; last = null; hist = []; good = 0; head = null; cur = null; kmh = null; setLimit(null, ''); $('demo').textContent = 'Demo'; place(); stats(); start(); }
+function stopDemo(){ if (nav) avslutaNav(); kameror.get('demo')?.mark?.remove(); kameror.delete('demo'); $('cam').hidden = true; clearInterval(demo); demo = null; trip = real; last = null; hist = []; good = 0; head = null; cur = null; kmh = null; setLimit(null, ''); $('demo').textContent = 'Demo'; place(); stats(); start(); }
 function start(){
   if (!isSecureContext || !navigator.geolocation) return say('GPS kräver en https-adress', true);
   say('Söker GPS …'); lastNew = Date.now(); watch();
@@ -476,7 +723,7 @@ let modell = store.get('modell', 'Y'), farg = store.get('farg', 'Svart');
 const FARGER = {Svart:['#4a4e55','#1b1d20','#08090a','#868c95'], Grå:['#858b93','#565b63','#33373c','#a9afb7'], Silver:['#e3e6e9','#b3b8be','#83898f','#70767d'], Vit:['#ffffff','#eceef0','#c3c7cc','#8d939a'], Blå:['#4b7fd0','#1f4c9c','#102b60','#86aae0'], Röd:['#e0474d','#a8161f','#5e0a10','#ee8d91']};
 function malaBil(){
   const c = FARGER[farg] || FARGER.Svart, st = document.documentElement.style;
-  ['--l1', '--l2', '--l3', '--kant'].forEach((v, i) => st.setProperty(v, c[i])); document.body.classList.toggle('tre', modell === '3');
+  ['--l1', '--l2', '--l3', '--kant'].forEach((v, i) => st.setProperty(v, c[i])); document.body.dataset.m = modell;
 }
 $('prov').append(document.querySelector('#car .bak').cloneNode(true));
 for (const [n, c] of Object.entries(FARGER)){
@@ -485,7 +732,7 @@ for (const [n, c] of Object.entries(FARGER)){
 }
 malaBil();
 function visaVal(){
-  $('bilval').hidden = symbol === 'pil'; $('fargnamn').textContent = farg;
+  $('bilval').hidden = symbol === 'pil'; $('fargnamn').textContent = farg; $('fargrad').hidden = modell === 'H'; $('husmatt').hidden = modell !== 'H' || !navPa; $('mh').value = matt.h; $('mb').value = matt.b; $('ml').value = matt.l; $('mv').value = matt.v; $('navPa').checked = navPa; $('rost').checked = rost; $('rost').disabled = !navPa;
   for (const b of $('farger').children){ b.classList.toggle('sel', b.dataset.f === farg); b.setAttribute('aria-pressed', b.dataset.f === farg); }
   for (const v of document.querySelectorAll('.val')) for (const b of v.children){ const on = b.dataset.v === {symbol, modell, theme:want}[v.dataset.k]; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); }
   $('kamPa').checked = kamPa; $('kamLjud').checked = kamLjud; $('kamLjud').disabled = !kamPa;
@@ -516,7 +763,7 @@ $('install').onclick = () => { $('install').hidden = true; if (inst) inst.prompt
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 const hojd = () => { const n = document.querySelector('.num'); n.style.removeProperty('--h'); if (shown < 99.5) n.style.setProperty('--h', n.offsetHeight + 'px'); }; // samma höjd med två och tre siffror
 addEventListener('resize', hojd); hojd();
-dirText(); stats(); theme(); start(); awake();
+visaNav(); dirText(); stats(); theme(); start(); awake();
 </script>
 </body>
 </html>
