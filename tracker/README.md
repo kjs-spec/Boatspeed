@@ -1,6 +1,6 @@
 # Tracker
 
-Karta där kollegor ser varandras bilar i 3D, med chatt, bilder, samtal med bild och mötesrum. Hela appen ligger i `index.html`. Utan Firebase-uppgifter körs den i demoläge.
+Karta där kollegor ser varandras bilar i 3D, med chatt, bilder, samtal med bild, mötesrum och larm. Hela appen ligger i `index.html`. Utan Firebase-uppgifter körs den i demoläge.
 
 ## Koppla in Firebase
 

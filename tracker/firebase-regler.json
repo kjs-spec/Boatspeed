@@ -95,6 +95,13 @@
           }
         }
       }
+    },
+    "alarm": {
+      ".read": "auth != null && root.child('members/' + auth.uid + '/on').val() === true",
+      "$uid": {
+        ".write": "auth != null && root.child('members/' + auth.uid + '/on').val() === true && (auth.uid === $uid || (!newData.exists() && (root.child('members/' + auth.uid + '/admin').val() === true || data.child('t').val() < now - 3600000)))",
+        ".validate": "newData.hasChildren(['n', 't']) && newData.child('n').isString() && newData.child('n').val().length <= 20"
+      }
     }
   }
 }
