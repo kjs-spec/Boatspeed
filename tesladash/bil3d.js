@@ -77,7 +77,7 @@ window.Bil3D = (() => {
       svarv(sx*(s.bredd-.42), sx, y, r, [[0, 0, 1, 0], [0, r+.06, 1, 0], [.41, r+.052, 0, -1]], 3);                 // mörkt hjulhus
     }
     if (!s.kind) for (const sx of [1, -1]){ // backspeglar
-      const n0 = V.length/10, a = 12, b = 20, c = [sx*(s.bredd+.07), .74, f.zs(.74)+.1]; for (let i = 0; i <= a; i++) for (let k = 0; k <= b; k++){ const u = i/a*Math.PI, t = k/b*2*Math.PI, n = [Math.sin(u)*Math.cos(t), Math.cos(u), Math.sin(u)*Math.sin(t)], e = v => v; punkt([c[0]+.115*e(n[0]), c[1]+(n[1] > 0 ? .1 : .045)*n[1], c[2]+.068*e(n[2])], n, [0, 0, 0], 1); if (i && k){ const q = n0+i*(b+1)+k; I.push(q, q-1, q-b-2, q, q-b-2, q-b-1); } } }
+      const n0 = V.length/10, a = 12, b = 20, c = [sx*(s.bredd+.07), .74, f.zs(.74)+.1]; for (let i = 0; i <= a; i++) for (let k = 0; k <= b; k++){ const u = i/a*Math.PI, t = k/b*2*Math.PI, n = [Math.sin(u)*Math.cos(t), Math.cos(u), Math.sin(u)*Math.sin(t)], e = v => v; punkt([c[0]+.115*e(n[0]), c[1]+(n[1] > 0 ? .1 : .045)*n[1], c[2]+.068*e(n[2])], n, [0, 0, 0], 2); if (i && k){ const q = n0+i*(b+1)+k; I.push(q, q-1, q-b-2, q, q-b-2, q-b-1); } } }
     else for (const sx of [1, -1]){ const n0 = V.length/10, c = [sx*(s.bredd+.13), 2.72, 1.75]; for (let i = 0; i <= 10; i++) for (let k = 0; k <= 16; k++){ const u = i/10*Math.PI, t = k/16*2*Math.PI, n = [Math.sin(u)*Math.cos(t), Math.cos(u), Math.sin(u)*Math.sin(t)]; punkt([c[0]+.1*n[0], c[1]+.06*n[1], c[2]+.2*n[2]], n, [0, 0, 0], 3); if (i && k){ const q = n0+i*17+k; I.push(q, q-1, q-18, q, q-18, q-17); } } }
     if (!s.kind){ const zt = s.zr[0][1]+.002, n0 = V.length/10, A = 44, B = 16; for (let i = 0; i <= A; i++) for (let k = 0; k <= B; k++){ const u = i/A*2-1, t = k/B*2*Math.PI, x = u*.70, av = Math.sqrt(Math.max(0, 1-Math.pow(Math.abs(u), 7))), cy = s.bak+.125+.13*u*u, cz = zt-.045*u*u;
       punkt([x, cy+.115*av*Math.cos(t), cz+(.5*.03*av)*Math.sin(t)+.035*-Math.cos(t)*.5], [u*.15, Math.cos(t)*.35, Math.sin(t)], [0, 0, 0], 6); if (i && k){ const q = n0+i*(B+1)+k; I.push(q, q-1, q-B-2, q, q-B-2, q-B-1); } } }
@@ -90,7 +90,7 @@ window.Bil3D = (() => {
     vec3 n = aN; vN = vec3(uR.x*n.x-uR.y*n.y, uR.y*n.x+uR.x*n.y, n.z); vW = vec3(uR.x*aP.x-uR.y*aP.y, uR.y*aP.x+uR.x*aP.y, aP.z); gl_Position = uM*vec4(p, 1.); }`;
   const FS = `#version 300 es
   precision highp float; in vec3 vP, vN, vW, vQ; flat in float vK; out vec4 ut;
-  uniform vec3 uC, uV; uniform vec4 uH; uniform vec3 uRu, uRb, uD; uniform vec2 uS; uniform float uKind, uSp, uBr, uLj, uE, uStu, uRot;
+  uniform vec3 uC, uV; uniform vec4 uH; uniform vec3 uRu, uRb, uD; uniform vec2 uS; uniform float uKind, uSp, uBr, uLj, uE, uStu, uRot, uSk;
   float sm(float a, float w){ return smoothstep(-w, w, a); }                       // 1 när a > 0
   float band(float a, float b, float x, float w){ return sm(x-a, w)*sm(b-x, w); }
   // Studio: stort takljus, två sidoljus och mjuk horisont
@@ -137,7 +137,7 @@ window.Bil3D = (() => {
         float rf = b0*band(nere+.035, nere+.055, z, w)*band(.48, .74, ax, w); C = mix(C, vec3(.25, .005, .008), rf);
         float df = step(y, -2.0)*step(z, nere-.045)*step(ax, .52); C = mix(C, vec3(.004), df*(.55+.45*smoothstep(.02, .0, abs(fract(ax/.13)-.5)*.13-.045)));
         C = mix(C, vec3(.10, .102, .108), step(y, -2.0)*band(nere-.052, nere-.038, z, w)*sm(.56-ax, w));
-        float pl = step(y, -2.1)*band(nere+.16, nere+.275, z, w)*sm(.26-ax, w); C = mix(C, vec3(.62, .64, .66), pl); matt = max(matt, pl);
+        float pl = uSk*step(y, -2.1)*band(nere+.16, nere+.275, z, w)*sm(.26-ax, w); C = mix(C, vec3(.62, .64, .66), pl); matt = max(matt, pl);
       } else {
         float t = step(.6, vQ.z); gl = max(gl, band(uRu.y, uRu.x, y, w)*step(vQ.y, .5)*step(1.42, z)*sm(.9-ax, w)*step(2.1, y));
         float si = step(.7, ax); gl = max(gl, si*band(1.62, 2.52+.0*z, y+(z-1.4)*.35, w)*band(1.38, 2.05, z, w)); gl = max(gl, si*band(-.55, .65, y, w)*band(1.45, 2.05, z, w)); gl = max(gl, si*band(-2.75, -1.75, y, w)*band(1.5, 2.05, z, w));
@@ -181,7 +181,7 @@ window.Bil3D = (() => {
       cv = document.createElement('canvas'); gl = cv.getContext('webgl2', {alpha:true, antialias:true, premultipliedAlpha:true}); if (!gl) throw Error('WebGL2 saknas');
       for (const k in nat) delete nat[k];
       P = program(VS, FS, ['aP', 'aN', 'aQ']); G = program(VG, FG, ['aP']);
-      for (const n of ['uM', 'uR', 'uSp', 'uC', 'uV', 'uH', 'uRu', 'uRb', 'uD', 'uS', 'uKind', 'uBr', 'uLj', 'uE', 'uStu', 'uRot']) U[n] = gl.getUniformLocation(P, n); for (const n of ['uM', 'uB', 'uA']) Ug[n] = gl.getUniformLocation(G, n);
+      for (const n of ['uM', 'uR', 'uSp', 'uC', 'uV', 'uH', 'uRu', 'uRb', 'uD', 'uS', 'uKind', 'uBr', 'uLj', 'uE', 'uStu', 'uRot', 'uSk']) U[n] = gl.getUniformLocation(P, n); for (const n of ['uM', 'uB', 'uA']) Ug[n] = gl.getUniformLocation(G, n);
       plan = gl.createVertexArray(); gl.bindVertexArray(plan); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       return true;
     } catch(e){ fel = true; Bil3D.fel = String(e.message || e); gl = null; return false; }
@@ -205,7 +205,7 @@ window.Bil3D = (() => {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE);
     const bil = sp => { gl.useProgram(P); gl.bindVertexArray(m.a); gl.uniformMatrix4fv(U.uM, false, M); gl.uniform2f(U.uR, ca, sa); gl.uniform1f(U.uSp, sp); gl.uniform3fv(U.uC, lin(o.farg || '#0b0c0e')); gl.uniform3fv(U.uV, sp ? [0, -ce, -se] : vd);
       gl.uniform4f(U.uH, s.hjul[0], s.hjul[1], s.hjul[2], 0); gl.uniform3fv(U.uRu, s.rutor.slice(0, 3)); gl.uniform3fv(U.uRb, s.rutor.slice(3)); gl.uniform3fv(U.uD, s.dorr); gl.uniform2fv(U.uS, s.sida); gl.uniform1f(U.uKind, s.kind);
-      gl.uniform1f(U.uBr, o.broms || 0); gl.uniform1f(U.uLj, o.ljus ?? 1); gl.uniform1f(U.uE, o.kant || 0); gl.uniform1f(U.uStu, o.studio ?? 1); gl.uniform1f(U.uRot, o.rull || 0); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); };
+      gl.uniform1f(U.uBr, o.broms || 0); gl.uniform1f(U.uLj, o.ljus ?? 1); gl.uniform1f(U.uE, o.kant || 0); gl.uniform1f(U.uStu, o.studio ?? 1); gl.uniform1f(U.uRot, o.rull || 0); gl.uniform1f(U.uSk, o.skylt ?? 1); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); };
     if (o.spegel){ bil(1); gl.clear(gl.DEPTH_BUFFER_BIT); }
     if (o.skugga !== 0){ gl.useProgram(G); gl.bindVertexArray(plan); gl.depthMask(false); gl.uniformMatrix4fv(Ug.uM, false, M); gl.uniform2f(Ug.uB, s.bredd+.28, m.L/2+.22); gl.uniform1f(Ug.uA, o.skugga ?? .6); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.depthMask(true); }
     bil(0); gl.bindVertexArray(null);
