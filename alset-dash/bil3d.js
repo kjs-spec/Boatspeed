@@ -1,4 +1,4 @@
-/* Bil3D: egen ritad 3D-bil för Körvy. Inga externa bibliotek.
+/* Bil3D: egen ritad 3D-bil för Alset Dash. Inga externa bibliotek.
    Karossen är en yta som byggs av tvärsnitt längs bilen. Rutor, lyktor, springor och hjulhus ritas i skuggaren.
    x = höger, y = framåt, z = uppåt, i meter. */
 window.Bil3D = (() => {
