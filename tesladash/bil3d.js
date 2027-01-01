@@ -12,13 +12,13 @@ window.Bil3D = (() => {
       const h = p[i+1][0]-p[i][0], t = (y-p[i][0])/h, a = t*t, b = a*t; return (2*b-3*a+1)*p[i][1]+(b-2*a+t)*h*m[i]+(3*a-2*b)*p[i+1][1]+(b-a)*h*m[i+1]; };
   }
   const MODELL = {
-    Y:{kind:0, fram:2.37, bak:-2.38, hjul:[1.44, -1.45, .375], bredd:.955, hojd:1.64,
-      w:[[-2.38, .86], [-2.1, .93], [-1.45, .965], [0, .945], [1.3, .955], [1.9, .92], [2.2, .85], [2.37, .76]],
-      zb:[[-2.38, .36], [-2, .27], [0, .22], [1.9, .24], [2.37, .28]],
-      zs:[[-2.38, 1.06], [-1.7, 1.06], [-.5, 1.0], [.9, .95], [1.5, .9], [2, .8], [2.37, .66]],
-      zr:[[-2.38, 1.15], [-2.24, 1.175], [-2.05, 1.245], [-1.6, 1.45], [-1.1, 1.585], [-.5, 1.645], [0, 1.625], [.4, 1.51], [.9, 1.21], [1.2, 1.05], [1.6, .97], [2.05, .86], [2.37, .71]],
-      wr:[[-2.38, .74], [-2.05, .68], [-1.5, .6], [-.4, .585], [.4, .62], [1, .74], [1.3, .76], [2, .7], [2.37, .56]],
-      kr:[[-2.38, .03], [-1.5, .05], [0, .055], [1, .06], [2.37, .04]], rutor:[1.1, .3, .22, -1.1, -1.18, -2.1], sida:[1.0, -1.86], dorr:[.98, -.1, -1.12]},
+    Y:{kind:0, fram:2.37, bak:-2.38, hjul:[1.44, -1.45, .385], bredd:.965, hojd:1.69,
+      w:[[-2.38, .85], [-2.1, .93], [-1.45, .982], [-.75, .945], [0, .935], [.8, .942], [1.44, .975], [1.95, .925], [2.2, .86], [2.37, .76]],
+      zb:[[-2.38, .42], [-2, .31], [0, .26], [1.9, .28], [2.37, .34]],
+      zs:[[-2.38, 1.11], [-1.7, 1.12], [-.5, 1.06], [.9, 1.01], [1.5, .97], [2, .88], [2.37, .74]],
+      zr:[[-2.38, 1.20], [-2.26, 1.225], [-2.08, 1.305], [-1.65, 1.505], [-1.15, 1.64], [-.55, 1.695], [-.05, 1.68], [.38, 1.565], [.9, 1.27], [1.2, 1.12], [1.6, 1.05], [2.05, .945], [2.37, .79]],
+      wr:[[-2.38, .76], [-2.05, .71], [-1.5, .645], [-.4, .61], [.4, .635], [1, .75], [1.3, .775], [2, .72], [2.37, .58]],
+      kr:[[-2.38, .03], [-1.5, .05], [0, .055], [1, .06], [2.37, .04]], rutor:[1.1, .3, .22, -1.15, -1.23, -2.14], sida:[1.0, -1.9], dorr:[.98, -.1, -1.12]},
     3:{kind:0, fram:2.35, bak:-2.37, hjul:[1.45, -1.42, .345], bredd:.925, hojd:1.44,
       w:[[-2.37, .82], [-2.1, .89], [-1.42, .93], [0, .915], [1.3, .925], [1.9, .89], [2.2, .82], [2.35, .72]],
       zb:[[-2.37, .32], [-2, .22], [0, .17], [1.9, .19], [2.35, .23]],
@@ -38,7 +38,7 @@ window.Bil3D = (() => {
     // halva tvärsnittet som styrpunkter, mjukat med kvadratisk B-spline
     const snitt = y => { const w = f.w(y), b = f.zb(y), zs = f.zs(y), zr = f.zr(y), wr = Math.min(f.wr(y), w*.985), ze = Math.max(zs+.015, zr-f.kr(y)), zm = b+(zs-b)*.5;
       const P = s.kind ? [[0, b], [w*.9, b], [w, b+.1], [w, zm], [w, zs], [mix(w, wr, .5), mix(zs, ze, .5)], [wr, ze-.06], [wr*.93, ze], [0, zr]]
-        : [[0, b], [w*.84, b], [w*.965, b+.1], [w, zm], [w*.985, zs-.07], [w*.95, zs], [mix(w*.95, wr, .5), mix(zs, ze, .5)], [wr, ze], [wr*.55, zr-.01], [0, zr]];
+        : [[0, b], [w*.84, b], [w*.965, b+.1], [w*.998, zm-.02], [w*.968, zs-.19], [w*.99, zs-.085], [w*.945, zs], [mix(w*.945, wr, .5), mix(zs, ze, .5)], [wr, ze], [wr*.55, zr-.01], [0, zr]];
       return {P, zs, ze, w, b, zr}; };
     const rad = (y, skala, dy, inset) => { const q = snitt(y), P = q.P, n = P.length-1, h = NV/2, ut = [], zc = (q.b+Math.min(q.zr, q.zs+.1))/2, kx = Math.max(0, 1-inset/q.w)*skala, kz = Math.max(0, 1-inset/((q.zr-q.b)/2))*skala;
       for (let k = 0; k < h; k++){ const t = k/(h-1)*n; let i = Math.min(n-1, Math.floor(t)), u = t-i, a, b, c, x, z;
@@ -77,8 +77,10 @@ window.Bil3D = (() => {
       svarv(sx*(s.bredd-.42), sx, y, r, [[0, 0, 1, 0], [0, r+.06, 1, 0], [.41, r+.052, 0, -1]], 3);                 // mörkt hjulhus
     }
     if (!s.kind) for (const sx of [1, -1]){ // backspeglar
-      const n0 = V.length/10, a = 12, b = 20, c = [sx*(s.bredd+.07), .74, f.zs(.74)+.1]; for (let i = 0; i <= a; i++) for (let k = 0; k <= b; k++){ const u = i/a*Math.PI, t = k/b*2*Math.PI, n = [Math.sin(u)*Math.cos(t), Math.cos(u), Math.sin(u)*Math.sin(t)], e = v => Math.sign(v)*Math.abs(v)**.75; punkt([c[0]+.115*e(n[0]), c[1]+(n[1] > 0 ? .1 : .045)*n[1], c[2]+.068*e(n[2])], n, [0, 0, 0], n[1] < -.9 ? 3 : 1); if (i && k){ const q = n0+i*(b+1)+k; I.push(q, q-1, q-b-2, q, q-b-2, q-b-1); } } }
+      const n0 = V.length/10, a = 12, b = 20, c = [sx*(s.bredd+.07), .74, f.zs(.74)+.1]; for (let i = 0; i <= a; i++) for (let k = 0; k <= b; k++){ const u = i/a*Math.PI, t = k/b*2*Math.PI, n = [Math.sin(u)*Math.cos(t), Math.cos(u), Math.sin(u)*Math.sin(t)], e = v => v; punkt([c[0]+.115*e(n[0]), c[1]+(n[1] > 0 ? .1 : .045)*n[1], c[2]+.068*e(n[2])], n, [0, 0, 0], 1); if (i && k){ const q = n0+i*(b+1)+k; I.push(q, q-1, q-b-2, q, q-b-2, q-b-1); } } }
     else for (const sx of [1, -1]){ const n0 = V.length/10, c = [sx*(s.bredd+.13), 2.72, 1.75]; for (let i = 0; i <= 10; i++) for (let k = 0; k <= 16; k++){ const u = i/10*Math.PI, t = k/16*2*Math.PI, n = [Math.sin(u)*Math.cos(t), Math.cos(u), Math.sin(u)*Math.sin(t)]; punkt([c[0]+.1*n[0], c[1]+.06*n[1], c[2]+.2*n[2]], n, [0, 0, 0], 3); if (i && k){ const q = n0+i*17+k; I.push(q, q-1, q-18, q, q-18, q-17); } } }
+    if (!s.kind){ const zt = s.zr[0][1]+.002, n0 = V.length/10, A = 44, B = 16; for (let i = 0; i <= A; i++) for (let k = 0; k <= B; k++){ const u = i/A*2-1, t = k/B*2*Math.PI, x = u*.70, av = Math.sqrt(Math.max(0, 1-Math.pow(Math.abs(u), 7))), cy = s.bak+.125+.13*u*u, cz = zt-.045*u*u;
+      punkt([x, cy+.115*av*Math.cos(t), cz+(.5*.03*av)*Math.sin(t)+.035*-Math.cos(t)*.5], [u*.15, Math.cos(t)*.35, Math.sin(t)], [0, 0, 0], 6); if (i && k){ const q = n0+i*(B+1)+k; I.push(q, q-1, q-B-2, q, q-B-2, q-B-1); } } }
     return {v:new Float32Array(V), i:new Uint32Array(I), s, L};
   }
 
@@ -93,7 +95,7 @@ window.Bil3D = (() => {
   float band(float a, float b, float x, float w){ return sm(x-a, w)*sm(b-x, w); }
   // Studio: stort takljus, två sidoljus och mjuk horisont
   vec3 env(vec3 r){
-    float up = r.z; vec3 c = mix(vec3(.018, .019, .022), vec3(.10, .11, .13), smoothstep(-.12, .12, up)); c = mix(c, vec3(.2, .22, .26), smoothstep(.1, .9, up)*.7);
+    float up = r.z; vec3 c = mix(vec3(.018, .019, .022), vec3(.075, .082, .098), smoothstep(-.12, .12, up)); c = mix(c, vec3(.11, .12, .145), smoothstep(.1, .9, up)*.8);
     if (up > .02){ vec2 p = r.xy/up; float a = sm(.17-abs(abs(p.x)-.42), .07)*sm(2.6-abs(p.y), .5)*(.65+.35*smoothstep(2.4, -1., abs(p.y))); c += vec3(2.9, 3., 3.15)*a; float b = sm(.3-abs(abs(p.x)-1.9), .1)*sm(3.6-abs(p.y), .5); c += vec3(1.5, 1.58, 1.7)*b; c += vec3(.5, .53, .58)*smoothstep(.5, 1.5, p.y)*smoothstep(3.2, 1.6, p.y); }
     float s = r.z/max(.001, length(r.xy)); c += vec3(.55, .6, .7)*band(.1, .3, s, .05)*(.45+.55*abs(r.x)/max(.001, length(r.xy)));
     c += vec3(.5, .53, .58)*smoothstep(-.34, -.10, up)*smoothstep(.03, -.03, up)*(.35+.65*abs(r.x)/max(.001, length(r.xy)));           // ljust golv mot horisonten
@@ -101,13 +103,13 @@ window.Bil3D = (() => {
     return c*uStu; }
   void main(){
     float w = max(.0016, length(fwidth(vP))*.55), ax = abs(vP.x), y = vP.y, z = vP.z; vec3 N = normalize(vN); if (!gl_FrontFacing && vK < .5) N = -N; if (dot(N, uV) < 0.) N = normalize(N-1.02*dot(N, uV)*uV);
-    vec3 C = uC; float trim = 0., gl = 0., matt = 0., em = 0., tak = 1.; vec3 ec = vec3(0.);
+    vec3 C = uC; float glod = 0., trim = 0., gl = 0., matt = 0., em = 0., tak = 1.; vec3 ec = vec3(0.);
     if (vK < .5){
       vec2 h1 = vec2(y-uH.x, z-uH.z), h2 = vec2(y-uH.y, z-uH.z); float hd = min(length(h1), length(h2)), ra = uH.z+.045;
       if (ax > .5 && hd < ra) discard;
       float side = sm(abs(normalize(vN).z) < .97 ? 1. : 0., .1);
       if (ax > .5) trim = sm(ra+.045-hd, w);                  // skärmkant
-      float nere = mix(.335, .42, smoothstep(1.5, 2.2, abs(y)))*(uH.z/.365); if (uKind > .5) nere = .5;
+      float nere = mix(.335, .42, smoothstep(1.5, 2.2, abs(y)))*(uH.z < .355 ? .945 : 1.17); if (uKind > .5) nere = .5;
       trim = max(trim, sm(nere-z, w)); matt = max(matt, trim); C = mix(C, vec3(.016, .0165, .018), trim);                                                                     // tröskel och stötfångare
       if (uKind < .5){
         float ov = step(vQ.y, .03);                                                                        // ovanför takkanten
@@ -122,17 +124,19 @@ window.Bil3D = (() => {
         float sp = 0., sida = step(.45, ax)*step(vQ.x, botten)*step(nere+.02, z), lb = .0035+w*.7;
         sp = max(sp, sida*(1.-smoothstep(0., lb, abs(y-uD.x-.10*(z-.7))))); sp = max(sp, sida*(1.-smoothstep(0., lb, abs(y-uD.y)))); sp = max(sp, sida*(1.-smoothstep(0., lb, abs(y-uD.z-.30*smoothstep(.55, 1.05, z)+.30))));
         float hk = step(1.12, y)*step(y, 2.1); sp = max(sp, hk*step(vQ.y, .2)*(1.-smoothstep(0., lb, abs(ax-(.80-.09*(y-1.1)*(y-1.1)))))*step(.6, z));
-        float bb = step(y, -2.02); sp = max(sp, bb*step(.58, z)*step(z, 1.02)*(1.-smoothstep(0., lb, abs(ax-.64)))); sp = max(sp, bb*step(ax, .64)*(1.-smoothstep(0., lb, abs(z-.58))));
+        float bb = step(y, -2.02); sp = max(sp, bb*step(nere+.10, z)*step(z, 1.08)*(1.-smoothstep(0., lb, abs(ax-.64)))); sp = max(sp, bb*step(ax, .64)*(1.-smoothstep(0., lb, abs(z-nere-.10))));
         C *= 1.-.93*sp; tak = 1.-.8*sp;
         // handtag
         float ht = max(band(uD.y+.12, uD.y+.30, y, w), band(uD.z+.16, uD.z+.34, y, w))*band(-.115, -.088, vQ.x, w)*step(.5, ax); C = mix(C, C*.25+.004, ht);
         // strålkastare: smal kniv
-        float fz = .655*(uH.z/.365)+.055*(ax-.45), fr = step(1.7, y)*band(fz, fz+.032+.03*(ax-.45), z, w)*band(.46, .84, ax, w); float fh = step(1.7, y)*band(fz-.018, fz+.062, z, w)*band(.43, .87, ax, w); C = mix(C, vec3(.008), fh*.95); em = max(em, fr); ec = mix(ec, vec3(1., .98, .94)*(.35+1.5*uLj), fr);
+        float fz = (uH.z < .355 ? .62 : .735)+.055*(ax-.45), fr = step(1.7, y)*band(fz, fz+.032+.03*(ax-.45), z, w)*band(.46, .84, ax, w); float fh = step(1.7, y)*band(fz-.018, fz+.062, z, w)*band(.43, .87, ax, w); C = mix(C, vec3(.008), fh*.95); em = max(em, fr); ec = mix(ec, vec3(1., .98, .94)*(.35+1.5*uLj), fr);
         float gr = step(2.0, y)*band(.34, .43, z, w)*sm(.62-ax, w); C = mix(C, vec3(.004), gr); matt = max(matt, gr);
         // bakljus: dubbla smala blad som viker runt hörnet
-        float bz = .925*(uH.z/.365)+(uH.z < .355 ? .03 : 0.), b0 = step(y, -1.93); float hus2 = b0*band(bz-.022, bz+.075, z, w)*sm(ax-.40, w); C = mix(C, vec3(.01, .003, .003), hus2);
-        float bl = b0*max(band(bz+.036, bz+.058, z, w)*sm(ax-.43, w), band(bz-.004, bz+.014, z, w)*sm(ax-.56, w)); em = max(em, bl); ec = mix(ec, vec3(1., .06, .05)*(.75+1.6*uBr), bl);
+        float bz = uH.z < .355 ? .905 : 1.005, b0 = step(y, -1.93); float hus2 = b0*band(bz-.036, bz+.082, z, w)*sm(ax-.385, w); glod = b0*exp(-abs(z-bz-.02)*11.)*smoothstep(.15, .75, ax); C = mix(C, vec3(.01, .003, .003), hus2);
+        float bl = b0*max(band(bz+.030, bz+.066, z, w)*sm(ax-.42, w), band(bz-.018, bz+.010, z, w)*sm(ax-.60, w)); em = max(em, bl); ec = mix(ec, vec3(1., .055, .045)*(1.05+2.2*uBr), bl);
         float rf = b0*band(nere+.035, nere+.055, z, w)*band(.48, .74, ax, w); C = mix(C, vec3(.25, .005, .008), rf);
+        float df = step(y, -2.0)*step(z, nere-.045)*step(ax, .52); C = mix(C, vec3(.004), df*(.55+.45*smoothstep(.02, .0, abs(fract(ax/.13)-.5)*.13-.045)));
+        C = mix(C, vec3(.10, .102, .108), step(y, -2.0)*band(nere-.052, nere-.038, z, w)*sm(.56-ax, w));
         float pl = step(y, -2.1)*band(nere+.16, nere+.275, z, w)*sm(.26-ax, w); C = mix(C, vec3(.62, .64, .66), pl); matt = max(matt, pl);
       } else {
         float t = step(.6, vQ.z); gl = max(gl, band(uRu.y, uRu.x, y, w)*step(vQ.y, .5)*step(1.42, z)*sm(.9-ax, w)*step(2.1, y));
@@ -149,16 +153,18 @@ window.Bil3D = (() => {
     } else if (vK < 1.5) { }
     else if (vK < 2.5){ C = vec3(.011); matt = 1.; }
     else if (vK < 3.5){ C = vec3(.0025); matt = 1.; tak = .25; }
+    else if (vK > 5.5){ C = vec3(.003); }
     else { // fälg med fem breda ekrar och mörka öppningar
       float q = vQ.z/uH.z, a = atan(vQ.y, vQ.x)+uRot+q*.55, k = abs(fract(a/6.28318*5.)-.5)*2., oppen = smoothstep(.56, .62, k+(.55-q)*.25)*smoothstep(.2, .26, q)*smoothstep(.70, .66, q);
       C = mix(vec3(.05, .052, .056), vec3(.003), oppen); float kl = smoothstep(.10, .0, abs(k-.52+(.55-q)*.25))*smoothstep(.24, .3, q)*smoothstep(.70, .62, q); C += kl*.09*(1.-oppen); matt = .55+.45*oppen; tak = 1.-.9*oppen;
     }
     vec3 R = reflect(-uV, N); float nv = max(dot(N, uV), 0.), fr = pow(1.-nv, 5.);
     float dif = .40+.52*max(dot(N, normalize(vec3(-.25, -.2, 1.))), 0.)+.22*max(N.z, 0.), ao = mix(.35, 1., smoothstep(.1, .75, z));
-    vec3 lack = C*dif*ao+env(R)*(.062+.94*fr)*tak*mix(.55, 1., ao);
+    vec3 lack = C*dif*ao+env(R)*(.075+.925*fr)*tak*mix(.55, 1., ao);
     vec3 glas = vec3(.006, .007, .009)+env(R)*(.07+.9*fr)*.95;
     vec3 mat = C*(dif*1.1)*ao+vec3(.018)*pow(max(dot(R, normalize(vec3(-.2, .1, 1.))), 0.), 6.)*tak+env(R)*fr*.10*tak;
     vec3 c = mix(mix(lack, mat, clamp(matt, 0., 1.)), glas, clamp(gl, 0., 1.)); c = mix(c, ec, em);
+    c += vec3(1., .05, .035)*glod*(.035+.16*uBr)*(1.-em);
     if (vK < 1.5) c += vec3(.5, .56, .66)*uE*pow(1.-nv, 2.8)*.3*(1.-em)*(1.-.7*trim);                                                  // kantljus mot mörk bakgrund
     c = c*(1.+c*.12)/(1.+c*.55); c = pow(clamp(c, 0., 1.), vec3(1./2.2));
     float al = 1.; if (uSp > .5) al = .30*pow(clamp(1.-z/1.15, 0., 1.), 1.6); ut = vec4(c*al, al); }`;
@@ -190,7 +196,7 @@ window.Bil3D = (() => {
   /* Ritar bilen i en kvadrat på en vanlig 2D-canvas. vinkel: 0 = bakifrån. hojd: kamerans vinkel över marken i grader.
      En bil på L meter fyller kvadraten vid skala 1. */
   function rita(mal, o){
-    if (!starta()) return false; const px = Math.max(2, Math.round(o.px)); if (cv.width !== px || cv.height !== px) cv.width = cv.height = px;
+    if (!starta()) return false; const px = Math.max(2, Math.round(o.px*(o.skarp || 1))); if (cv.width !== px || cv.height !== px) cv.width = cv.height = px;
     const m = natet(o.modell in MODELL ? o.modell : 'Y'), s = m.s, rad = Math.PI/180, e = o.hojd*rad, a = (o.vinkel || 0)*rad, fov = (o.fov || 22)*rad, f = 1/Math.tan(fov/2), D = m.L*.60*f/(o.skala || 1), zc = o.mitt ?? s.hojd*.42;
     const n = .5, F = D+30, Pm = [f, 0, 0, 0, 0, f, 0, 0, 0, 0, (F+n)/(n-F), -1, 0, 0, 2*F*n/(n-F), 0], se = Math.sin(e), ce = Math.cos(e);
     // kamera bakom bilen: höger = x, upp på skärmen = framåt och uppåt
@@ -203,7 +209,7 @@ window.Bil3D = (() => {
     if (o.spegel){ bil(1); gl.clear(gl.DEPTH_BUFFER_BIT); }
     if (o.skugga !== 0){ gl.useProgram(G); gl.bindVertexArray(plan); gl.depthMask(false); gl.uniformMatrix4fv(Ug.uM, false, M); gl.uniform2f(Ug.uB, s.bredd+.28, m.L/2+.22); gl.uniform1f(Ug.uA, o.skugga ?? .6); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.depthMask(true); }
     bil(0); gl.bindVertexArray(null);
-    const c = mal.getContext('2d'); if (o.rensa !== false) c.clearRect(0, 0, mal.width, mal.height); c.globalAlpha = o.alfa ?? 1; const w = o.w || mal.width; c.drawImage(cv, 0, 0, px, px, o.x || 0, o.y || 0, w, w); c.globalAlpha = 1; return true;
+    const c = mal.getContext('2d'); if (o.rensa !== false) c.clearRect(0, 0, mal.width, mal.height); c.globalAlpha = o.alfa ?? 1; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; const w = o.w || mal.width; c.drawImage(cv, 0, 0, px, px, o.x || 0, o.y || 0, w, w); c.globalAlpha = 1; return true;
   }
   return {rita, starta, MODELL, fel:null};
 })();
