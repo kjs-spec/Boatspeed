@@ -1,6 +1,6 @@
 // Sparar appen på telefonen så att den startar utan internet
-const CACHE = 'korvy-app-v6';
-const LOCAL = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'korvy-app-v7';
+const LOCAL = ['./', 'bil3d.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const CDN = [
   'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css',
   'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js'

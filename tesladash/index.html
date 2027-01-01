@@ -65,6 +65,15 @@ body{background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Inter,Ro
 .farger button.sel{box-shadow:0 0 0 3px var(--blue)}
 #bilval[hidden]{display:none}
 #car.pil .pil,#car.bak .bak,#car.topp .topp{display:block}
+#intro~.view #car{visibility:hidden}
+#c3{display:none}#car.c3{filter:none!important}#car.c3 #c3{display:block;width:100%;height:100%}
+#prov canvas{width:300px;height:300px;margin:-86px 0}#prov.tre{height:150px;overflow:hidden}
+/* Startanimation */
+#intro{position:fixed;inset:0;z-index:50;overflow:hidden;animation:introbort .5s 9s forwards}
+@keyframes introbort{to{opacity:0;visibility:hidden}}
+#intro i{position:absolute;inset:0;background:radial-gradient(ellipse 75% 42% at 50% 52%,#3b4048 0,#17191d 55%,#0a0b0d 100%)}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%}
+#intro b{position:absolute;left:0;right:0;bottom:17%;text-align:center;color:#f2f3f4;font-size:30px;font-weight:500;letter-spacing:.02em;opacity:0}
 #car.bak,#car.topp{width:84px;height:92px;margin:-46px 0 0 -42px;filter:drop-shadow(0 6px 7px #0007)}
 #car.topp{width:44px;height:84px;margin:-42px 0 0 -22px}
 .dark #car.bak,.dark #car.topp{filter:drop-shadow(0 0 5px #cfd8e680)}
@@ -176,9 +185,10 @@ button[hidden]{display:none!important}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
      <linearGradient id="lack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--l1)"/><stop offset=".5" style="stop-color:var(--l2)"/><stop offset="1" style="stop-color:var(--l3)"/></linearGradient>
      <linearGradient id="glas" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d6b7a"/><stop offset=".45" stop-color="#1c2229"/><stop offset="1" stop-color="#0d1014"/></linearGradient><linearGradient id="tak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dde1"/><stop offset="1" stop-color="#fdfdfe"/></linearGradient><linearGradient id="vagg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfd4d9"/></linearGradient></defs></svg>
+<div id="intro" aria-hidden="true"><i></i><canvas></canvas><b>Tesladash</b></div>
 <div class="view" id="view">
  <div id="mapbox"><div id="map"></div><div class="fade"></div>
-  <div id="car" aria-hidden="true">
+  <div id="car" aria-hidden="true"><canvas id="c3"></canvas>
    <svg class="pil" viewBox="-29 -29 58 58"><circle r="27" fill="var(--blue)" opacity=".18"/><path d="M0-18L13 14L0 7L-13 14Z" fill="var(--blue)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>
    <svg class="bak" viewBox="0 0 100 110"><g class="mY">
     <rect x="10" y="80" width="17" height="24" rx="5" fill="#050505"/><rect x="73" y="80" width="17" height="24" rx="5" fill="#050505"/>
@@ -261,6 +271,7 @@ button[hidden]{display:none!important}
  </div>
  <div class="rad"><span>Karta</span><div class="val" data-k="karta"><button data-v="karta">Karta</button><button data-v="sat">Satellit</button></div></div>
  <div class="rad"><span>Utseende</span><div class="val" data-k="theme"><button data-v="auto">Auto</button><button data-v="light">Ljust</button><button data-v="dark">Mörkt</button></div></div>
+ <label class="rad"><span>Startanimation<small>Bilen snurrar ett varv när appen öppnas</small></span><input type="checkbox" id="introPa"></label>
  <label class="rad"><span>Navigation<small>Sök adress och få vägvisning med pilar</small></span><input type="checkbox" id="navPa"></label>
  <label class="rad"><span>Röst<small>Läser upp svängarna på svenska</small></span><input type="checkbox" id="rost"></label>
  <div class="rad fargrad" id="husmatt"><span>Husbilens mått<small>fyll i dina egna och räkna med takluckor och antenn</small></span><div class="matt"><label>Höjd, meter<input id="mh" type="number" inputmode="decimal" min="1.5" max="4.5" step="0.05"></label><label>Bredd, meter<input id="mb" type="number" inputmode="decimal" min="1.5" max="2.6" step="0.05"></label><label>Längd, meter<input id="ml" type="number" inputmode="decimal" min="4" max="12" step="0.1"></label><label>Totalvikt, ton<input id="mv" type="number" inputmode="decimal" min="2" max="12" step="0.1"></label></div></div>
@@ -280,6 +291,7 @@ button[hidden]{display:none!important}
  <button class="klar" id="sokst">Stäng</button>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="bil3d.js"></script>
 <script>
 const $ = id => document.getElementById(id), R = Math.PI/180;
 const store = {get(k, d){ try { return JSON.parse(localStorage.getItem('korvy.'+k)) ?? d; } catch(e){ return d; } }, set(k, v){ try { localStorage.setItem('korvy.'+k, JSON.stringify(v)); } catch(e){} }};
@@ -445,6 +457,7 @@ function onPos(p){
   if (v > 5){ if (Number.isFinite(c.heading)) head = c.heading; else if (m > 12) head = bearing(a, now); } // står bilen still behålls riktningen
   if (good < 2) good++;
   else if (v > 0 && dt < 10){ trip.d += d; trip.s += dt; }
+  if (v !== null && kmh !== null && dt > 0 && dt < 6) broms = v === 0 || (v-kmh)/dt < -4 ? 1 : 0; // bromsljusen tänds när farten sjunker tydligt
   trip.t = Date.now(); last = now; kmh = v;
   say(demo ? 'Demo, påhittad körning' : roadFail && limit === null ? 'Hastighetsgränser kan inte hämtas just nu' : 'GPS ±' + Math.round(c.accuracy) + ' m', !!demo);
   roads(now, head, v || 0, c.accuracy); kolla(now, head, v || 0); const pv = navSteg(now, v || 0, c.accuracy); drive(pv || now); if (ater && navPa && good > 1 && !demo) ateruppta(); stats(); show();
@@ -521,8 +534,20 @@ async function theme(){
   } catch(e){ stilNu = ''; if (!last) say('Kartan kunde inte laddas', true); }
 }
 function pad(){ const b = $('mapbox').getBoundingClientRect(), wide = innerWidth > innerHeight; return {left:wide ? b.width*.24 : 0, right:0, bottom:wide || north ? 0 : b.height*.02, top:b.height*(north ? 0 : wide ? (innerHeight < 500 ? .2 : .38) : .1)}; }
+/* Bilen i 3D. Saknar telefonen stöd visas den ritade bilen i stället. */
+const LACK = {Svart:'#0b0c0e', Grå:'#4a4f57', Silver:'#a3a8ae', Vit:'#eceef0', Blå:'#173f8a', Röd:'#a8161f'};
+const har3D = () => !!window.Bil3D && Bil3D.starta();
+let broms = 0, bilNyckel = '';
+const bilmatt = () => modell === 'H' ? (north ? 150 : 205) : north ? 122 : 196; // rutans sida i punkter
+const bilval = () => ({modell, farg:modell === 'H' ? '#eceef0' : LACK[farg] || LACK.Svart, hojd:north ? 88 : 40, kant:isDark ? .45 : 0, skugga:.55, broms, ljus:1});
+function ritaBil(){
+  const S = bilmatt(), px = Math.round(S*Math.min(3, devicePixelRatio || 1)), k = [modell, farg, north, isDark, broms, px].join(); if (k === bilNyckel) return true;
+  const c = $('c3'); if (c.width !== px) c.width = c.height = px; if (!Bil3D.rita(c, {...bilval(), px})) return false;
+  Object.assign($('car').style, {width:S + 'px', height:S + 'px', margin:-S/2 + 'px 0 0 ' + -S/2 + 'px'}); bilNyckel = k; return true;
+}
 function place(){
-  $('car').className = symbol === 'pil' ? 'pil' : north ? 'topp' : 'bak'; // bilen står alltid på samma ställe, kartan rör sig under den
+  if (symbol !== 'pil' && har3D() && ritaBil()) $('car').className = 'c3';
+  else { $('car').className = symbol === 'pil' ? 'pil' : north ? 'topp' : 'bak'; Object.assign($('car').style, {width:'', height:'', margin:''}); bilNyckel = ''; } // bilen står alltid på samma ställe, kartan rör sig under den
   const b = $('mapbox').getBoundingClientRect(), q = pad(), c = $('car').style;
   c.left = (q.left+b.width)/2 + 'px'; c.top = (q.top+b.height-q.bottom)/2 + 'px'; c.display = last ? 'block' : 'none';
   c.transform = `rotate(${north && head !== null ? head : 0}deg)`;
@@ -739,7 +764,33 @@ function malaBil(){
   const c = FARGER[farg] || FARGER.Svart, st = document.documentElement.style;
   ['--l1', '--l2', '--l3', '--kant'].forEach((v, i) => st.setProperty(v, c[i])); document.body.dataset.m = modell;
 }
-$('prov').append(document.querySelector('#car .bak').cloneNode(true));
+if (har3D()){ const c = document.createElement('canvas'); c.width = c.height = Math.round(300*Math.min(2, devicePixelRatio || 1)); $('prov').append(c); $('prov').classList.add('tre'); }
+else $('prov').append(document.querySelector('#car .bak').cloneNode(true));
+function visaProv(t){ // bilen snurrar långsamt medan inställningarna är öppna
+  const c = $('prov').querySelector('canvas'); if (!c || !$('dlg').open) return; requestAnimationFrame(visaProv); if ($('bilval').hidden) return;
+  Bil3D.rita(c, {...bilval(), px:c.width, hojd:14, vinkel:-35+t/40, skala:modell === 'H' ? .92 : 1, spegel:0, broms:0});
+}
+/* Startanimation: lyktorna tänds, bilen snurrar och landar på sin plats på kartan */
+let introPa = store.get('intro', true);
+function intro(){
+  const I = $('intro'), slut = () => I.remove(); if (!I) return;
+  if (!introPa || ater || matchMedia('(prefers-reduced-motion:reduce)').matches || !har3D()) return slut();
+  const c = I.querySelector('canvas'), bg = I.querySelector('i'), namn = I.querySelector('b'), T = 4300, d = Math.min(2, devicePixelRatio || 1); let t0 = null, hopp = 0, fin = 1, forr = 0;
+  const mj = (a, b, x) => { x = Math.max(0, Math.min(1, (x-a)/(b-a))); return x*x*(3-2*x); }, mix = (a, b, x) => a+(b-a)*x;
+  I.onpointerdown = () => { if (!hopp) hopp = 1; };
+  const ram = t => {
+    if (!I.isConnected) return; if (t0 === null) t0 = t; let p = (t-t0)/T; if (hopp === 1 && p < .8){ t0 = t-.8*T; p = .8; hopp = 2; }
+    if (forr && t-forr > 45) fin = Math.max(.65, fin-.1); forr = t;                                           // långsam telefon: lägre upplösning
+    if (p >= 1){ place(); return slut(); }
+    const W = innerWidth, H = innerHeight; if (c.width !== Math.round(W*d) || c.height !== Math.round(H*d)){ c.width = Math.round(W*d); c.height = Math.round(H*d); }
+    const sx = Math.min(1, p/.84), snurr = .55*mj(0, 1, sx)+.45*(1-Math.pow(1-sx, 2.4)), fly = mj(.78, .97, p), ner = mj(.5, .82, p), stor = Math.min(W*1.12, H*.98), S = bilmatt();
+    const b = $('mapbox').getBoundingClientRect(), q = pad(), mx = b.left+(q.left+b.width)/2, my = b.top+(q.top+b.height-q.bottom)/2, s = mix(stor, S, fly), x = mix(W/2, mx, fly), y = mix(H*.47, my, fly), o = bilval();
+    Bil3D.rita(c, {...o, px:Math.round(Math.min(1150, s*d)*fin), x:(x-s/2)*d, y:(y-s/2)*d, w:s*d, hojd:mix(mix(7, 15, mj(0, .5, p)), o.hojd, ner), vinkel:-(360+145)*(1-snurr), skala:mix(.93, 1, ner), mitt:undefined,
+      studio:mix(.04, mix(1.3, 1, fly), mj(.05, .32, p)), ljus:mj(.03, .10, p)*(.35+.65*mj(.14, .2, p)), broms:mj(.08, .16, p)*(1-mj(.7, .9, p)), kant:mix(.3, o.kant, fly), spegel:fly < .02 ? 1 : 0, skugga:.55, alfa:last ? 1 : 1-mj(.9, 1, p)});
+    bg.style.opacity = 1-mj(.8, .96, p); namn.style.opacity = mj(.22, .36, p)*(1-mj(.7, .8, p)); requestAnimationFrame(ram);
+  };
+  requestAnimationFrame(ram);
+}
 for (const [n, c] of Object.entries(FARGER)){
   const b = document.createElement('button'); b.style.background = c[1]; b.dataset.f = n; b.setAttribute('aria-label', n);
   b.onclick = () => { farg = n; store.set('farg', n); malaBil(); visaVal(); }; $('farger').append(b);
@@ -749,7 +800,7 @@ function visaVal(){
   $('bilval').hidden = symbol === 'pil'; $('fargnamn').textContent = farg; $('fargrad').hidden = modell === 'H'; $('husmatt').hidden = modell !== 'H' || !navPa; $('mh').value = matt.h; $('mb').value = matt.b; $('ml').value = matt.l; $('mv').value = matt.v; $('navPa').checked = navPa; $('rost').checked = rost; $('rost').disabled = !navPa;
   for (const b of $('farger').children){ b.classList.toggle('sel', b.dataset.f === farg); b.setAttribute('aria-pressed', b.dataset.f === farg); }
   for (const v of document.querySelectorAll('.val')) for (const b of v.children){ const on = b.dataset.v === {symbol, modell, karta, theme:want}[v.dataset.k]; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); }
-  $('kamPa').checked = kamPa; $('kamLjud').checked = kamLjud; $('kamLjud').disabled = !kamPa;
+  $('introPa').checked = introPa; $('kamPa').checked = kamPa; $('kamLjud').checked = kamLjud; $('kamLjud').disabled = !kamPa;
 }
 document.querySelectorAll('.val button').forEach(b => b.onclick = () => {
   const k = b.parentNode.dataset.k; if (k === 'symbol') symbol = b.dataset.v; else if (k === 'modell') modell = b.dataset.v; else if (k === 'karta') karta = b.dataset.v; else want = b.dataset.v;
@@ -757,7 +808,8 @@ document.querySelectorAll('.val button').forEach(b => b.onclick = () => {
 });
 $('kamPa').onchange = e => { kamPa = e.target.checked; store.set('kamera', kamPa); if (!kamPa) $('cam').hidden = true; kamMarks(); visaVal(); };
 $('kamLjud').onchange = e => { kamLjud = e.target.checked; store.set('ljud', kamLjud); vackLjud(); ljud(); };
-$('set').onclick = () => { visaVal(); $('dlg').showModal(); };
+$('set').onclick = () => { visaVal(); $('dlg').showModal(); requestAnimationFrame(visaProv); };
+$('introPa').onchange = e => { introPa = e.target.checked; store.set('intro', introPa); };
 $('klar').onclick = () => $('dlg').close();
 $('dlg').onclick = e => { if (e.target === $('dlg')) $('dlg').close(); };
 const dirText = () => $('dir').textContent = north ? 'Norr uppåt' : 'Färdriktning';
@@ -777,7 +829,7 @@ $('install').onclick = () => { $('install').hidden = true; if (inst) inst.prompt
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 const hojd = () => { const n = document.querySelector('.num'); n.style.removeProperty('--h'); if (shown < 99.5) n.style.setProperty('--h', n.offsetHeight + 'px'); }; // samma höjd med två och tre siffror
 addEventListener('resize', hojd); hojd();
-visaNav(); dirText(); stats(); theme(); start(); awake();
+visaNav(); dirText(); stats(); theme(); start(); awake(); intro();
 </script>
 </body>
 </html>
