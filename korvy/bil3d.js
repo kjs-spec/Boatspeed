@@ -1,4 +1,4 @@
-/* Bil3D: egen ritad 3D-bil för Tesladash. Inga externa bibliotek.
+/* Bil3D: egen ritad 3D-bil för Körvy. Inga externa bibliotek.
    Karossen är en yta som byggs av tvärsnitt längs bilen. Rutor, lyktor, springor och hjulhus ritas i skuggaren.
    x = höger, y = framåt, z = uppåt, i meter. */
 window.Bil3D = (() => {
@@ -12,14 +12,14 @@ window.Bil3D = (() => {
       const h = p[i+1][0]-p[i][0], t = (y-p[i][0])/h, a = t*t, b = a*t; return (2*b-3*a+1)*p[i][1]+(b-2*a+t)*h*m[i]+(3*a-2*b)*p[i+1][1]+(b-a)*h*m[i+1]; };
   }
   const MODELL = {
-    Y:{kind:0, fram:2.37, bak:-2.38, hjul:[1.44, -1.45, .385], bredd:.965, hojd:1.69,
+    suv:{kind:0, fram:2.37, bak:-2.38, hjul:[1.44, -1.45, .385], bredd:.965, hojd:1.69,
       w:[[-2.38, .85], [-2.1, .93], [-1.45, .982], [-.75, .945], [0, .935], [.8, .942], [1.44, .975], [1.95, .925], [2.2, .86], [2.37, .76]],
       zb:[[-2.38, .42], [-2, .31], [0, .26], [1.9, .28], [2.37, .34]],
       zs:[[-2.38, 1.11], [-1.7, 1.12], [-.5, 1.06], [.9, 1.01], [1.5, .97], [2, .88], [2.37, .74]],
       zr:[[-2.38, 1.20], [-2.26, 1.225], [-2.08, 1.305], [-1.65, 1.505], [-1.15, 1.64], [-.55, 1.695], [-.05, 1.68], [.38, 1.565], [.9, 1.27], [1.2, 1.12], [1.6, 1.05], [2.05, .945], [2.37, .79]],
       wr:[[-2.38, .76], [-2.05, .71], [-1.5, .645], [-.4, .61], [.4, .635], [1, .75], [1.3, .775], [2, .72], [2.37, .58]],
       kr:[[-2.38, .03], [-1.5, .05], [0, .055], [1, .06], [2.37, .04]], rutor:[1.1, .3, .22, -1.15, -1.23, -2.14], sida:[1.0, -1.9], dorr:[.98, -.1, -1.12]},
-    3:{kind:0, fram:2.35, bak:-2.37, hjul:[1.45, -1.42, .345], bredd:.925, hojd:1.44,
+    sedan:{kind:0, fram:2.35, bak:-2.37, hjul:[1.45, -1.42, .345], bredd:.925, hojd:1.44,
       w:[[-2.37, .82], [-2.1, .89], [-1.42, .93], [0, .915], [1.3, .925], [1.9, .89], [2.2, .82], [2.35, .72]],
       zb:[[-2.37, .32], [-2, .22], [0, .17], [1.9, .19], [2.35, .23]],
       zs:[[-2.37, .96], [-1.7, .96], [-.5, .9], [.9, .85], [1.5, .8], [2, .7], [2.35, .57]],
@@ -197,7 +197,7 @@ window.Bil3D = (() => {
      En bil på L meter fyller kvadraten vid skala 1. */
   function rita(mal, o){
     if (!starta()) return false; const px = Math.max(2, Math.round(o.px*(o.skarp || 1))); if (cv.width !== px || cv.height !== px) cv.width = cv.height = px;
-    const m = natet(o.modell in MODELL ? o.modell : 'Y'), s = m.s, rad = Math.PI/180, e = o.hojd*rad, a = (o.vinkel || 0)*rad, fov = (o.fov || 22)*rad, f = 1/Math.tan(fov/2), D = m.L*.60*f/(o.skala || 1), zc = o.mitt ?? s.hojd*.42;
+    const m = natet(o.modell in MODELL ? o.modell : 'suv'), s = m.s, rad = Math.PI/180, e = o.hojd*rad, a = (o.vinkel || 0)*rad, fov = (o.fov || 22)*rad, f = 1/Math.tan(fov/2), D = m.L*.60*f/(o.skala || 1), zc = o.mitt ?? s.hojd*.42;
     const n = .5, F = D+30, Pm = [f, 0, 0, 0, 0, f, 0, 0, 0, 0, (F+n)/(n-F), -1, 0, 0, 2*F*n/(n-F), 0], se = Math.sin(e), ce = Math.cos(e);
     // kamera bakom bilen: höger = x, upp på skärmen = framåt och uppåt
     const Vm = [1, 0, 0, 0, 0, se, -ce, 0, 0, ce, se, 0, 0, -ce*zc, -se*zc-D, 1], ca = Math.cos(a), sa = Math.sin(a), Rm = [ca, sa, 0, 0, -sa, ca, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], M = mul(mul(Pm, Vm), Rm), vd = [0, -ce, se];
