@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
 :root{--bg:#f3f6f8;--ink:#101c26;--lab:#566470;--line:#d3dbe1;--btn:#ffffffee;--acc:#1668dc;--pa:#fff;--red:#cf1f2c;--p:44;--o:14;--f:30;--ph:420px}
+body.dark,body.natt{color-scheme:dark}
 body.dark{--bg:#0b141c;--ink:#f0f5f8;--lab:#9aa9b5;--line:#26343f;--btn:#172430f2;--acc:#4d9bff;--pa:#06121e;--red:#ff5f63}
 body.natt{--bg:#0a0202;--ink:#ff5238;--lab:#b93a2a;--line:#3a1310;--btn:#1d0705f2;--acc:#ff4a30;--pa:#160302;--red:#ff8a70}
 *{box-sizing:border-box}
@@ -370,7 +371,7 @@ function stoppaTur(){
 }
 function turKnapp(){ $('tur').classList.toggle('pa', !!tur || !!demoT); $('turT').textContent = demoT ? 'Stoppa demo' : tur ? 'Stoppa tur' : 'Starta tur'; }
 function visaTur(t, kvar){ visad = t; $('kVisa').hidden = false; $('kVisa').querySelector('b').textContent = kvar ? 'Turen är sparad' : new Date(t.start).toLocaleString('sv-SE', {dateStyle:'medium', timeStyle:'short'}); $('kVisa').querySelector('p').textContent = turText(t);
-  ritaSpar(); draw(); const pt = t.segs.flat(); if (map && pt.length){ slapp(); const la = pt.map(p => p[0]), lo = pt.map(p => p[1]), b = pad(); map.fitBounds([[Math.min(...lo), Math.min(...la)], [Math.max(...lo), Math.max(...la)]], {padding:{left:b.left+50, right:90, top:b.smal ? 210 : 170, bottom:130}, maxZoom:16, bearing:0, pitch:0, duration:900}); } }
+  ritaSpar(); draw(); const pt = t.segs.flat(); if (map && pt.length){ slapp(); const la = pt.map(p => p[0]), lo = pt.map(p => p[1]), b = pad(); map.jumpTo({padding:{left:0, right:0, top:0, bottom:0}}); map.fitBounds([[Math.min(...lo), Math.min(...la)], [Math.max(...lo), Math.max(...la)]], {padding:{left:b.left+50, right:90, top:b.smal ? 210 : 170, bottom:130}, maxZoom:16, bearing:0, pitch:0, duration:900}); } }
 function visaSlut(){ if (!visad) return; visad = null; $('kVisa').hidden = true; ritaSpar(); draw(); folja(); }
 const turText = t => { const [a, b] = langd(t.dist); return `${a} ${b} · max ${fartTxt(t.max)} ${FART[S.enhF][1]} · ${tidT(t.end-t.start)}`; };
 function demo(){
@@ -474,8 +475,8 @@ async function tema(){
   if (!window.maplibregl) return kartfel(); const no = ++stilNo;
   try {
     const s = await stil(); if (no !== stilNo) return; if (map) return map.setStyle(s, {diff:false});
-    map = new maplibregl.Map({container:'map', style:s, center:last ? [last.lon, last.lat] : [11.72, 57.66], zoom:last ? 14 : 10.5, attributionControl:false, fadeDuration:0, maxPitch:75, dragRotate:true});
-    map.on('error', () => {}); map.on('resize', placera); map.on('movestart', e => { if (e.originalEvent) slapp(); }); map.on('move', () => { $('norr').firstElementChild.style.transform = `rotate(${-map.getBearing()}deg)`; }); map.on('click', e => visaPunkt({lat:e.lngLat.lat, lon:e.lngLat.wrap().lng}));
+    $('map').innerHTML = ''; map = new maplibregl.Map({container:'map', style:s, center:last ? [last.lon, last.lat] : [11.72, 57.66], zoom:last ? 14 : 10.5, attributionControl:false, fadeDuration:0, maxPitch:75, dragRotate:true});
+    map.on('error', () => {}); map.on('resize', placera); for (const h of ['movestart', 'dragstart']) map.on(h, e => { if (e.originalEvent) slapp(); }); map.on('move', () => { $('norr').firstElementChild.style.transform = `rotate(${-map.getBearing()}deg)`; }); map.on('click', e => visaPunkt({lat:e.lngLat.lat, lon:e.lngLat.wrap().lng}));
     nalar(); if (last) folj(last, true);
   } catch(e){ stilNu = ''; if (!map) kartfel(); }
 }

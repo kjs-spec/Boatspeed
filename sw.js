@@ -1,5 +1,5 @@
 // Sparar appen på surfplattan så att den startar utan internet, och kartan där du redan varit
-const CACHE = 'boatspeed-v4', KARTA = 'boatspeed-karta', MAX = 4000;
+const CACHE = 'boatspeed-v5', KARTA = 'boatspeed-karta', MAX = 4000;
 const LOCAL = ['./', 'bat3d.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const CDN = ['https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css', 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js'];
 self.addEventListener('install', e => e.waitUntil((async () => {
