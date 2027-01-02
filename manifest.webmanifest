@@ -1,8 +1,8 @@
 {
  "id": "./",
- "name": "Knopmätare",
- "short_name": "Knopmätare",
- "description": "Fart i knop, karta och färdlogg",
+ "name": "Boatspeed",
+ "short_name": "Boatspeed",
+ "description": "Fart i knop, karta, ankarlarm och färdlogg",
  "lang": "sv",
  "start_url": "./",
  "scope": "./",
@@ -12,8 +12,8 @@
   "standalone"
  ],
  "orientation": "any",
- "background_color": "#0a0f14",
- "theme_color": "#0a0f14",
+ "background_color": "#0b141c",
+ "theme_color": "#0b141c",
  "icons": [
   {
    "src": "icon-192.png",

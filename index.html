@@ -3,390 +3,644 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0f14">
+<meta name="theme-color" content="#0b141c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Boatspeed">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<title>Knopmätare</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Boatspeed</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
-:root{--bg:#0a0f14;--card:#151d25;--ink:#fff;--lab:#a3b3c0;--line:#27333e;--accent:#22a8f0;--hot:#ffb340;--track:#ff5a1f;--go:#168a4a;--stop:#cf3029}
-body.dag{--bg:#eef2f5;--card:#fff;--ink:#0b1319;--lab:#465763;--line:#cdd7de;--accent:#0072c2;--hot:#a84300;--track:#d1260a;--go:#107a3e}
-body.natt{--bg:#080101;--card:#160504;--ink:#ff4632;--lab:#cc4433;--line:#3b110c;--accent:#e02f1d;--hot:#ff4632;--track:#ff3b26;--go:#4a120b;--stop:#7a1a0f}
+:root{--bg:#f3f6f8;--ink:#101c26;--lab:#566470;--line:#d3dbe1;--btn:#ffffffee;--acc:#1668dc;--pa:#fff;--red:#cf1f2c;--p:44;--o:14;--f:30;--ph:420px}
+body.dark{--bg:#0b141c;--ink:#f0f5f8;--lab:#9aa9b5;--line:#26343f;--btn:#172430f2;--acc:#4d9bff;--pa:#06121e;--red:#ff5f63}
+body.natt{--bg:#0a0202;--ink:#ff5238;--lab:#b93a2a;--line:#3a1310;--btn:#1d0705f2;--acc:#ff4a30;--pa:#160302;--red:#ff8a70}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font-family:Roboto,"Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
-.unit{height:100dvh;display:grid;grid-template-columns:88px minmax(0,1fr) minmax(0,1fr);
- padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.keys{display:flex;flex-direction:column;gap:4px;padding:10px 8px;background:var(--card);border-right:1px solid var(--line)}
-button{font:500 16px Roboto,"Segoe UI",system-ui,sans-serif;color:var(--ink);cursor:pointer;touch-action:manipulation}
-.keys button{flex:1;min-height:48px;max-height:96px;padding:0;border:0;border-radius:12px;background:none;color:var(--lab);font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-.keys button[hidden]{display:none}
-.keys svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.keys button:active{background:var(--line)}
-#start{background:var(--go);color:#fff;font-size:15px;font-weight:700}
-#start.on{background:var(--stop)}
-#demo.on{color:var(--hot)}
-body.natt #start{color:#ff9a8c}
-.inst{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;padding:12px}
-.dial{flex:1;min-height:0}
-.dial svg{width:100%;height:100%;display:block}
-.dial text{text-anchor:middle;fill:var(--ink);font-variant-numeric:tabular-nums}
-.dial .l{fill:var(--lab)}
-#val{transition:stroke-dashoffset .5s linear}
-#needle{transition:transform .5s linear;transform-origin:200px 200px}
-.cells{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.cell{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 18px;min-width:0}
-.cell span{display:block;font-size:16px;color:var(--lab)}
-.cell b{font-size:clamp(30px,6.6vh,54px);line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.cell small{font-size:20px;color:var(--lab);margin-left:6px}
-.mapw{position:relative;min-width:0;min-height:0}
-#map{position:absolute;inset:0;background:var(--card);font-family:inherit}
-#nomap{position:absolute;z-index:1;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-size:18px;color:var(--lab)}
-.over{position:absolute;z-index:900;left:12px;right:64px;top:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
-.over>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:16px;font-weight:500}
-#status.warn{color:var(--hot)}
-.over>div[hidden]{display:none}
-#depth small{color:var(--lab);font-size:14px}
-#map .leaflet-popup-content-wrapper,#map .leaflet-popup-tip{background:var(--card);color:var(--ink)}
-#map .leaflet-popup-content{font-size:17px}
-#time{font-variant-numeric:tabular-nums}
-#map .leaflet-bar{border:0}
-#map .leaflet-bar a{width:44px;height:44px;line-height:44px;background:var(--card);color:var(--ink);border-color:var(--line)}
-body.natt #map .leaflet-tile-pane{filter:brightness(.42) sepia(1) hue-rotate(-45deg) saturate(3.5)}
-body:not(.dag):not(.natt) #map .leaflet-tile-pane{filter:brightness(.85)}
-.boat{transition:transform .4s linear}
-:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-dialog{width:min(640px,92vw);max-height:88dvh;border:1px solid var(--line);border-radius:20px;padding:22px;background:var(--card);color:var(--ink);overflow:auto;font-size:17px}
-dialog::backdrop{background:#000a}
-dialog h2{margin:0 0 14px;font-size:24px;font-weight:600}
-dialog p{margin:12px 0;color:var(--lab);line-height:1.45}
-dialog button{min-height:50px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
-dialog button.sel{border:2px solid var(--accent)}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.trip{border-top:1px solid var(--line);padding:14px 0}
-.trip b{display:block;font-weight:600}
-.trip span{color:var(--lab)}
-.trip div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.close{width:100%;margin-top:14px}
-@media(orientation:portrait){
- .unit{grid-template-columns:1fr;grid-template-rows:minmax(0,54fr) minmax(0,46fr) auto}
- .keys{order:3;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:8px}
- .keys button{min-height:60px;min-width:0;font-size:12px}
+body{background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Inter,Roboto,Arial,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:background .5s}
+.vy{position:relative;height:100dvh;overflow:hidden}
+#mapbox{position:absolute;top:0;bottom:0;right:0;left:calc((var(--p) - var(--o))*1%)}
+.vanster #mapbox{left:0;right:calc((var(--p) - var(--o))*1%)}
+#map{position:absolute;inset:0}
+.fade{position:absolute;inset:0;pointer-events:none;--a:to right;--l:calc(var(--f)*1vw);
+ background:linear-gradient(var(--a),var(--bg) 0,color-mix(in srgb,var(--bg) 92%,transparent) calc(var(--l)*.2),color-mix(in srgb,var(--bg) 66%,transparent) calc(var(--l)*.42),color-mix(in srgb,var(--bg) 30%,transparent) calc(var(--l)*.66),color-mix(in srgb,var(--bg) 8%,transparent) calc(var(--l)*.86),transparent var(--l))}
+.vanster .fade{--a:to left}
+.utan .fade{background:none}
+#bat{position:absolute;pointer-events:none;display:none}
+#bat canvas{width:100%;height:100%;display:block}
+#bat svg{width:100%;height:100%;display:none;overflow:visible;filter:drop-shadow(0 2px 5px #0007)}
+#bat.pil canvas{display:none}#bat.pil svg{display:block}
+/* Panelen */
+.panel{position:absolute;inset:0 calc(100% - var(--p)*1%) 0 0;padding:clamp(16px,3vh,34px) 0 clamp(16px,3vh,32px) max(env(safe-area-inset-left),clamp(22px,3vw,44px));display:flex;flex-direction:column;pointer-events:none}
+.panel>*{pointer-events:auto}
+.vanster .panel{inset:0 0 0 calc(100% - var(--p)*1%);padding-left:0;padding-right:max(env(safe-area-inset-right),clamp(22px,3vw,44px))}
+#status{display:flex;align-items:center;gap:10px;font-size:17px;color:var(--lab);min-height:24px}
+#status::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:#1fa971}
+#status.warn{color:var(--red)}#status.warn::before{background:var(--red)}
+.natt #status::before{background:var(--acc)}
+.main{flex:1;min-height:0;container-type:inline-size;display:flex;flex-direction:column;justify-content:center}
+#speed{font-size:20vw;font-size:min(calc(44cqw*var(--st,1)),calc(33vh*var(--st,1)),54cqw);line-height:.92;font-weight:500;letter-spacing:-.05em;font-variant-numeric:tabular-nums;white-space:nowrap;transition:color .3s}
+.tom #speed,.tom #rs{color:var(--line);fill:var(--line);font-weight:300}
+.over #speed,.over #rs{color:var(--red);fill:var(--red)}
+.unit{font-size:clamp(19px,2.9vh,26px);color:var(--lab);margin-top:4px}
+.stapel{position:relative;margin-top:clamp(12px,2.6vh,26px);margin-right:10px}
+.spar{position:relative;height:8px;border-radius:4px;background:var(--line)}
+#fill{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--acc);width:0}
+.over #fill{background:var(--red)}
+#topp{position:absolute;top:-5px;width:3px;height:18px;margin-left:-1px;border-radius:2px;background:var(--ink)}
+.skala{position:relative;height:20px;margin-top:8px;font-size:15px;color:var(--lab);font-variant-numeric:tabular-nums}
+.skala span{position:absolute;transform:translateX(-50%)}.skala span:first-child{transform:none}.skala span:last-child{transform:translateX(-100%)}
+#rund{display:none;width:min(96cqw,54vh);margin:0 auto}
+.rund #rund{display:block}.rund #siffra{display:none}
+#rund text{font-family:inherit;fill:var(--ink);text-anchor:middle;font-variant-numeric:tabular-nums}
+#rund .l{fill:var(--lab)}
+.rutor{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vh,20px) 14px;margin-top:clamp(12px,2.6vh,28px)}
+.ruta{min-width:0;min-height:0;padding:0;background:none;box-shadow:none;border-radius:0;text-align:left;font-weight:400}
+.ruta b{display:block;font-size:clamp(21px,2.45vw,31px);font-weight:500;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ruta b small{font-size:.58em;font-weight:400;color:var(--lab);margin-left:.25em}
+.ruta b.tva{font-size:clamp(15px,1.5vw,19px);line-height:1.3}
+.ruta span{display:block;font-size:15px;color:var(--lab);margin-top:2px;white-space:nowrap}
+.vind{display:inline-block;width:.72em;height:.72em;margin-right:.25em;fill:currentColor}
+/* Knappar */
+button{font:500 17px "Helvetica Neue",Inter,Roboto,Arial,sans-serif;color:var(--ink);background:var(--btn);border:0;border-radius:14px;min-height:52px;min-width:52px;padding:0 18px;cursor:pointer;touch-action:manipulation;box-shadow:0 1px 8px #0002}
+button:active{opacity:.6}
+button[hidden],[hidden]{display:none!important}
+svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+.docka{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 18px);display:flex;gap:4px;padding:6px;border-radius:22px;background:var(--btn);box-shadow:0 4px 22px #0003}
+.docka button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:84px;min-height:66px;padding:0 8px;background:none;box-shadow:none;border-radius:17px;font-size:14px}
+.docka .pa{background:var(--acc);color:var(--pa)}
+#tur .prick{width:22px;height:22px;margin:2px;border-radius:50%;background:var(--red);transition:border-radius .2s}
+#tur.pa{background:var(--line);color:var(--ink)}#tur.pa .prick{border-radius:6px}
+#mob svg{color:var(--red)}
+.hoger{position:absolute;right:max(18px,env(safe-area-inset-right));top:max(18px,env(safe-area-inset-top));display:flex;flex-direction:column;gap:10px}
+.hoger button{padding:0;display:grid;place-items:center}
+.vanster .docka,.vanster .hoger{right:auto;left:max(18px,env(safe-area-inset-left))}
+#norr svg{transition:transform .5s}
+.att{position:absolute;right:20px;bottom:max(8px,env(safe-area-inset-bottom));font-size:11px;color:var(--lab);text-shadow:0 0 4px var(--bg),0 0 4px var(--bg)}
+.vanster .att{right:auto;left:20px}.att a{color:inherit}
+#hit{position:absolute;padding:0 22px;border-radius:26px;background:var(--acc);color:var(--pa);transform:translateX(-50%);white-space:nowrap}
+/* Kort över kartan */
+.korten{position:absolute;top:max(18px,env(safe-area-inset-top));right:calc(max(18px,env(safe-area-inset-right)) + 66px);left:calc(var(--p)*1% + 18px);display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+.vanster .korten{right:calc(var(--p)*1% + 18px);left:calc(max(18px,env(safe-area-inset-left)) + 66px);align-items:flex-start}
+.kort{pointer-events:auto;width:min(100%,400px);padding:14px 16px;border-radius:18px;background:var(--btn);box-shadow:0 4px 22px #0003}
+.kort b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.kort p{margin:3px 0 0;font-size:16px;line-height:1.35;color:var(--lab)}
+.kort div{display:flex;gap:8px;margin-top:12px}.kort div button{flex:1;padding:0 8px;min-height:48px;font-size:16px;background:var(--line);box-shadow:none}
+.kort .fram{background:var(--acc)!important;color:var(--pa)}
+.kort.nod,.kort.larm{background:#b3121f;color:#fff}.kort.nod p,.kort.larm p{color:#ffe0e0}.kort.nod div button,.kort.larm div button{background:#fff;color:#7d0a14}
+.kort.larm{animation:blink 1s infinite}@keyframes blink{50%{background:#e5202f}}
+.nal{width:22px;height:22px;border-radius:50%;background:var(--acc);border:5px solid #fff;box-shadow:0 2px 8px #0007}.nal.rod{background:#e5202f}
+.nal.plats{width:16px;height:16px;border-width:3px;background:#1fa971}
+.nal.ank{display:grid;place-items:center;width:34px;height:34px;border:0;background:#fff;color:#0d2740}.nal.ank svg{width:24px;height:24px}
+.batpil{width:44px;height:44px;filter:drop-shadow(0 2px 4px #0007)}
+/* Helskärmskarta */
+.hel #mapbox{left:0;right:0;top:0}.hel .fade{background:none}
+.hel .panel{inset:max(18px,env(safe-area-inset-top)) auto auto max(18px,env(safe-area-inset-left));width:auto;min-width:250px;height:auto;padding:14px 22px 16px;border-radius:24px;background:var(--btn);box-shadow:0 4px 22px #0003}
+.vanster.hel .panel{inset:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) auto auto}
+.hel .main{container-type:normal}.hel #siffra{display:block!important}.hel #rund,.hel .stapel,.hel .ruta:nth-child(n+4){display:none}
+.hel #speed{font-size:104px}.hel #status{font-size:14px;max-width:270px}.hel .rutor{margin-top:12px;grid-template-columns:repeat(3,auto);gap:16px}.hel .ruta b{font-size:20px}.hel .ruta b.tva{font-size:14px}.hel .ruta span{font-size:13px}
+.hel .korten{left:330px}.vanster.hel .korten{right:330px}
+/* Inställningar: ett sidoblad, så att ändringarna syns bredvid */
+dialog{border:0;color:var(--ink);background:var(--bg);box-shadow:0 10px 60px #0007;padding:0}
+dialog::backdrop{background:#0000}
+#inst,#logg{position:fixed;inset:0 0 0 auto;margin:0;width:min(560px,100vw);height:100dvh;max-height:none;max-width:none;border-radius:26px 0 0 26px}
+.vanster #inst,.vanster #logg{inset:0 auto 0 0;border-radius:0 26px 26px 0}
+dialog[open].blad{display:flex;flex-direction:column}
+.topp{display:flex;align-items:center;justify-content:space-between;padding:max(18px,env(safe-area-inset-top)) 22px 10px 26px}
+.topp h2,.liten h2{margin:0;font-size:26px;font-weight:600}
+.topp button{background:var(--acc);color:var(--pa);min-height:46px}
+.flikar{display:flex;gap:4px;padding:0 18px 12px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.flikar button{flex:none;min-height:44px;min-width:0;padding:0 14px;font-size:16px;background:none;box-shadow:none;border-radius:22px;color:var(--lab)}
+.flikar .sel{background:var(--line);color:var(--ink)}
+.sida{flex:1;overflow:auto;padding:6px 26px 40px;overscroll-behavior:contain}
+.rad{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;padding:10px 0;border-bottom:1px solid var(--line);font-size:18px}
+.rad.hog{flex-direction:column;align-items:stretch;gap:12px;padding:14px 0 16px}
+.rad small{display:block;color:var(--lab);font-size:15px;line-height:1.35;margin-top:3px}
+.rad input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:58px;height:34px;margin:0;border-radius:17px;background:var(--line);position:relative;cursor:pointer;transition:background .2s}
+.rad input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .2s}
+.rad input:checked{background:var(--acc)}.rad input:checked::after{transform:translateX(24px)}
+.val{display:flex;flex:none;background:var(--line);border-radius:13px;padding:3px}
+.val button{min-height:44px;min-width:0;padding:0 14px;background:none;box-shadow:none;font-size:16px;border-radius:11px}
+.hog .val button{flex:1;padding:0 4px}
+.val .sel{background:var(--bg);box-shadow:0 1px 4px #0004}
+.farger{display:flex;gap:14px;flex-wrap:wrap}
+.farger button{width:46px;height:46px;min-width:0;min-height:0;padding:0;border-radius:50%;border:4px solid var(--bg);box-shadow:0 0 0 1px var(--lab)}
+.farger .sel{box-shadow:0 0 0 3px var(--acc)}
+.drag{display:flex;align-items:center;gap:14px}.drag output{min-width:58px;text-align:right;color:var(--lab);font-variant-numeric:tabular-nums}
+.drag input{flex:1;min-width:0;height:44px;accent-color:var(--acc)}
+.steg{display:flex;align-items:center;gap:6px;flex:none}.steg b{min-width:84px;text-align:center;font-weight:500;font-variant-numeric:tabular-nums}.steg button{min-width:48px;min-height:46px;padding:0;font-size:24px;background:var(--line);box-shadow:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:46px;padding:0 15px;font-size:16px;background:none;box-shadow:inset 0 0 0 1px var(--line);border-radius:23px}
+.chips .sel{background:var(--acc);color:var(--pa);box-shadow:none}
+#prov{height:230px;margin:10px 0 2px;border-radius:20px;overflow:hidden;background:linear-gradient(#22455c,#0c2333);display:grid;place-items:center}
+#prov canvas{width:420px;height:420px;margin:-95px 0}
+.sida>p{color:var(--lab);font-size:15px;line-height:1.5;margin:16px 0}
+.sida>button,.bred{width:100%;margin-top:14px;background:var(--line);box-shadow:none}
+.liten{width:min(440px,92vw);border-radius:24px;padding:24px;margin:auto}.liten::backdrop{background:#0008}
+.liten p{font-size:16px;line-height:1.45;color:var(--lab);margin:10px 0}.liten .rad{border:0}
+.liten input[type=text]{width:100%;min-height:54px;padding:0 16px;border:1px solid var(--lab);border-radius:14px;background:var(--btn);color:var(--ink);font:18px inherit;font-family:inherit;user-select:text;-webkit-user-select:text}
+.bred.fram{background:var(--acc);color:var(--pa)}
+.tur{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.tur svg{grid-row:1/3;width:84px;height:64px;border-radius:12px;background:var(--line);color:var(--acc)}
+.tur b{font-size:18px;font-weight:600}.tur span{font-size:16px;color:var(--lab);line-height:1.4}
+.tur div{grid-column:1/-1;display:flex;gap:8px;margin-top:10px}.tur div button{flex:1;padding:0 6px;min-height:46px;font-size:15px;background:var(--line);box-shadow:none}
+.summa{display:flex;gap:28px;padding:16px 0;border-bottom:1px solid var(--line)}.summa b{display:block;font-size:25px;font-weight:500}.summa span{font-size:15px;color:var(--lab)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* Startanimation */
+#intro{position:fixed;inset:0;z-index:50;overflow:hidden;background:linear-gradient(#050b11 0,#0d2130 45%,#0a1c29 60%,#040a10 100%);animation:bort .5s 9s forwards}
+@keyframes bort{to{opacity:0;visibility:hidden}}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%}
+#intro b{position:absolute;left:0;right:0;bottom:13%;color:#f2f7fa;opacity:0}
+#intro .ordm{width:min(70vw,460px)}
+.ordm{display:block;margin:0 auto;overflow:visible;fill:none;stroke:currentColor;stroke-linejoin:miter}
+.ordm path{stroke-dasharray:1 1.1}.ordm .o1{stroke-width:2.6}.ordm .o2{stroke-width:1.5;opacity:.75}.ordm .vag{stroke:#3d9bff;stroke-width:2.2;stroke-linecap:round}
+.sida .ordm{width:220px;margin:30px auto 8px}
+/* Stående */
+@media(max-aspect-ratio:1/1){
+ #mapbox,.vanster #mapbox{left:0;right:0;top:calc(var(--ph) - var(--o)*1vh)}
+ .fade,.vanster .fade{--a:to bottom;--l:calc(var(--f)*1vh)}
+ .panel,.vanster .panel{inset:0 0 auto 0;padding:max(18px,env(safe-area-inset-top)) clamp(20px,4vw,38px) 14px}
+ .main{flex:none;margin-top:6px}
+ #speed{font-size:min(calc(33cqw*var(--st,1)),calc(21vh*var(--st,1)),46cqw)}
+ #rund{width:min(76cqw,36vh)}
+ .rutor{gap:12px 14px}.ruta b{font-size:clamp(20px,3.5vw,29px)}.ruta b.tva{font-size:clamp(14px,2.1vw,18px)}
+ .hoger,.vanster .hoger{top:auto;left:auto;right:18px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 116px)}
+ .docka,.vanster .docka{left:18px;right:18px}.docka button{flex:1;min-width:0;padding:0 2px}
+ .korten,.vanster .korten{left:18px;right:18px;top:calc(var(--ph) + 8px);align-items:flex-start}
+ .hel .korten,.vanster.hel .korten{top:270px;left:18px;right:18px}
+ .hel .panel,.vanster.hel .panel{inset:max(18px,env(safe-area-inset-top)) auto auto 18px;padding:14px 22px 16px}
+ #inst,#logg,.vanster #inst,.vanster #logg{inset:auto 0 0 0;width:100vw;height:56dvh;border-radius:26px 26px 0 0}
+ #logg{height:80dvh}.topp{padding-top:18px}
 }
-@media(orientation:landscape) and (max-height:480px){
- .unit{grid-template-columns:72px minmax(0,1fr) minmax(0,1fr)}
- .keys{padding:4px;gap:2px}.keys button{min-height:0}.keys svg{display:none}
- .inst{padding:6px;gap:6px}.cell{padding:5px 12px}.cell span{font-size:14px}.cell b{font-size:24px}
+@media(max-width:600px){.rutor{gap:10px}.ruta b{font-size:19px}.ruta b.tva{font-size:13px}.ruta span{font-size:13px}.docka button{font-size:min(12px,2.85vw);min-height:58px}#status{font-size:15px}.ruta:nth-child(n+7){display:none}.val button{padding:0 10px;font-size:15px}.sida{padding:4px 18px 30px}.rad{font-size:17px}}
+@media(min-aspect-ratio:1/1) and (max-height:520px){
+ .ruta:nth-child(n+4){display:none}.ruta b{font-size:19px}.ruta b.tva{font-size:13px}.ruta span{font-size:13px}.skala{display:none}#status{font-size:14px}.unit{font-size:16px;margin:0}
+ .docka button{min-width:60px;min-height:50px;font-size:12px;gap:2px}.docka svg.i{width:22px;height:22px}.hoger{gap:6px}.hoger button{min-height:44px;min-width:44px}.hel #speed{font-size:64px}
 }
-@media(prefers-reduced-motion:reduce){.boat,#val,#needle{transition:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.kort.larm{animation:none}}
 </style>
 </head>
-<body>
-<div class="unit">
- <nav class="keys">
-  <button id="start">Start</button>
-  <button id="follow"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Centrera</button>
-  <button id="mapBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg>Karta</button>
-  <button id="logBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Logg</button>
-  <button id="light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>Ljus</button>
-  <button id="full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Helskärm</button>
-  <button id="install" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Installera</button>
-  <button id="demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span id="demoT">Demo</span></button>
- </nav>
- <section class="inst">
-  <div class="dial"><svg viewBox="16 16 368 346" role="img" aria-label="Fart i knop">
-   <path d="M76.3 323.7A175 175 0 1 1 323.7 323.7" fill="none" stroke="var(--line)" stroke-width="14" stroke-linecap="round"/>
-   <path id="val" d="M76.3 323.7A175 175 0 1 1 323.7 323.7" fill="none" stroke="var(--accent)" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="100 200" stroke-dashoffset="100"/>
-   <g id="ticks"></g>
-   <g id="needle"><path d="M200 34l8 27h-16z" fill="var(--hot)"/></g>
-   <text id="speed" x="200" y="228" font-size="120" font-weight="600" letter-spacing="-4">–</text>
-   <text class="l" x="200" y="280" font-size="26">knop</text>
-   <text id="course" x="200" y="334" font-size="30" font-weight="500">–</text>
-   <text class="l" x="200" y="354" font-size="15">kurs</text>
-  </svg></div>
-  <div class="cells">
-   <div class="cell"><span>Maxfart</span><b id="max">0,0</b><small>knop</small></div>
-   <div class="cell"><span>Åkt sträcka</span><b id="dist">0</b><small>meter</small></div>
+<body class="dark">
+<div id="intro" aria-hidden="true"><canvas></canvas><b></b></div>
+<div class="vy" id="vy">
+ <div id="mapbox"><div id="map"></div><div class="fade"></div>
+  <div id="bat" aria-hidden="true"><canvas></canvas><svg viewBox="-29 -29 58 58"><circle r="27" fill="var(--acc)" opacity=".2"/><path d="M0-19C8-10 10 3 8 15L0 11L-8 15C-10 3-8-10 0-19Z" fill="var(--acc)" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></svg></div>
+ </div>
+ <section class="panel" id="panel">
+  <div id="status" class="warn" role="status">Söker GPS …</div>
+  <div class="main">
+   <div id="siffra"><div id="speed">–</div><div class="unit" id="unit">knop</div>
+    <div class="stapel" aria-hidden="true"><div class="spar"><div id="fill"></div><div id="topp"></div></div><div class="skala" id="skala"></div></div></div>
+   <svg id="rund" viewBox="0 0 400 352" role="img" aria-label="Fartmätare"><path d="M73.400 326.600A179 179 0 1 1 326.600 326.600" fill="none" stroke="var(--line)" stroke-width="14" stroke-linecap="round"/><path id="bage" d="M73.400 326.600A179 179 0 1 1 326.600 326.600" pathLength="100" stroke-dasharray="100 200" stroke-dashoffset="100" fill="none" stroke="var(--acc)" stroke-width="14" stroke-linecap="round"/><g id="streck"></g><path id="rtopp" d="M200 12V33" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><text id="rs" x="200" y="236" font-size="118" font-weight="500" letter-spacing="-5">–</text><text id="ru" x="200" y="278" font-size="23" class="l">knop</text></svg>
+   <div class="rutor" id="rutor"></div>
   </div>
  </section>
- <section class="mapw"><div id="nomap">Kartan kunde inte laddas. Farten fungerar ändå.</div><div id="map"></div>
-  <div class="over"><div id="status" role="status">Tryck Start för att logga en tur</div><div id="time">0 h 0 min</div><div id="depth" hidden></div></div></section>
-</div>
-
-<dialog id="mapDlg">
- <h2>Karta</h2>
- <div class="opts">
-  <button data-map="sea">Karta med sjömärken</button><button data-map="sat">Satellit</button>
-  <button data-map="djup">Djupkarta</button>
+ <div class="korten">
+  <div class="kort larm" id="kLarm" role="alert" hidden><b></b><p></p><div><button id="tyst">Tysta larmet</button></div></div>
+  <div class="kort nod" id="kMob" role="alert" hidden><b></b><p></p><div><button id="mobSlut">Avsluta</button></div></div>
+  <div class="kort" id="kAnk" hidden><b></b><p></p><div><button id="ankMinus">Mindre</button><button id="ankPlus">Större</button><button id="ankUpp">Lyft</button></div></div>
+  <div class="kort" id="kMal" hidden><b></b><p></p><div><button id="malSlut">Ta bort målet</button></div></div>
+  <div class="kort" id="kPunkt" hidden><b></b><p></p><div><button id="pGa" class="fram">Gå hit</button><button id="pSpara">Spara plats</button><button id="pBort">Stäng</button></div></div>
+  <div class="kort" id="kVisa" hidden><b></b><p></p><div><button id="visaSlut">Stäng turen</button></div></div>
  </div>
- <p>Djupkartan visar ungefärligt djup från EMODnet: rött är grundast, gult och grönt djupare. Tryck på kartan för att se djupet där. Stenar och små grund kan saknas helt.</p>
- <p>Ingen av kartorna är ett officiellt sjökort. Navigera inte efter dem.</p>
- <button class="close">Stäng</button>
-</dialog>
-<dialog id="logDlg"><h2>Färdlogg</h2><div id="trips"></div><button class="close">Stäng</button></dialog>
-
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+ <button id="hit" hidden>Tillbaka till båten</button>
+ <div class="hoger">
+  <button id="zin" aria-label="Zooma in"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="zut" aria-label="Zooma ut"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button id="norr" aria-label="Byt mellan färdriktning och norr uppåt"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l4 9H8z" fill="var(--red)" stroke="var(--red)"/><path d="M12 21l4-9H8z"/></svg></button>
+  <button id="hel" aria-label="Helskärmskarta"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+ </div>
+ <div class="docka">
+  <button id="tur"><span class="prick"></span><span id="turT">Starta tur</span></button>
+  <button id="ank"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.200"/><path d="M12 7.200V21M7.500 11h9M4 14.500c.6 4 4 6.500 8 6.500s7.400-2.500 8-6.500M4 14.500l-1.300 2.200M4 14.500l2.300 1.300M20 14.500l1.300 2.200M20 14.500l-2.300 1.300"/></svg>Ankare</button>
+  <button id="mob"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.600 5.600l3.600 3.600M18.400 5.600l-3.600 3.600M5.600 18.400l3.600-3.600M18.400 18.400l-3.600-3.600"/></svg>MOB</button>
+  <button id="log"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h7a3.500 3.500 0 0 0 0-7h-4a3.500 3.500 0 0 1 0-7h3"/></svg>Logg</button>
+  <button id="set"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Inställningar</button>
+ </div>
+ <div class="att">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · OpenFreeMap<span id="attk"></span> · Ej för navigation</div>
+</div>
+<dialog id="inst" class="blad"><div class="topp"><h2>Inställningar</h2><button data-stang>Klar</button></div><div class="flikar" id="flikar" role="tablist"></div><div class="sida" id="sida"></div></dialog>
+<dialog id="logg" class="blad"><div class="topp"><h2>Logg</h2><button data-stang>Klar</button></div><div class="flikar" id="lflikar"><button data-l="turer">Turer</button><button data-l="platser">Platser</button></div><div class="sida" id="lsida"></div></dialog>
+<dialog id="dAnk" class="liten"><h2>Ankarlarm</h2><p>Sätt ankaret där båten ligger nu. Appen larmar om båten flyttar sig längre bort än du valt.</p><div class="rad"><span>Larma vid</span><div class="steg"><button id="rM" aria-label="Mindre">−</button><b id="rV"></b><button id="rP" aria-label="Större">+</button></div></div><p>Appen måste vara öppen med skärmen tänd, och ljudet på. Lita inte bara på larmet.</p><button class="bred fram" id="ankHar">Sätt ankaret här</button><button class="bred" data-stang>Avbryt</button></dialog>
+<dialog id="dNamn" class="liten"><h2>Spara plats</h2><p><input id="namn" type="text" maxlength="40" placeholder="Till exempel Hemmahamnen" aria-label="Platsens namn"></p><button class="bred fram" id="namnOk">Spara</button><button class="bred" data-stang>Avbryt</button></dialog>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="bat3d.js"></script>
 <script>
-const $ = id => document.getElementById(id);
+const $ = id => document.getElementById(id), R = Math.PI/180, KN = 3600/1852;
 const store = {
   get(k, d){ try { const v = localStorage.getItem('knop.' + k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
   set(k, v){ try { localStorage.setItem('knop.' + k, JSON.stringify(v)); return true; } catch(e){ return false; } },
   del(k){ try { localStorage.removeItem('knop.' + k); } catch(e){} }
 };
-const say = (t, warn) => { $('status').textContent = t; $('status').classList.toggle('warn', !!warn); };
-
-/* ---------- Mätartavla ---------- */
+const metres = (a, b) => { const h = Math.sin((b.lat-a.lat)*R/2)**2 + Math.cos(a.lat*R)*Math.cos(b.lat*R)*Math.sin((b.lon-a.lon)*R/2)**2; return 12742000*Math.asin(Math.min(1, Math.sqrt(h))); };
+const bearing = (a, b) => (Math.atan2((b.lon-a.lon)*Math.cos((a.lat+b.lat)/2*R), b.lat-a.lat)/R + 360)%360;
 const num = (n, d) => n.toFixed(d).replace('.', ',');
-const meter = n => Math.round(n).toLocaleString('sv-SE');
-const RIKT = ['N','NO','O','SO','S','SV','V','NV'];
-let scale = 0;
-function setScale(max){
-  if (max === scale) return; scale = max;
-  let s = '';
-  const k = max > 60 ? 2 : 1, n = max/k; // ett streck per knop
-  for (let i = 0; i <= n; i++){
-    const a = (-135 + i*270/n)*Math.PI/180, big = i%5 === 0, x = Math.sin(a), y = -Math.cos(a), r = big ? 146 : 153;
-    s += `<path d="M${200+160*x} ${200+160*y}L${200+r*x} ${200+r*y}" stroke="var(--${big ? 'ink' : 'lab'})" stroke-width="${big ? 3 : 1.5}"/>`;
-    if (i%10 === 0) s += `<text x="${200+127*x}" y="${200+127*y+7}" font-size="21" font-weight="500" class="l">${i*k}</text>`;
-  }
-  $('ticks').innerHTML = s;
+const RIKT = ['N','NO','O','SO','S','SV','V','NV'], vader = g => Math.round(g)%360 + '° ' + RIKT[Math.round(g/45)%8];
+const say = (t, w) => { $('status').textContent = t; $('status').classList.toggle('warn', !!w); };
+const klock = d => new Date(d).toLocaleTimeString('sv-SE', {hour:'2-digit', minute:'2-digit'});
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+const ORDM = '<svg class="ordm" viewBox="-3 -6 223 32" role="img" aria-label="Boatspeed"><g class="o1"><path pathLength="1" d="M1.300 10H11A4.350 4.350 0 0 0 11 1.300H1.300V18.700H12A4.350 4.350 0 0 0 12 10H11"/><path pathLength="1" transform="translate(24 0)" d="M9.500 1.300H8.700A8.700 8.700 0 0 0 8.700 18.700H10.300A8.700 8.700 0 0 0 10.300 1.300H9.500"/><path pathLength="1" transform="translate(49 0)" d="M.6 20L9.500 1.600L18.400 20"/><path class="vag" pathLength="1" transform="translate(49 0)" d="M4.800 16.200q2.350-2.600 4.700 0t4.700 0"/><path pathLength="1" transform="translate(72 0)" d="M0 1.300H17M8.500 1.300V20"/></g><g class="o2"><path pathLength="1" transform="translate(102 0)" d="M16.500 1.300H5.600A4.350 4.350 0 0 0 5.600 10H12.400A4.350 4.350 0 0 1 12.400 18.700H1"/><path pathLength="1" transform="translate(127 0)" d="M1.300 20V1.300H11.500A4.900 4.900 0 0 1 11.500 11.100H1.300"/><path pathLength="1" transform="translate(152 0)" d="M15.500 1.300H1.300V18.700H15.500M1.300 10H11.500"/><path pathLength="1" transform="translate(176 0)" d="M15.500 1.300H1.300V18.700H15.500M1.300 10H11.500"/><path pathLength="1" transform="translate(200 0)" d="M1.300 1.300H7.800A8.700 8.700 0 0 1 7.800 18.700H1.300Z"/></g></svg>';
+
+/* ---------- Inställningar: värden ---------- */
+const STD = {tema:'auto', accent:'Blå', sida:'hoger', bredd:56, toning:60, intro:true,
+  inst:'siffra', storlek:'normal', dec:true, skala:40, enhF:'kn', enhS:'m', lugn:false, rutor:['max', 'str', 'tid', 'kurs', 'djup', 'vind'],
+  karta:'sjo', marken:true, djup:false, djupa:55, norr:false, vy:'nara', zoom:0, autozoom:true, hem:true, spar:'en', sparb:5,
+  bat:'day', farg:'Vit', svall:true, batst:100, fartl:false, fartg:5, ljud:true, radie:40, autolog:true, vaken:true};
+const gammal = {}; if (!store.get('inst', null)){ const m = store.get('map', ''), l = store.get('ljus', ''); if (m === 'sat') gammal.karta = 'sat'; if (m === 'djup') gammal.djup = true; if (l) gammal.tema = l === 'dag' ? 'ljust' : 'natt'; } // val från den förra versionen
+let S = {...STD, ...gammal, ...store.get('inst', {})};
+const ACC = {Blå:['#1668dc', '#4d9bff'], Turkos:['#00777d', '#2fc6c9'], Grön:['#1a7a3e', '#45c573'], Orange:['#b34d00', '#ff9a3d'], Röd:['#c4202e', '#ff6a6a'], Guld:['#8a6400', '#f2c14e']};
+const LACK = {Vit:'#eceef0', Marin:'#12294f', Svart:'#101316', Grå:'#6b737b', Röd:'#a3161f', Turkos:'#0f6f78', Sand:'#c9b896'};
+const FART = {kn:[1, 'knop'], kmh:[1.852, 'km/h'], ms:[1/KN, 'm/s']};
+const fart = kn => kn*FART[S.enhF][0], fartTxt = (kn, d = S.dec ? 1 : 0) => num(fart(kn), d);
+const langd = m => S.enhS === 'km' ? [num(m/1000, m < 1e5 ? 2 : 1), 'km'] : S.enhS === 'M' ? [num(m/1852, m < 185200 ? 2 : 1), 'M'] : [Math.round(m).toLocaleString('sv-SE'), 'm'];
+const avst = m => m < 1000 ? Math.round(m) + ' m' : S.enhS === 'M' ? num(m/1852, 1) + ' M' : num(m/1000, 1) + ' km';
+const tidT = ms => { const m = Math.floor(ms/60000); return m < 60 ? m + ' min' : Math.floor(m/60) + ' h ' + m%60 + ' min'; };
+
+/* ---------- Visning ---------- */
+let knots = null, head = null, last = null, tur = null, visad = null, shown = 0, raf = 0, skalaNu = '', djupNu = null, vadret = {};
+const turVisas = () => visad || tur;
+function ritaFart(){
+  raf = 0; const t = knots || 0; shown = Math.abs(t-shown) < .06 ? t : shown+(t-shown)*.22;
+  const txt = knots === null ? '–' : fartTxt(shown); if ($('speed').textContent !== txt){ $('speed').textContent = txt; $('rs').textContent = txt; $('rs').setAttribute('font-size', txt.length > 4 ? 88 : txt.length > 3 ? 108 : 124); }
+  const top = turVisas()?.max || 0, v = fart(shown), M = [S.skala, 40, 60, 80, 120, 200].filter(x => x >= S.skala).find(x => x >= fart(Math.max(top, t))) || 200;
+  if (skalaNu !== M + S.enhF){ skalaNu = M + S.enhF; const st = M > 60 ? 20 : M > 20 ? 10 : 5; let a = '', b = '';
+    for (let i = 0; i <= M; i += st) a += `<span style="left:${i/M*100}%">${i}</span>`;
+    const små = M > 60 ? 5 : M > 20 ? 2 : 1; for (let i = 0; i <= M; i += små){ const w = (-135+270*i/M)*R, x = Math.sin(w), y = -Math.cos(w), B = i%st === 0; b += `<path d="M${200+163*x} ${200+163*y}L${200+(B ? 149 : 156)*x} ${200+(B ? 149 : 156)*y}" stroke="var(--${B ? 'ink' : 'lab'})" stroke-width="${B ? 2.6 : 1.3}" stroke-linecap="round"/>`; if (B) b += `<text class="l" x="${200+128*x}" y="${207+128*y}" font-size="19">${i}</text>`; }
+    $('skala').innerHTML = a; $('streck').innerHTML = b; }
+  const f = Math.min(1, v/M), g = Math.min(1, fart(top)/M);
+  $('fill').style.width = f*100 + '%'; $('topp').style.left = g*100 + '%'; $('topp').style.opacity = $('rtopp').style.opacity = top > .5 ? 1 : 0;
+  $('bage').style.strokeDashoffset = 100-f*100; $('bage').style.opacity = f > .003 ? 1 : 0; $('rtopp').setAttribute('transform', `rotate(${-135+270*g} 200 200)`);
+  if (shown !== t) raf = requestAnimationFrame(ritaFart);
 }
+function sol(t, la, lo){ // solens höjd i grader, med tidsekvationen
+  const d = new Date(t), n = (t-Date.UTC(d.getUTCFullYear(), 0, 1))/864e5, g = 2*Math.PI/365*(n-.5), de = .006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g), eq = 229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
+  const ha = ((d.getUTCHours()*60+d.getUTCMinutes()+d.getUTCSeconds()/60+eq)/4-180+lo)*R; return Math.asin(Math.sin(la*R)*Math.sin(de)+Math.cos(la*R)*Math.cos(de)*Math.cos(ha))/R;
+}
+let solMinne = null;
+function nastaSol(){
+  const p = last || {lat:57.67, lon:11.76}, nu = Date.now(); if (solMinne && solMinne.t > nu && nu-solMinne.b < 6e5) return solMinne;
+  const upp = sol(nu, p.lat, p.lon) > -.833; for (let t = nu; t < nu+864e5; t += 3e5) if (sol(t+3e5, p.lat, p.lon) > -.833 !== upp){ let a = t, b = t+3e5; while (b-a > 2e4){ const m = (a+b)/2; if (sol(m, p.lat, p.lon) > -.833 === upp) a = m; else b = m; } return solMinne = {t:b, ned:upp, b:nu}; }
+  return solMinne = {t:nu+6e5, ned:null, b:nu};
+}
+const grad = (v, p, m) => { let g = Math.floor(Math.abs(v)), x = ((Math.abs(v)-g)*60).toFixed(3); if (x === '60.000'){ g++; x = '0.000'; } return g + '°' + x.padStart(6, '0').replace('.', ',') + '′ ' + (v < 0 ? m : p); };
+const V = (v, d, e) => v === undefined || v === null ? '–' : num(v, d) + `<small>${e}</small>`;
+const RUTOR = {
+  max:['Maxfart', () => fartTxt(turVisas()?.max || 0) + `<small>${FART[S.enhF][1]}</small>`],
+  snitt:['Snittfart', () => { const t = turVisas(); return !t || !(t.rt > 20) ? '–' : fartTxt(t.dist/t.rt*KN) + `<small>${FART[S.enhF][1]}</small>`; }],
+  str:['Sträcka', () => { const [a, b] = langd(turVisas()?.dist || 0); return a + `<small>${b}</small>`; }],
+  tid:['Restid', () => { const t = turVisas(); return tidT(t ? (t.end || Date.now())-t.start : 0); }],
+  kurs:['Kurs', () => head === null || !(knots >= .5) ? '–' : Math.round(head)%360 + `°<small>${RIKT[Math.round(head/45)%8]}</small>`],
+  djup:['Djup, ungefär', () => djupNu === null ? '–' : typeof djupNu === 'string' ? `<small style="margin:0">${djupNu}</small>` : djupNu < 1 ? 'under 1<small>m</small>' : Math.round(djupNu) + '<small>m</small>'],
+  vind:['Vind', () => vadret.vind === undefined ? '–' : `<svg class="vind" viewBox="0 0 20 20" style="transform:rotate(${vadret.vr+180}deg)"><path d="M10 1l6 17-6-4-6 4z"/></svg>${Math.round(vadret.vind)}<small>m/s ${RIKT[Math.round(vadret.vr/45)%8]}</small>`],
+  by:['Vindbyar', () => V(vadret.by, 0, 'm/s')],
+  vag:['Våghöjd', () => V(vadret.vag, 1, 'm')],
+  vatten:['Vattnet', () => V(vadret.vatten, 0, '°C')],
+  luft:['Luften', () => V(vadret.luft, 0, '°C')],
+  klocka:['Klockan', () => klock(Date.now())],
+  sol:[() => nastaSol().ned === false ? 'Solen går upp' : 'Solen går ner', () => { const s = nastaSol(); return s.ned === null ? '–' : klock(s.t); }],
+  pos:['Position', () => last ? `<i class="tva"></i>${grad(last.lat, 'N', 'S')}<br>${grad(last.lon, 'O', 'V')}` : '–'],
+  tot:['Totalt i loggen', () => { const [a, b] = S.enhS === 'm' ? [num(totalt()/1000, 1), 'km'] : langd(totalt()); return a + `<small>${b}</small>`; }]
+};
+let totM = null; const totalt = () => (totM ??= store.get('trips', []).reduce((a, t) => a+(t.dist || 0), 0)) + (tur && !demoT ? tur.dist : 0);
+function bygRutor(){ $('rutor').innerHTML = S.rutor.filter(k => RUTOR[k]).map(k => `<button class="ruta" data-r="${k}"><b></b><span></span></button>`).join(''); $('rutor').querySelectorAll('button').forEach(b => b.onclick = () => oppna('Mätare')); rutor(); }
+function rutor(){ $('rutor').querySelectorAll('button').forEach(e => { const [n, f] = RUTOR[e.dataset.r], h = f(), b = e.firstChild, s = typeof n === 'function' ? n() : n; if (b._h !== h){ b._h = h; b.innerHTML = h; b.classList.toggle('tva', h.includes('tva')); } if (e.lastChild.textContent !== s) e.lastChild.textContent = s; }); }
+function draw(){ if (!raf) ritaFart(); rutor(); document.body.classList.toggle('tom', knots === null); document.body.classList.toggle('over', S.fartl && knots > S.fartg/FART[S.enhF][0]); }
+
+/* ---------- Ljud ---------- */
+let ac = null;
+addEventListener('pointerdown', () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch(e){} });
+function ton(f, t = 0, l = .18, s = .35){ if (!ac || ac.state !== 'running') return; const o = ac.createOscillator(), g = ac.createGain(), a = ac.currentTime+t; o.type = 'triangle'; o.frequency.value = f; o.connect(g); g.connect(ac.destination); g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(s, a+.02); g.gain.exponentialRampToValueAtTime(.001, a+l); o.start(a); o.stop(a+l+.02); }
+const pling = () => { if (S.ljud){ ton(880); ton(1175, .22); } }, siren = () => { ton(1400, 0, .22, .9); ton(950, .25, .22, .9); ton(1400, .5, .22, .9); };
 
 /* ---------- Mätning ---------- */
-const KN = 3600/1852;
-let mode = null, watchId = null, demoTimer = null, trip = null, last = null, lastFix = 0, lastSave = 0, knots = null, head = null, lock = null;
-function metres(a, b){
-  const r = Math.PI/180, h = Math.sin((b.lat-a.lat)*r/2)**2 + Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lon-a.lon)*r/2)**2;
-  return 12742000*Math.asin(Math.min(1, Math.sqrt(h)));
-}
-function draw(){
-  const top = trip ? trip.max : 0;
-  setScale([40, 60, 80].find(x => Math.max(top, knots || 0) <= x) || 120); // skalan växer med farten
-  const f = Math.min(1, (knots || 0)/scale);
-  $('speed').textContent = knots === null ? '–' : num(knots, 1);
-  $('speed').setAttribute('font-size', knots >= 9.95 ? 98 : 120); // tvåsiffrig fart ska inte täcka skalan
-  $('val').style.strokeDashoffset = 100 - f*100;
-  $('val').style.opacity = f > 0.002 ? 1 : 0;
-  $('needle').style.transform = `rotate(${-135 + f*270}deg)`;
-  $('course').textContent = head === null ? '–' : Math.round(head)%360 + '° ' + RIKT[Math.round(head/45)%8];
-  $('max').textContent = num(top, 1);
-  $('dist').textContent = meter(trip ? trip.dist : 0);
-  const m = trip ? Math.floor(((trip.end || Date.now()) - trip.start)/60000) : 0;
-  $('time').textContent = Math.floor(m/60) + ' h ' + m%60 + ' min';
-}
-let good = 0, hist = [], prev = 0, gap = true;
-const VARMA = 3, ORIMLIG = 100; // så många säkra positioner i rad krävs före start, och högsta rimliga fart i knop
-function lose(msg){ knots = null; head = null; last = null; good = 0; hist = []; prev = 0; gap = true; say(msg, true); draw(); }
+const VARMA = 3, ORIMLIG = 100; // så många säkra positioner krävs innan något räknas, och högsta rimliga fart i knop
+let good = 0, hist = [], prev = 0, gap = true, lastFix = Date.now(), lastSave = 0, wid = null, demoT = null, sparr = false, rulla = [], fartN = 0, overN = 0, lastLjud = 0;
+function lose(msg){ knots = null; last = null; good = 0; hist = []; rulla = []; prev = 0; gap = true; say(msg, true); draw(); placera(); }
 function onPos(p){
-  if (!mode) return;
   const c = p.coords, now = {lat:c.latitude, lon:c.longitude, t:p.timestamp};
+  if (last && now.t <= last.t) return;
   lastFix = Date.now();
   if (c.accuracy > 50) return lose('Svag GPS-signal, ±' + Math.round(c.accuracy) + ' m');
-  const dt = last ? (now.t-last.t)/1000 : 0, d = last ? metres(last, now) : 0;
-  if (last && dt <= 0) return; // samma position en gång till
-  const native = Number.isFinite(c.speed) ? c.speed*KN : null;
-  // Ett hopp i positionen är inte fart: kasta det och börja om
-  if (native > ORIMLIG || (d > 30 && d/dt*KN > ORIMLIG)) return lose('GPS-hopp, väntar på säker position …');
+  const dt = last ? (now.t-last.t)/1000 : 0, d = last ? metres(last, now) : 0, nat = Number.isFinite(c.speed) && c.speed >= 0 ? c.speed*KN : null;
+  if (nat > ORIMLIG || (d > 30 && d/dt*KN > ORIMLIG)) return lose('GPS-hopp, väntar på säker position …'); // ett hopp i positionen är inte fart
   hist = hist.filter(h => now.t-h.t <= 6000); hist.push(now);
-  if (native !== null) knots = native;
-  else { // surfplattan ger ingen fart: räkna på några sekunders förflyttning i stället
-    const a = hist[0], s = (now.t-a.t)/1000, m = metres(a, now);
-    knots = s < 3 ? null : m < Math.max(5, c.accuracy/2) ? 0 : m/s*KN;
-  }
-  if (knots !== null && knots < 0.3) knots = 0;
-  if (knots >= 0.5 && Number.isFinite(c.heading)) head = c.heading; else if (!(knots >= 0.5)) head = null;
-  last = now; showBoat(now);
-  if (good < VARMA){ // räkna inget förrän positionen är stabil
+  const a = hist[0], s = (now.t-a.t)/1000, m = metres(a, now);
+  let v = nat !== null ? nat : s < 3 ? null : m < Math.max(5, c.accuracy/2) ? 0 : m/s*KN;
+  if (v !== null && v < .3) v = 0;
+  if (v >= .8){ if (Number.isFinite(c.heading)) head = c.heading; else if (m > 12) head = bearing(a, now); } // ligger båten still behålls riktningen på kartan
+  if (v !== null){ rulla = [...rulla, v].slice(S.lugn ? -4 : -1); } else rulla = [];
+  knots = v === null ? null : v === 0 ? 0 : rulla.reduce((x, y) => x+y, 0)/rulla.length;
+  last = now; ankarkoll(now, c.accuracy); malkoll(now);
+  if (good < VARMA){
     good = c.accuracy <= 25 ? good+1 : 0;
-    if (good < VARMA){ say('Väntar på säker GPS, ±' + Math.round(c.accuracy) + ' m', true); return draw(); }
-    if (native === null){ hist = [now]; knots = null; } // släpp de osäkra startpositionerna
+    if (good < VARMA){ say('Väntar på säker GPS, ±' + Math.round(c.accuracy) + ' m', true); folj(now); return draw(); }
+    if (nat === null) hist = [now];
   }
-  // Maxfart kräver två mätningar i rad, så att en enstaka topp inte räknas
-  const sure = knots !== null && c.accuracy <= 25 ? knots : 0;
-  trip.max = Math.max(trip.max, Math.min(prev, sure)); prev = sure;
-  if (knots >= 0.5 && !gap) trip.dist += d;
-  if (gap) trip.segs.push([]); // nytt spårsegment efter avbrott, så att luckan inte ritas
-  gap = false;
-  const s = trip.segs[trip.segs.length-1], q = s[s.length-1];
-  if (!q || metres({lat:q[0], lon:q[1]}, now) >= 5) s.push([+now.lat.toFixed(6), +now.lon.toFixed(6), now.t, +(knots || 0).toFixed(1)]);
-  if (mode === 'demo') say('DEMO, påhittad körning', true); else say('Loggar  ·  GPS ±' + Math.round(c.accuracy) + ' m');
-  if (mode === 'gps' && Date.now()-lastSave > 10000){
-    lastSave = Date.now();
-    if (!store.set('cur', trip)) say('Loggen kan inte sparas. Minnet är fullt eller spärrat.', true);
+  const sure = v !== null && c.accuracy <= 25 ? v : 0;
+  if (!(v >= 1)) sparr = false;
+  fartN = sure >= 2 ? fartN+1 : 0; if (S.autolog && !tur && !sparr && !demoT && fartN >= 4) startaTur(true);
+  if (tur){
+    tur.max = Math.max(tur.max, Math.min(prev, sure)); // maxfart kräver två mätningar i rad
+    if (v >= .5 && !gap){ tur.dist += d; tur.rt = (tur.rt || 0)+Math.min(dt, 10); }
+    if (gap || !tur.segs.length) tur.segs.push([]); gap = false; // nytt spårsegment efter avbrott, så att luckan inte ritas
+    const g = tur.segs[tur.segs.length-1], q = g[g.length-1];
+    if (!q || metres({lat:q[0], lon:q[1]}, now) >= Math.max(5, (v || 0)/KN*1.5)) g.push([+now.lat.toFixed(6), +now.lon.toFixed(6), now.t, +(v || 0).toFixed(1)]);
+    if (!demoT && Date.now()-lastSave > 10000){ lastSave = Date.now(); if (!store.set('cur', tur)) say('Loggen kan inte sparas. Ta bort gamla turer i Logg.', true); }
+    if (!visad) ritaSpar();
   }
-  showTrack(trip.segs); draw();
+  prev = sure;
+  if (S.fartl && knots > S.fartg/FART[S.enhF][0]){ if (++overN >= 2 && Date.now()-lastLjud > 15000){ lastLjud = Date.now(); pling(); } } else overN = 0;
+  say(demoT ? 'Demo, påhittad körning' : (tur ? 'Loggar turen' : 'Redo') + '  ·  GPS ±' + Math.round(c.accuracy) + ' m', !!demoT);
+  folj(now); batDjup(now); vader2(now); draw();
 }
-function onErr(e){
-  if (e.code === 1){ stop(); say('Plats nekad. Tillåt plats för sidan i webbläsaren.', true); }
-  else if (!last || Date.now()-lastFix > 5000) lose('Söker GPS-signal …'); // tål enstaka korta fel
+function onErr(e){ if (demoT) return; if (e.code === 1) lose('Tillåt plats för sidan och ladda om'); else if (Date.now()-lastFix > 6000) lose('Söker GPS-signal …'); }
+const OPT = {enableHighAccuracy:true, maximumAge:0, timeout:15000}, gps = p => { if (!demoT) onPos(p); };
+function lyssna(){ if (!window.isSecureContext || !navigator.geolocation) return say('GPS kräver att sidan öppnas via https', true); if (wid !== null) navigator.geolocation.clearWatch(wid); wid = navigator.geolocation.watchPosition(gps, onErr, OPT); }
+let lock = null;
+async function vaken(){ try { if (!S.vaken){ lock?.release(); lock = null; return; } if (navigator.wakeLock && !lock && !document.hidden){ const l = lock = await navigator.wakeLock.request('screen'); l.addEventListener('release', () => { if (lock === l) lock = null; }); } } catch(e){} }
+
+/* ---------- Turer ---------- */
+const harSpar = t => t && t.segs && t.segs.some(s => s.length > 1);
+function arkivera(t){ if (!harSpar(t)) return null; const s = t.segs.filter(x => x.length).pop(); t.end = t.end || s[s.length-1][2]; totM = null; return store.set('trips', [t, ...store.get('trips', [])]); }
+function startaTur(auto){ visaSlut(); tur = {start:Date.now(), end:null, dist:0, max:0, rt:0, segs:[]}; gap = true; prev = 0; lastSave = 0; turKnapp(); ritaSpar(); draw(); if (!auto) folja(); }
+function stoppaTur(){
+  const t = tur; tur = null; sparr = true; fartN = 0; t.end = Date.now(); turKnapp();
+  const ok = arkivera(t); if (ok === false){ store.set('cur', t); say('Turen fick inte plats. Ta bort gamla turer i Logg.', true); } else { store.del('cur'); say(ok ? 'Turen är sparad i Logg' : 'Stoppad, ingen sträcka att spara'); }
+  if (ok) visaTur(t, true); ritaSpar(); draw();
 }
-async function awake(){
-  try { if (navigator.wakeLock && !lock){ const l = await navigator.wakeLock.request('screen'); lock = l; l.addEventListener('release', () => { if (lock === l) lock = null; }); if (!mode) l.release(); } } catch(e){}
-}
-function label(){
-  $('start').textContent = mode === 'gps' ? 'Stopp' : 'Start'; $('start').classList.toggle('on', mode === 'gps');
-  $('demoT').textContent = mode === 'demo' ? 'Stoppa' : 'Demo'; $('demo').classList.toggle('on', mode === 'demo');
-}
-function begin(m){
-  mode = m; good = 0; hist = []; prev = 0; gap = true; last = null; knots = null; head = null; lastFix = lastSave = Date.now(); follow = true;
-  trip = {start:Date.now(), end:null, dist:0, max:0, segs:[]};
-  label();
-  awake(); draw();
-}
-function start(){
-  if (!window.isSecureContext || !navigator.geolocation) return say('GPS kräver att sidan öppnas via https', true);
-  begin('gps'); say('Söker GPS-signal …');
-  watchId = navigator.geolocation.watchPosition(onPos, onErr, {enableHighAccuracy:true, maximumAge:0, timeout:15000});
-}
+function turKnapp(){ $('tur').classList.toggle('pa', !!tur || !!demoT); $('turT').textContent = demoT ? 'Stoppa demo' : tur ? 'Stoppa tur' : 'Starta tur'; }
+function visaTur(t, kvar){ visad = t; $('kVisa').hidden = false; $('kVisa').querySelector('b').textContent = kvar ? 'Turen är sparad' : new Date(t.start).toLocaleString('sv-SE', {dateStyle:'medium', timeStyle:'short'}); $('kVisa').querySelector('p').textContent = turText(t);
+  ritaSpar(); draw(); const pt = t.segs.flat(); if (map && pt.length){ slapp(); const la = pt.map(p => p[0]), lo = pt.map(p => p[1]), b = pad(); map.fitBounds([[Math.min(...lo), Math.min(...la)], [Math.max(...lo), Math.max(...la)]], {padding:{left:b.left+50, right:90, top:b.smal ? 210 : 170, bottom:130}, maxZoom:16, bearing:0, pitch:0, duration:900}); } }
+function visaSlut(){ if (!visad) return; visad = null; $('kVisa').hidden = true; ritaSpar(); draw(); folja(); }
+const turText = t => { const [a, b] = langd(t.dist); return `${a} ${b} · max ${fartTxt(t.max)} ${FART[S.enhF][1]} · ${tidT(t.end-t.start)}`; };
 function demo(){
-  begin('demo');
-  let lat = 57.6720, lon = 11.7600, h = 235, i = 0;
-  const step = () => {
-    i++; h = (h + Math.sin(i/14)*5 + 360)%360;
-    const v = Math.min(i*0.45, 11 + Math.sin(i/11)*3); // m/s
-    lat += v*Math.cos(h*Math.PI/180)/111320; lon += v*Math.sin(h*Math.PI/180)/(111320*Math.cos(lat*Math.PI/180));
-    onPos({timestamp:Date.now(), coords:{latitude:lat, longitude:lon, accuracy:4, speed:v, heading:h}});
-  };
-  step(); demoTimer = setInterval(step, 1000);
+  if (ankare) return say('Lyft ankaret först', true); if (tur) return say('Stoppa turen först', true);
+  visaSlut(); let lat = 57.6720, lon = 11.7600, h = 235, i = 0; const innan = last; last = null; good = 0; hist = []; head = null;
+  const steg = () => { i++; h = (h+Math.sin(i/14)*5+360)%360; const v = Math.min(i*.55, 11.5+Math.sin(i/11)*3.2), t = Date.now(); lat += v*Math.cos(h*R)/111320; lon += v*Math.sin(h*R)/(111320*Math.cos(lat*R)); onPos({timestamp:t, coords:{latitude:lat, longitude:lon, accuracy:4, speed:v, heading:h}}); };
+  demoT = setInterval(steg, 1000); startaTur(); steg();
 }
-const hasTrack = t => t && t.segs.some(s => s.length > 1);
-function archive(t){
-  if (!hasTrack(t)) return null;
-  const s = t.segs.filter(x => x.length).pop();
-  t.end = t.end || s[s.length-1][2];
-  return store.set('trips', [t, ...store.get('trips', [])]);
+function demoSlut(){ clearInterval(demoT); demoT = null; tur = null; head = null; knots = null; last = null; djupNu = null; turKnapp(); ritaSpar(); lose('Söker GPS-signal …'); if (mal?.demo) malBort(); if (mob?.demo) mobBort(); }
+function gpx(t){ return '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Boatspeed" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Tur ' + new Date(t.start).toISOString().slice(0, 16) + '</name>' + t.segs.map(s => '<trkseg>' + s.map(p => `<trkpt lat="${p[0]}" lon="${p[1]}"><time>${new Date(p[2]).toISOString()}</time></trkpt>`).join('') + '</trkseg>').join('') + '</trk></gpx>'; }
+
+/* ---------- Djup, väder och sjö ---------- */
+async function djup(lat, lon){ // medelvärde för en ruta på cirka 100 meter
+  const res = await fetch(`https://rest.emodnet-bathymetry.eu/depth_sample?geom=POINT(${lon.toFixed(5)}%20${lat.toFixed(5)})`, {signal:AbortSignal.timeout(10000)}); if (!res.ok) throw 0;
+  const txt = await res.text(), z = txt ? JSON.parse(txt)?.avg : null; return typeof z !== 'number' || z >= 0 ? null : -z;
 }
-function stop(){
-  const was = mode; mode = null;
-  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-  clearInterval(demoTimer); watchId = null; last = null; knots = null; head = null;
-  if (lock) lock.release();
-  $('depth').hidden = true; depthAt = null;
-  label();
-  trip.end = Date.now();
-  if (was === 'demo') say('Demo avslutad, inget sparat');
-  else {
-    const ok = archive(trip);
-    if (ok === false){ store.set('cur', trip); say('Turen fick inte plats. Ta bort gamla turer i Logg.', true); }
-    else { store.del('cur'); say(ok ? 'Turen är sparad i Logg' : 'Stoppad, ingen sträcka att spara'); }
-  }
-  draw();
+let djupAt = null, djupTid = 0;
+async function batDjup(p){
+  if (!S.rutor.includes('djup') || Date.now()-djupTid < 10000 || (djupAt && metres(djupAt, p) < 40)) return;
+  djupAt = p; djupTid = Date.now(); try { const d = await djup(p.lat, p.lon); djupNu = d === null ? 'inget djup här' : d; } catch(e){ djupNu = null; djupAt = null; } if (!last) djupNu = null; rutor();
 }
+let vadAt = null, vadTid = 0;
+async function vader2(p){
+  const sjo = S.rutor.some(k => /^(vag|vatten)$/.test(k)), luft = S.rutor.some(k => /^(vind|by|luft)$/.test(k));
+  if ((!sjo && !luft) || Date.now()-vadTid < (vadAt ? 9e5 : 6e4) && !(vadAt && metres(vadAt, p) > 8000 && Date.now()-vadTid > 12e4)) return;
+  vadTid = Date.now(); vadAt = p; const q = `latitude=${p.lat.toFixed(2)}&longitude=${p.lon.toFixed(2)}&current=`, j = async u => { const r = await fetch(u, {signal:AbortSignal.timeout(15000)}); if (!r.ok) throw 0; return (await r.json()).current; }, v = {};
+  await Promise.all([luft && j('https://api.open-meteo.com/v1/forecast?' + q + 'wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m&wind_speed_unit=ms').then(c => Object.assign(v, {vind:c.wind_speed_10m, vr:c.wind_direction_10m, by:c.wind_gusts_10m, luft:c.temperature_2m})).catch(() => vadAt = null), sjo && j('https://marine-api.open-meteo.com/v1/marine?' + q + 'wave_height,sea_surface_temperature').then(c => Object.assign(v, {vag:c.wave_height ?? undefined, vatten:c.sea_surface_temperature ?? undefined})).catch(() => vadAt = null)]);
+  vadret = v; rutor();
+}
+
+/* ---------- Ankare, MOB, mål och platser ---------- */
+let ankare = store.get('ankare', null), mob = store.get('mob', null), mal = store.get('mal', null), punkt = null, uteN = 0, tystad = false, larmar = '', ankSett = Date.now(), platser = store.get('platser', []);
+if (ankare && Date.now()-ankare.t > 2*864e5) ankare = null;
+if (mob && Date.now()-mob.t > 864e5) mob = null;
+function larm(rubrik, text){ larmar = rubrik; $('kLarm').hidden = false; $('kLarm').querySelector('b').textContent = rubrik; $('kLarm').querySelector('p').textContent = text; }
+function larmSlut(){ larmar = ''; $('kLarm').hidden = true; }
+function ankarkoll(p, acc){
+  if (!ankare || acc > 30) return; ankSett = Date.now(); ankare.d = metres(ankare, p); if (/GPS/.test(larmar)) larmSlut();
+  uteN = ankare.d > ankare.r ? uteN+1 : 0; if (!uteN){ tystad = false; if (larmar) larmSlut(); }
+  if (uteN >= 3 && !tystad) larm('Båten driver', `${Math.round(ankare.d)} m från ankaret, gränsen är ${ankare.r} m`);
+}
+function ankKort(){ $('kAnk').hidden = !ankare; $('ank').classList.toggle('pa', !!ankare); if (ankare){ $('kAnk').querySelector('b').textContent = ankare.d === undefined ? 'Ankrad' : `Ankrad, ${Math.round(ankare.d)} m bort`; $('kAnk').querySelector('p').textContent = `Larmar vid ${ankare.r} m` + (!ac || ac.state !== 'running' ? '. Tryck på skärmen så att larmet får ljud.' : ''); } }
+function ankSpara(){ ankare ? store.set('ankare', {lat:ankare.lat, lon:ankare.lon, r:ankare.r, t:ankare.t}) : store.del('ankare'); uteN = 0; ankKort(); nalar(); ritaLinjer(); }
+function malkoll(p){ if (mal && !mal.fram && metres(p, mal) < 50){ mal.fram = true; pling(); } }
+function malKort(){
+  $('kMal').hidden = !mal; $('kMob').hidden = !mob;
+  if (mal){ const d = last && metres(last, mal), v = (knots || 0)/KN; $('kMal').querySelector('b').textContent = mal.fram && d < 80 ? 'Framme: ' + mal.namn : last ? `${avst(d)}  ·  ${vader(bearing(last, mal))}` : mal.namn;
+    $('kMal').querySelector('p').textContent = `${mal.namn}. ${v > .8 && d > 80 ? 'Framme ' + klock(Date.now()+d/v*1000) + ' i den här farten. ' : ''}Rak linje, den väjer inte för land eller grund.`; }
+  if (mob){ $('kMob').querySelector('b').textContent = 'Man över bord' + (last ? `: ${avst(metres(last, mob))}, ${vader(bearing(last, mob))}` : ''); $('kMob').querySelector('p').textContent = `Markerad ${klock(mob.t)}, ${grad(mob.lat, 'N', 'S')} ${grad(mob.lon, 'O', 'V')}. Nöd: VHF kanal 16 eller ring 112.`; }
+}
+function malBort(){ mal = null; store.del('mal'); malKort(); nalar(); ritaLinjer(); } function mobBort(){ mob = null; store.del('mob'); malKort(); nalar(); ritaLinjer(); }
+function gaTill(p, namn){ mal = {lat:p.lat, lon:p.lon, namn, demo:!!demoT}; if (!demoT) store.set('mal', mal); punktBort(); malKort(); nalar(); ritaLinjer(); folja(); }
+const tva = (b, fn) => { const t = b.textContent; if (b.dataset.ok){ delete b.dataset.ok; b.textContent = b._t; fn(); } else { b._t = t; b.dataset.ok = 1; b.textContent = 'Säker?'; setTimeout(() => { if (b.dataset.ok){ delete b.dataset.ok; b.textContent = t; } }, 4000); } };
+async function visaPunkt(p){ const q = punkt = p; $('kPunkt').hidden = false; $('kPunkt').querySelector('b').textContent = last ? `${avst(metres(last, p))}  ·  ${vader(bearing(last, p))}` : 'Vald punkt'; const t = `${grad(p.lat, 'N', 'S')} ${grad(p.lon, 'O', 'V')}. `, e = $('kPunkt').querySelector('p'); e.textContent = t + 'Hämtar djup …'; nalar();
+  let d; try { const x = await djup(p.lat, p.lon); d = x === null ? 'Inget djup här.' : (x < 1 ? 'Under 1 m djupt' : `Cirka ${Math.round(x)} m djupt`) + ', ungefärligt och inte för navigation.'; } catch(x){ d = 'Djupet kunde inte hämtas.'; } if (punkt === q) e.textContent = t + d; }
+function punktBort(){ punkt = null; $('kPunkt').hidden = true; nalar(); }
 
 /* ---------- Karta ---------- */
-let map = null, base = null, line = null, halo = null, boat = null, follow = true, mapType = store.get('map', 'sea');
-function initMap(){
-  if (!window.L) return;
-  $('nomap').remove();
-  map = L.map('map', {zoomControl:false}).setView([57.67, 11.76], 11);
-  L.control.zoom({position:'topright', zoomInTitle:'Zooma in', zoomOutTitle:'Zooma ut'}).addTo(map);
-  L.control.scale({imperial:false, position:'bottomleft'}).addTo(map);
-  halo = L.polyline([], {color:'#fff', weight:9, opacity:.75}).addTo(map);
-  line = L.polyline([], {weight:5}).addTo(map);
-  map.on('dragstart', () => follow = false);
-  new ResizeObserver(() => map.invalidateSize()).observe($('map'));
-  map.on('click', async e => {
-    if (mapType !== 'djup') return;
-    const pop = L.popup().setLatLng(e.latlng).setContent('Hämtar djup …').openOn(map);
-    pop.setContent(await depth(e.latlng.lat, e.latlng.wrap().lng) + '<br><small>Ungefärligt, ej för navigation</small>');
-  });
-  setMap(mapType);
+let map = null, morkt = true, natt = false, stilNu = '', stilNo = 0, foljer = true, rorT = 0, nal = [], batNal = null, bredNu = 0;
+const LJUS = {bg:'#efe9da', water:'#cbe1ef', minor:'#fffdf7', major:'#fffdf7', motorway:'#ffffff', casing:'#d6ccb4', building:'#dfd6c2', text:'#2f4251', halo:'#f4f8fa', gron:'#dde3c8'}, MORK = {bg:'#272b2b', water:'#0f2434', minor:'#3a4042', major:'#485053', motorway:'#565f63', casing:'#1d2122', building:'#31373a', text:'#b9c9d4', halo:'#0d1a24', gron:'#26302b'}, NATT = {bg:'#200604', water:'#0b0202', minor:'#35100b', major:'#431510', motorway:'#4f1a13', casing:'#1a0403', building:'#2b0a07', text:'#d2442f', halo:'#0b0202', gron:'#230805'};
+const FC = f => ({type:'FeatureCollection', features:f});
+const sparFarg = () => ['interpolate', ['linear'], ['get', 'v'], 0, '#3aa0ff', .33, '#2fd08a', .66, '#ffc53d', 1, '#ff4d4d'];
+function sparData(){
+  const t = turVisas(); if (!t) return FC([]); const f = [], top = Math.max(t.max, 5);
+  for (const s of t.segs){ if (s.length < 2) continue; if (S.spar !== 'fart'){ f.push({type:'Feature', properties:{v:0}, geometry:{type:'LineString', coordinates:s.map(p => [p[1], p[0]])}}); continue; }
+    let k = null, c = []; for (const p of s){ const n = Math.round(Math.min(1, p[3]/top)*10)/10; c.push([p[1], p[0]]); if (k !== null && n !== k){ f.push({type:'Feature', properties:{v:k}, geometry:{type:'LineString', coordinates:c}}); c = [[p[1], p[0]]]; } k = n; } if (c.length > 1) f.push({type:'Feature', properties:{v:k}, geometry:{type:'LineString', coordinates:c}}); }
+  return FC(f);
 }
-const SJO = () => L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', {maxZoom:19, maxNativeZoom:18, attribution:'© OpenSeaMap'});
-const OSM = () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'});
-const KARTOR = {
-  sea: () => [OSM(), SJO()],
-  sat: () => [L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, maxNativeZoom:17, attribution:'© Esri, Maxar'})],
-  djup: () => [OSM(), L.tileLayer.wms('https://ows.emodnet-bathymetry.eu/wms', {layers:'emodnet:mean_multicolour', format:'image/png', transparent:true, opacity:.6, maxZoom:19, attribution:'Djup: EMODnet Bathymetry'}), SJO()]
-};
-function setMap(t){
-  if (!map) return;
-  if (!KARTOR[t]) t = 'sea';
-  if (base) base.remove();
-  base = L.layerGroup(KARTOR[t]()).addTo(map);
-  mapType = t; store.set('map', t); map.closePopup();
-  document.querySelectorAll('[data-map]').forEach(b => b.classList.toggle('sel', b.dataset.map === t));
-  depthAt = null; $('depth').hidden = true;
-  if (t === 'djup' && last) boatDepth(last);
+function linjeData(){
+  const f = [], dit = (m, r) => { if (m && last) f.push({type:'Feature', properties:{r}, geometry:{type:'LineString', coordinates:[[last.lon, last.lat], [m.lon, m.lat]]}}); }; dit(mal, 0); dit(mob, 1);
+  if (ankare) f.push({type:'Feature', properties:{a:1}, geometry:{type:'Polygon', coordinates:[Array.from({length:49}, (_, i) => { const w = i/48*2*Math.PI; return [ankare.lon+Math.sin(w)*ankare.r/(111195*Math.cos(ankare.lat*R)), ankare.lat+Math.cos(w)*ankare.r/111195]; })]}});
+  return FC(f);
 }
-/* Ungefärligt djup från EMODnet, medelvärde för en ruta på cirka 100 meter */
-async function depth(lat, lon){
+const ritaSpar = () => map?.getSource('spar')?.setData(sparData()), ritaLinjer = () => map?.getSource('linjer')?.setData(linjeData());
+async function stil(){
+  const sat = S.karta === 'sat', s = await (await fetch('https://tiles.openfreemap.org/styles/' + (morkt || sat ? 'dark' : 'positron'))).json(), c = natt ? NATT : morkt ? MORK : LJUS, r = {'raster-brightness-max':natt ? .35 : morkt ? .8 : 1};
+  if (sat) s.layers = s.layers.filter(l => l.type === 'symbol');
+  for (const l of s.layers){ const p = l.paint = l.paint || {};
+    if (l.type === 'background') p['background-color'] = c.bg;
+    else if (/^(water|waterway)$/.test(l.id)) p[l.type + '-color'] = c.water;
+    else if (l.id === 'building') p['fill-color'] = p['fill-outline-color'] = c.building;
+    else if (l.type === 'fill' && /wood|park|landcover|landuse/.test(l.id)) p['fill-color'] = /residential/.test(l.id) ? c.building : c.gron;
+    else if (l.type === 'line' && /motorway|highway/.test(l.id)) p['line-color'] = /casing/.test(l.id) ? c.casing : /motorway/.test(l.id) ? c.motorway : /major/.test(l.id) ? c.major : c.minor;
+    else if (l.type === 'symbol' && l.layout?.['text-field']){ if (JSON.stringify(l.layout['text-field']).includes('name_en')) l.layout['text-field'] = ['get', 'name']; if (!/shield/.test(l.id)){ p['text-color'] = sat ? (natt ? '#ff6a50' : '#ffffff') : c.text; p['text-halo-color'] = sat ? '#000000b0' : c.halo; p['text-halo-width'] = 1.5; } }
+  }
+  if (sat){ s.sources.sat = {type:'raster', tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize:256, maxzoom:17}; s.layers.unshift({id:'background', type:'background', paint:{'background-color':'#16262f'}}, {id:'sat', type:'raster', source:'sat', paint:{'raster-brightness-max':natt ? .3 : morkt ? .65 : 1, 'raster-saturation':natt ? -.7 : morkt ? -.2 : 0}}); }
+  if (S.djup){ s.sources.djup = {type:'raster', tiles:['https://ows.emodnet-bathymetry.eu/wms?service=WMS&version=1.1.1&request=GetMap&layers=emodnet:mean_multicolour&styles=&format=image/png&transparent=true&srs=EPSG:3857&width=256&height=256&bbox={bbox-epsg-3857}'], tileSize:256}; const i = s.layers.findLastIndex(l => l.type === 'fill' || l.type === 'raster' || l.type === 'background')+1; s.layers.splice(i, 0, {id:'djup', type:'raster', source:'djup', paint:{...r, 'raster-opacity':S.djupa/100}}); }
+  s.sources.linjer = {type:'geojson', data:linjeData()}; s.sources.spar = {type:'geojson', data:sparData()}; const acc = getComputedStyle(document.body).getPropertyValue('--acc').trim();
+  const runt = {'line-cap':'round', 'line-join':'round'}, eg = [{id:'ankyta', type:'fill', source:'linjer', filter:['has', 'a'], paint:{'fill-color':acc, 'fill-opacity':.16}}, {id:'ankring', type:'line', source:'linjer', filter:['has', 'a'], paint:{'line-color':acc, 'line-width':2.5}},
+    {id:'sparkant', type:'line', source:'spar', layout:runt, paint:{'line-color':natt ? '#000' : '#fff', 'line-width':S.sparb+3.5, 'line-opacity':.75}}, {id:'spar', type:'line', source:'spar', layout:runt, paint:{'line-color':S.spar === 'fart' ? sparFarg() : S.spar === 'rod' ? '#ff4d4d' : acc, 'line-width':S.sparb}},
+    {id:'malkant', type:'line', source:'linjer', filter:['has', 'r'], paint:{'line-color':'#fff', 'line-width':6, 'line-opacity':.6}}, {id:'mal', type:'line', source:'linjer', filter:['has', 'r'], paint:{'line-color':['case', ['==', ['get', 'r'], 1], '#e5202f', acc], 'line-width':3.2, 'line-dasharray':[2, 1.6]}}];
+  const k = s.layers.findIndex(l => l.type === 'symbol'), plats = k < 0 ? s.layers.length : k; s.layers.splice(plats, 0, ...eg);
+  if (S.marken){ s.sources.sjo = {type:'raster', tiles:['https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png'], tileSize:256, minzoom:9, maxzoom:18}; s.layers.push({id:'sjo', type:'raster', source:'sjo', paint:r}); }
+  return s;
+}
+async function tema(){
+  const p = last || {lat:57.67, lon:11.76}; natt = S.tema === 'natt'; morkt = natt || S.tema === 'morkt' || S.tema === 'auto' && sol(Date.now(), p.lat, p.lon) < -2;
+  const b = document.body.classList; b.toggle('dark', morkt && !natt); b.toggle('natt', natt); natt ? document.body.style.removeProperty('--acc') : document.body.style.setProperty('--acc', (ACC[S.accent] || ACC.Blå)[morkt ? 1 : 0]); document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--bg').trim();
+  const nyckel = [morkt, natt, S.accent, S.karta, S.djup, S.djupa, S.marken, S.spar, S.sparb].join(); if (nyckel === stilNu) return; stilNu = nyckel; batNyckel = '';
+  $('attk').textContent = (S.karta === 'sat' ? ' · Bild: Esri, Maxar' : '') + (S.marken ? ' · OpenSeaMap' : '') + (S.djup ? ' · EMODnet' : ''); ritaBat();
+  if (!window.maplibregl) return kartfel(); const no = ++stilNo;
   try {
-    const res = await fetch(`https://rest.emodnet-bathymetry.eu/depth_sample?geom=POINT(${lon.toFixed(5)}%20${lat.toFixed(5)})`, {signal:AbortSignal.timeout(10000)});
-    if (!res.ok) return 'Djupet kunde inte hämtas';
-    const txt = await res.text(), z = txt ? JSON.parse(txt)?.avg : null;
-    return typeof z !== 'number' || z >= 0 ? 'Inget djup här' : z > -1 ? 'Under 1 m' : 'Ca ' + Math.round(-z) + ' m djupt';
-  } catch(e){ return 'Djupet kunde inte hämtas'; }
+    const s = await stil(); if (no !== stilNo) return; if (map) return map.setStyle(s, {diff:false});
+    map = new maplibregl.Map({container:'map', style:s, center:last ? [last.lon, last.lat] : [11.72, 57.66], zoom:last ? 14 : 10.5, attributionControl:false, fadeDuration:0, maxPitch:75, dragRotate:true});
+    map.on('error', () => {}); map.on('resize', placera); map.on('movestart', e => { if (e.originalEvent) slapp(); }); map.on('move', () => { $('norr').firstElementChild.style.transform = `rotate(${-map.getBearing()}deg)`; }); map.on('click', e => visaPunkt({lat:e.lngLat.lat, lon:e.lngLat.wrap().lng}));
+    nalar(); if (last) folj(last, true);
+  } catch(e){ stilNu = ''; if (!map) kartfel(); }
 }
-let depthAt = null, depthTime = 0;
-async function boatDepth(p){ // frågar högst var femte sekund och bara när båten flyttat sig
-  if (mapType !== 'djup' || Date.now()-depthTime < 5000 || (depthAt && metres(depthAt, p) < 40)) return;
-  depthAt = p; depthTime = Date.now();
-  const txt = await depth(p.lat, p.lon);
-  if (mapType !== 'djup' || !mode) return;
-  if (txt.includes('kunde')) depthAt = null;
-  $('depth').innerHTML = txt + ' <small>ungefärligt, ej för navigation</small>'; $('depth').hidden = false;
+let kartF = false; function kartfel(){ kartF = true; if (!last) say('Kartan kunde inte laddas, försöker igen', true); }
+const IKON = {ank:$('ank').querySelector('svg').outerHTML};
+function nalar(){ if (!map) return; nal.forEach(m => m.remove()); nal = []; const ny = (p, k, h = '', o = {}) => { const e = document.createElement('div'); e.className = 'nal ' + k; e.innerHTML = h; nal.push(new maplibregl.Marker({element:e, ...o}).setLngLat([p.lon, p.lat]).addTo(map)); return e; };
+  platser.forEach(p => { const e = ny(p, 'plats'); e.title = p.namn; }); if (mal) ny(mal, ''); if (mob) ny(mob, 'rod'); if (punkt) ny(punkt, ''); if (ankare) ny(ankare, 'ank', IKON.ank); }
+/* Båten står alltid på samma plats på skärmen medan kartan rör sig under den. Flyttar man kartan själv blir den en nål. */
+const smal = () => innerHeight >= innerWidth, lutning = () => S.norr || S.vy === 'ovan' ? 0 : S.vy === 'dronare' ? 64 : 48;
+function pad(){ const b = $('mapbox').getBoundingClientRect(), hel = document.body.classList.contains('hel'), P = $('panel').getBoundingClientRect(), o = {left:0, right:0, top:0, bottom:0, w:b.width, h:b.height, smal:smal()};
+  if (smal()) o.top = hel ? 0 : Math.max(0, P.bottom-b.top); else if (!hel) S.sida === 'vanster' ? o.right = Math.max(0, b.right-P.left) : o.left = Math.max(0, P.right-b.left);
+  if (!S.norr){ const k = (o.h-o.top)*(S.vy === 'dronare' ? .34 : .28); o.top += k; } if (smal()) o.bottom = 60; else if (o.h < 520) o.bottom = 90; return o; }
+const har3D = () => !!window.Bat3D && Bat3D.starta(), svallPa = () => S.svall && knots > 1 && !document.hidden;
+let batNyckel = '', batN = 0;
+function ritaBat(){
+  if (S.bat === 'pil' || !har3D()) return false; const st = Math.round(360*S.batst/100), px = Math.round(st*Math.min(2, devicePixelRatio || 1)), lut = lutning(), f = S.svall ? Math.min(1, (knots || 0)/24) : 0;
+  const k = [S.bat, S.farg, S.accent, morkt, natt, lut, px, f.toFixed(2), svallPa() ? batN : 0].join(); if (k === batNyckel) return true; const c = $('bat').querySelector('canvas'); if (c.width !== px) c.width = c.height = px;
+  if (!Bat3D.rita(c, {px, modell:S.bat, farg:LACK[S.farg], accent:ACC[S.accent][0], hojd:lut ? 90-lut : 89, skala:.46, skarp:1.3, fart:f, tid:batN*.09, kant:morkt ? .4 : 0, studio:natt ? .3 : morkt ? .9 : 1, skugga:.42, mjuk:1, mitt:0})) return false; batNyckel = k; return true;
 }
-function showTrack(segs){ if (map){ const l = segs.map(s => s.map(p => [p[0], p[1]])); halo.setLatLngs(l); line.setLatLngs(l); } }
-function showBoat(p){
-  if (!map) return;
-  if (!boat) boat = L.marker([p.lat, p.lon], {interactive:false, icon:L.divIcon({className:'', iconSize:[46,46], html:'<svg class="boat" viewBox="-23 -23 46 46" width="46" height="46"><path d="M0-20C9-9 10 4 8 17H-8C-10 4-9-9 0-20Z" fill="#fff" stroke="#000" stroke-width="2.5"/><path d="M0-10V9" stroke="#c22" stroke-width="3"/></svg>'})}).addTo(map);
-  boat.setLatLng([p.lat, p.lon]); boatDepth(p);
-  if (head !== null) boat.getElement().querySelector('svg').style.transform = `rotate(${head}deg)`;
-  if (follow) map.setView([p.lat, p.lon], Math.max(map.getZoom(), 15), {animate:false});
+function placera(){
+  const e = $('bat'), q = pad(), x = (q.left+q.w-q.right)/2, y = (q.top+q.h-q.bottom)/2, d3 = ritaBat(), st = d3 ? 360*S.batst/100 : 62; e.className = d3 ? '' : 'pil';
+  Object.assign(e.style, {left:x-st/2 + 'px', top:y-st/2 + 'px', width:st + 'px', height:st + 'px', display:last && foljer && map ? 'block' : 'none', transform:`rotate(${S.norr && head !== null ? head : 0}deg)`});
+  const b = $('mapbox').getBoundingClientRect(); $('hit').hidden = foljer || !last; $('hit').style.left = b.left+x + 'px'; $('hit').style.bottom = 'calc(max(14px,env(safe-area-inset-bottom)) + 112px)';
+  if (map && last && !foljer){ if (!batNal){ const n = document.createElement('div'); n.className = 'batpil'; n.innerHTML = '<svg viewBox="-29 -29 58 58"><path d="M0-22C9-11 11 4 9 18L0 13L-9 18C-11 4-9-11 0-22Z" fill="var(--acc)" stroke="#fff" stroke-width="3.500"/></svg>'; batNal = new maplibregl.Marker({element:n, rotationAlignment:'map', pitchAlignment:'map'}).setLngLat([last.lon, last.lat]).addTo(map); } batNal.setLngLat([last.lon, last.lat]).setRotation(head || 0); } else if (batNal){ batNal.remove(); batNal = null; }
 }
-function theme(t){ document.body.className = t; if (line) line.setStyle({color:getComputedStyle(document.body).getPropertyValue('--track').trim()}); store.set('ljus', t); }
+function folj(p, hopp){
+  if (!map) return; placera(); ritaLinjer(); if (!foljer) return; const q = pad();
+  const z = Math.max(8, Math.min(18, (S.vy === 'dronare' && !S.norr ? 15.6 : 15.9) - (S.autozoom ? Math.min(knots || 0, 40)/20 : .8) + S.zoom)), o = {center:[p.lon, p.lat], zoom:z, bearing:S.norr ? 0 : head || 0, pitch:lutning(), padding:{left:q.left, right:q.right, top:q.top, bottom:q.bottom}}, c = map.getCenter();
+  if (hopp || metres({lat:c.lat, lon:c.lng}, p) > 3000) map.jumpTo(o); else map.easeTo({...o, duration:1100, easing:t => t, essential:true});
+}
+function slapp(){ rorT = Date.now(); if (foljer){ foljer = false; placera(); } } function folja(){ foljer = true; if (last) folj(last); placera(); }
+function zooma(d){ if (foljer && last){ S.zoom = Math.max(-5, Math.min(3, S.zoom+d)); spara(); folj(last); } else if (map){ rorT = Date.now(); map.easeTo({zoom:map.getZoom()+d, duration:250}); } }
+setInterval(() => { if (svallPa() && foljer && last && map && !$('inst').open){ batN++; ritaBat(); } }, 90);
 
-/* ---------- Logg ---------- */
-function gpx(t){
-  return '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Knopmatare" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Tur ' + new Date(t.start).toISOString().slice(0,16) + '</name>' +
-    t.segs.map(s => '<trkseg>' + s.map(p => `<trkpt lat="${p[0]}" lon="${p[1]}"><time>${new Date(p[2]).toISOString()}</time></trkpt>`).join('') + '</trkseg>').join('') + '</trk></gpx>';
+/* ---------- Inställningar: panelen ---------- */
+const spara = () => store.set('inst', S);
+const FLIKAR = {
+  Utseende:[
+    ['val', 'tema', 'Färger', {auto:'Auto', ljust:'Ljust', morkt:'Mörkt', natt:'Rött nattljus'}, 'Auto blir mörkt när solen går ner. Rött nattljus skonar ögonen i mörker.'],
+    ['farg', 'accent', 'Accentfärg', Object.fromEntries(Object.entries(ACC).map(([k, v]) => [k, v[0]]))],
+    ['drag', 'toning', 'Hur kartan tonas in', [0, 100, 5], v => v ? v + ' %' : 'Av'],
+    ['drag', 'bredd', 'Kartans bredd', [35, 75, 1], v => v + ' %', 'Gäller när skärmen ligger ner.'],
+    ['val', 'sida', 'Kartan ligger till', {vanster:'Vänster', hoger:'Höger'}],
+    ['pa', 'intro', 'Startanimation', 'Båten svänger runt när appen öppnas'], ['knapp', 'Visa startanimationen', () => { $('inst').close(); intro(true); }]],
+  Mätare:[
+    ['val', 'inst', 'Fartmätare', {siffra:'Stor siffra', rund:'Rund mätare'}], ['val', 'storlek', 'Siffrans storlek', {normal:'Normal', stor:'Stor', storst:'Störst'}],
+    ['val', 'enhF', 'Fart i', {kn:'Knop', kmh:'km/h', ms:'m/s'}], ['val', 'enhS', 'Sträcka i', {m:'Meter', km:'Kilometer', M:'Sjömil'}], ['val', 'skala', 'Skalan går till', {20:'20', 40:'40', 60:'60', 80:'80'}, 'Växer av sig själv om du kör fortare.'],
+    ['pa', 'dec', 'Visa tiondelar'], ['pa', 'lugn', 'Lugnare siffror', 'Jämnar ut farten över några sekunder'], ['chips', 'rutor', 'Värden under farten', 'Välj upp till 9. De visas i den ordning du trycker.']],
+  Karta:[
+    ['val', 'karta', 'Karta', {sjo:'Ritad karta', sat:'Satellit'}], ['pa', 'marken', 'Sjömärken', 'Bojar, fyrar och prickar från OpenSeaMap'], ['pa', 'djup', 'Djup i färg', 'Ungefärligt djup, inte för navigation'], ['drag', 'djupa', 'Djupfärgernas styrka', [20, 90, 5], v => v + ' %'],
+    ['val', 'vy', 'Kameran', {nara:'Snett ovanifrån', dronare:'Drönare', ovan:'Rakt ovanifrån'}], ['val', 'norr', 'Uppåt på kartan', {false:'Färdriktning', true:'Norr'}, 'Med norr uppåt är text på sjömärkena lättast att läsa.'],
+    ['pa', 'autozoom', 'Zooma efter farten', 'Visar mer av vattnet framför när det går fort'], ['pa', 'hem', 'Hoppa tillbaka till båten', '20 sekunder efter att du flyttat kartan'],
+    ['val', 'spar', 'Spårets färg', {en:'Accent', rod:'Röd', fart:'Efter fart'}], ['val', 'sparb', 'Spårets bredd', {3:'Smal', 5:'Mellan', 8:'Bred'}]],
+  Båt:[
+    ['prov'], ['val', 'bat', 'Båt', {day:'Daycruiser', hytt:'Hyttbåt', segel:'Segelbåt', pil:'Pil'}], ['farg', 'farg', 'Skrovets färg', LACK], ['drag', 'batst', 'Storlek på kartan', [60, 150, 5], v => v + ' %'], ['pa', 'svall', 'Svall efter båten', 'Skummet växer med farten']],
+  Larm:[
+    ['pa', 'fartl', 'Varna när det går för fort', 'Bra i hamnar och vid fartbegränsning. Siffran blir röd.'], ['steg', 'fartg', 'Fartgräns', [1, 60, 1], v => v + ' ' + FART[S.enhF][1]], ['steg', 'radie', 'Ankarlarm vid', [10, 200, 5], v => v + ' m'], ['pa', 'ljud', 'Ljud vid fartvarning och framkomst', 'Ankarlarmet låter alltid'],
+    ['knapp', 'Testa larmljudet', () => setTimeout(siren, 60)], ['text', 'Ankarlarmet kräver att appen är öppen och skärmen tänd. Höj volymen och se till att läget Ljud av inte är på. Använd det som ett komplement till egen uppsikt.']],
+  Allmänt:[
+    ['pa', 'autolog', 'Starta turen själv', 'Loggningen börjar när båten gör mer än 2 knop'], ['pa', 'vaken', 'Håll skärmen tänd'], ['knapp', () => demoT ? 'Stoppa demo' : 'Kör demo', () => { $('inst').close(); demoT ? demoSlut() : demo(); }], ['hem'], ['knapp', 'Kontrollera karttjänsterna', kollaKallor], ['text', '', 'kallor'],
+    ['text', 'Boatspeed är en hjälp, inte ett godkänt sjökort. Djup, sjömärken och väder kan vara fel, gamla eller saknas. Använd alltid riktigt sjökort och egen uppsikt.'], ['knapp', 'Återställ alla inställningar', e => tva(e, () => { S = {...STD, rutor:[...STD.rutor]}; bruk(); rita('Allmänt'); })], ['text', 'Dina turer och platser påverkas inte av en återställning.'], ['logga']]
+};
+let flik = 'Utseende';
+function rita(f = flik){
+  flik = f; $('flikar').innerHTML = Object.keys(FLIKAR).map(k => `<button role="tab" aria-selected="${k === f}" class="${k === f ? 'sel' : ''}">${k}</button>`).join(''); [...$('flikar').children].forEach(b => b.onclick = () => { rita(b.textContent); $('sida').scrollTop = 0; });
+  const sida = $('sida'), y = sida.scrollTop; sida.innerHTML = '';
+  for (const r of FLIKAR[f]){
+    const [typ, k, namn, a, b, c] = r, e = document.createElement(typ === 'pa' ? 'label' : 'div'), satt = v => { S[k] = v; bruk(k); }; e.className = 'rad'; const hint = t => t ? `<small>${t}</small>` : '';
+    if (typ === 'val'){ const n = Object.keys(a).length; if (n > 2 && Object.values(a).join('').length > 15 || n > 3) e.classList.add('hog'); e.innerHTML = `<span>${namn}${hint(b)}</span><div class="val">${Object.entries(a).sort((x, y) => k === 'sparb' || k === 'skala' ? x[0]-y[0] : 0).map(([v, t]) => `<button data-v="${v}" class="${String(S[k]) === v ? 'sel' : ''}">${t}</button>`).join('')}</div>`;
+      e.querySelectorAll('button').forEach(x => x.onclick = () => { const v = x.dataset.v; satt(typeof STD[k] === 'number' ? +v : typeof STD[k] === 'boolean' ? v === 'true' : v); e.querySelectorAll('button').forEach(z => z.classList.toggle('sel', z === x)); }); }
+    else if (typ === 'pa'){ e.innerHTML = `<span>${namn}${hint(a)}</span><input type="checkbox" ${S[k] ? 'checked' : ''}>`; e.querySelector('input').onchange = ev => satt(ev.target.checked); }
+    else if (typ === 'farg'){ e.classList.add('hog'); e.innerHTML = `<span>${namn}<small>${S[k]}</small></span><div class="farger">${Object.entries(a).map(([n, h]) => `<button data-v="${n}" aria-label="${n}" class="${S[k] === n ? 'sel' : ''}" style="background:${h}"></button>`).join('')}</div>`; e.querySelectorAll('button').forEach(x => x.onclick = () => { satt(x.dataset.v); e.querySelector('small').textContent = x.dataset.v; e.querySelectorAll('button').forEach(z => z.classList.toggle('sel', z === x)); }); }
+    else if (typ === 'drag'){ e.classList.add('hog'); e.innerHTML = `<span>${namn}${hint(c)}</span><div class="drag"><input type="range" aria-label="${namn}" min="${a[0]}" max="${a[1]}" step="${a[2]}" value="${S[k]}"><output>${b(S[k])}</output></div>`; const i = e.querySelector('input'); i.oninput = () => { S[k] = +i.value; e.querySelector('output').textContent = b(S[k]); if (k !== 'djupa') bruk(k); }; i.onchange = () => bruk(k); }
+    else if (typ === 'steg'){ e.innerHTML = `<span>${namn}</span><div class="steg"><button aria-label="Mindre">−</button><b>${b(S[k])}</b><button aria-label="Större">+</button></div>`; const [m, p] = e.querySelectorAll('button'), st = d => { satt(Math.max(a[0], Math.min(a[1], S[k]+d*a[2]))); e.querySelector('b').textContent = b(S[k]); }; m.onclick = () => st(-1); p.onclick = () => st(1); }
+    else if (typ === 'chips'){ e.classList.add('hog'); e.innerHTML = `<span>${namn}${hint(a)}</span><div class="chips">${Object.keys(RUTOR).map(n => `<button data-v="${n}" aria-pressed="${S.rutor.includes(n)}" class="${S.rutor.includes(n) ? 'sel' : ''}">${n === 'sol' ? 'Solen' : n === 'djup' ? 'Djup' : RUTOR[n][0]}</button>`).join('')}</div>`;
+      e.querySelectorAll('button').forEach(x => x.onclick = () => { const v = x.dataset.v, har = S.rutor.includes(v); if (!har && S.rutor.length >= 9) return; satt(har ? S.rutor.filter(q => q !== v) : [...S.rutor, v]); x.classList.toggle('sel', !har); x.setAttribute('aria-pressed', !har); }); }
+    else if (typ === 'prov'){ e.className = ''; e.id = 'prov'; e.innerHTML = '<canvas width="840" height="840"></canvas>'; }
+    else if (typ === 'knapp'){ const x = document.createElement('button'); x.textContent = typeof k === 'function' ? k() : k; x.onclick = () => namn(x); sida.append(x); continue; }
+    else if (typ === 'text'){ const x = document.createElement('p'); x.textContent = k; if (namn) x.id = namn; if (!k) x.hidden = true; sida.append(x); continue; }
+    else if (typ === 'hem'){ if (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone) continue; if (instEv){ const x = document.createElement('button'); x.textContent = 'Installera appen'; x.onclick = async () => { const q = instEv; instEv = null; x.remove(); await q.prompt(); }; sida.append(x); } else { const x = document.createElement('p'); x.textContent = 'Som app på iPad: öppna sidan i Safari, tryck på dela-knappen och välj Lägg till på hemskärmen.'; sida.append(x); } continue; }
+    else if (typ === 'logga'){ e.className = ''; e.innerHTML = ORDM; }
+    sida.append(e);
+  }
+  sida.scrollTop = y; if (f === 'Båt') prov();
 }
-function listTrips(){
-  const trips = store.get('trips', []), box = $('trips'); box.innerHTML = trips.length ? '' : '<p>Inga turer än. Tryck Start när du kastar loss.</p>';
-  trips.forEach((t, i) => {
-    const e = document.createElement('div'); e.className = 'trip';
-    const min = Math.round((t.end-t.start)/60000);
-    e.innerHTML = `<b>${new Date(t.start).toLocaleString('sv-SE', {dateStyle:'medium', timeStyle:'short'})}</b><span>${meter(t.dist)} m · max ${num(t.max,1)} knop · ${Math.floor(min/60)} h ${min%60} min</span><div><button>Visa på karta</button><button>Ladda ner GPX</button><button>Ta bort</button></div>`;
-    const [show, dl, del] = e.querySelectorAll('button');
-    show.onclick = () => {
-      if (mode) return say('Stoppa turen först för att visa en gammal', true), $('logDlg').close();
-      trip = t; draw(); showTrack(t.segs); if (boat){ boat.remove(); boat = null; }
-      if (map) map.fitBounds(line.getBounds(), {padding:[40,40]});
-      say('Visar sparad tur'); $('logDlg').close();
-    };
-    dl.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([gpx(t)], {type:'application/gpx+xml'})); a.download = 'tur-' + new Date(t.start).toISOString().slice(0,16).replace(':', '') + '.gpx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
-    del.onclick = () => { if (!del.dataset.ok){ del.dataset.ok = 1; del.textContent = 'Säker? Ta bort'; return; } trips.splice(i, 1); store.set('trips', trips); listTrips(); };
-    box.append(e);
-  });
+let provR = 0, provV = -38;
+function prov(){ cancelAnimationFrame(provR); const c = $('prov')?.querySelector('canvas'); if (!c || !$('inst').open) return; if (S.bat === 'pil' || !har3D()){ $('prov').hidden = true; } else { $('prov').hidden = false; provV += .25; Bat3D.rita(c, {px:840, modell:S.bat, farg:LACK[S.farg], accent:ACC[S.accent][0], vinkel:provV, hojd:17, skala:S.bat === 'segel' ? .5 : .92, mitt:S.bat === 'segel' ? 5.2 : .6, skugga:.35, fart:S.svall ? .25 : 0, tid:performance.now()/1000, mjuk:1}); } provR = requestAnimationFrame(prov); }
+function bruk(k){ // verkställ alla val. Snabbt nog att göra helt varje gång
+  spara(); const b = document.body.classList, st = document.body.style, T = S.toning/100; b.toggle('vanster', S.sida === 'vanster'); b.toggle('rund', S.inst === 'rund'); b.toggle('utan', !T);
+  st.setProperty('--p', 100-S.bredd); st.setProperty('--o', T*16); st.setProperty('--f', T*16+6+T*16); st.setProperty('--st', {normal:1, stor:1.12, storst:1.24}[S.storlek]); const [, u] = FART[S.enhF]; $('unit').textContent = u; $('ru').textContent = u;
+  if (!k || k === 'rutor' || /^enh/.test(k)) bygRutor(); if (k === 'rutor' && last){ vadTid = 0; djupTid = 0; vader2(last); batDjup(last); }
+  skalaNu = ''; draw(); tema(); matt(); if (k === 'vaken' || !k) vaken(); if (k === 'spar') ritaSpar(); batNyckel = ''; if (map) map.resize(); placera(); if (last && foljer) folj(last, /^(bredd|sida|toning)$/.test(k));
+}
+function matt(){ if (!document.body.classList.contains('hel')) document.body.style.setProperty('--ph', $('panel').offsetHeight + 'px'); }
+async function kollaKallor(){
+  const e = $('kallor'); e.hidden = false; e.style.whiteSpace = 'pre-line'; const L = {'Karta':'https://tiles.openfreemap.org/styles/dark', 'Sjömärken':'https://tiles.openseamap.org/seamark/13/4364/2496.png', 'Satellit':'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/10/312/545', 'Djup i färg':'https://ows.emodnet-bathymetry.eu/wms?service=WMS&version=1.1.1&request=GetMap&layers=emodnet:mean_multicolour&styles=&format=image/png&transparent=true&srs=EPSG:3857&width=256&height=256&bbox=1252344,7827151,1291480,7866287', 'Djup vid båten':'https://rest.emodnet-bathymetry.eu/depth_sample?geom=POINT(11.50000%2057.60000)', 'Vind':'https://api.open-meteo.com/v1/forecast?latitude=57.6&longitude=11.5&current=wind_speed_10m', 'Vågor':'https://marine-api.open-meteo.com/v1/marine?latitude=57.6&longitude=11.5&current=wave_height'}, ut = {}; const visa = () => e.textContent = Object.keys(L).map(k => `${k}: ${ut[k] || 'kontrollerar …'}`).join('\n'); visa();
+  await Promise.all(Object.entries(L).map(async ([k, u]) => { try { const r = await fetch(u, {signal:AbortSignal.timeout(15000), cache:'no-store'}); ut[k] = r.ok ? 'fungerar' : 'svarar med fel ' + r.status; } catch(x){ ut[k] = 'går inte att nå'; } visa(); }));
+}
+function oppna(f){ $('inst').showModal(); rita(f); if (f) $('sida').scrollTop = 0; }
+
+/* ---------- Loggen ---------- */
+function skiss(t){ const p = t.segs.flat(), st = Math.max(1, Math.floor(p.length/80)), la = p.map(q => q[0]), lo = p.map(q => q[1]), k = Math.cos(la[0]*R), a = Math.min(...la), b = Math.max(...la), c = Math.min(...lo), d = Math.max(...lo), s = Math.min(64/Math.max((d-c)*k, 1e-5), 46/Math.max(b-a, 1e-5)), ox = (84-(d-c)*k*s)/2, oy = (64+(b-a)*s)/2;
+  return `<svg viewBox="0 0 84 64" aria-hidden="true">${t.segs.filter(g => g.length > 1).map(g => `<polyline points="${g.filter((_, i) => i%st === 0 || i === g.length-1).map(q => (ox+(q[1]-c)*k*s).toFixed(1) + ',' + (oy-(q[0]-a)*s).toFixed(1)).join(' ')}" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>`; }
+function logg(f = 'turer'){
+  [...$('lflikar').children].forEach(b => { b.className = b.dataset.l === f ? 'sel' : ''; b.onclick = () => logg(b.dataset.l); }); const box = $('lsida'); box.innerHTML = '';
+  if (f === 'platser'){
+    if (!platser.length) box.innerHTML = '<p>Inga platser än. Tryck på kartan och välj Spara plats.</p>';
+    platser.forEach((p, i) => { const e = document.createElement('div'); e.className = 'tur'; e.style.gridTemplateColumns = '1fr'; e.innerHTML = `<b>${esc(p.namn)}</b><span>${last ? avst(metres(last, p)) + ', ' + vader(bearing(last, p)) + ' · ' : ''}${grad(p.lat, 'N', 'S')} ${grad(p.lon, 'O', 'V')}</span><div><button>Gå hit</button><button>Visa</button><button>Ta bort</button></div>`; const [g, v, x] = e.querySelectorAll('button'); g.onclick = () => { $('logg').close(); gaTill(p, p.namn); }; v.onclick = () => { $('logg').close(); if (map){ slapp(); map.easeTo({center:[p.lon, p.lat], zoom:14, pitch:0, bearing:0}); } }; x.onclick = () => tva(x, () => { platser.splice(i, 1); store.set('platser', platser); nalar(); logg('platser'); }); box.append(e); }); return;
+  }
+  const T = store.get('trips', []); if (!T.length){ box.innerHTML = '<p>Inga turer än. Tryck Starta tur när du kastar loss, eller låt appen starta själv.</p>'; return; }
+  const [a, b] = S.enhS === 'm' ? [num(T.reduce((x, t) => x+t.dist, 0)/1000, 1), 'km'] : langd(T.reduce((x, t) => x+t.dist, 0)); box.innerHTML = `<div class="summa"><div><b>${T.length}</b><span>${T.length === 1 ? 'tur' : 'turer'}</span></div><div><b>${a} ${b}</b><span>totalt</span></div><div><b>${fartTxt(Math.max(...T.map(t => t.max)))} ${FART[S.enhF][1]}</b><span>högsta fart</span></div></div>`;
+  T.forEach((t, i) => { const e = document.createElement('div'); e.className = 'tur'; e.innerHTML = `${skiss(t)}<b>${new Date(t.start).toLocaleString('sv-SE', {dateStyle:'medium', timeStyle:'short'})}</b><span>${turText(t)}</span><div><button>Visa på karta</button><button>Ladda ner GPX</button><button>Ta bort</button></div>`; const [v, l, x] = e.querySelectorAll('button');
+    v.onclick = () => { $('logg').close(); if (tur) return say('Stoppa turen först för att visa en gammal', true); visaTur(t); };
+    l.onclick = async () => { const n = 'tur-' + new Date(t.start).toISOString().slice(0, 16).replace(':', '') + '.gpx', fil = new File([gpx(t)], n, {type:'application/gpx+xml'}); if (navigator.standalone && navigator.canShare?.({files:[fil]})) return navigator.share({files:[fil]}).catch(() => {}); const q = document.createElement('a'); q.href = URL.createObjectURL(fil); q.download = n; q.click(); setTimeout(() => URL.revokeObjectURL(q.href), 5000); };
+    x.onclick = () => tva(x, () => { T.splice(i, 1); store.set('trips', T); totM = null; if (visad && visad.start === t.start) visaSlut(); logg(); rutor(); }); box.append(e); });
 }
 
 /* ---------- Knappar ---------- */
-$('start').onclick = () => { if (mode === 'gps') stop(); else { if (mode) stop(); start(); } };
-$('demo').onclick = () => { if (mode === 'demo') stop(); else if (mode) say('Stoppa turen först', true); else demo(); };
-$('follow').onclick = () => { follow = true; if (map && last) showBoat(last); else if (map && line.getLatLngs().flat().length) map.fitBounds(line.getBounds(), {padding:[40,40]}); };
-$('light').onclick = () => theme({'':'dag', dag:'natt', natt:''}[document.body.className] ?? '');
-$('full').onclick = async () => { try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch(e){ say('Helskärm stöds inte här', true); } };
-$('mapBtn').onclick = () => $('mapDlg').showModal();
-$('logBtn').onclick = () => { listTrips(); $('logDlg').showModal(); };
-document.querySelectorAll('.close').forEach(b => b.onclick = () => b.closest('dialog').close());
-document.querySelectorAll('[data-map]').forEach(b => b.onclick = () => { setMap(b.dataset.map); $('mapDlg').close(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden){ if (mode === 'gps') store.set('cur', trip); } else if (mode) awake(); });
-setInterval(() => { if (mode === 'gps' && Date.now()-lastFix > 8000 && last) lose('Ingen ny GPS-signal …'); else if (mode) draw(); }, 1000);
+$('tur').onclick = () => demoT ? demoSlut() : tur ? stoppaTur() : startaTur();
+$('zin').onclick = () => zooma(.6); $('zut').onclick = () => zooma(-.6); $('hit').onclick = () => { visaSlut(); folja(); };
+$('norr').onclick = () => { S.norr = !S.norr; bruk('norr'); folja(); };
+$('hel').onclick = () => { document.body.classList.toggle('hel'); matt(); if (map) map.resize(); placera(); if (last && foljer) folj(last, true); };
+$('set').onclick = () => oppna(); $('log').onclick = () => { $('logg').showModal(); logg(); };
+document.querySelectorAll('[data-stang]').forEach(b => b.onclick = () => b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+const rv = () => $('rV').textContent = S.radie + ' m'; $('rM').onclick = () => { S.radie = Math.max(10, S.radie-5); spara(); rv(); }; $('rP').onclick = () => { S.radie = Math.min(200, S.radie+5); spara(); rv(); };
+$('ank').onclick = () => { if (ankare) return; if (demoT) return say('Stoppa demon först', true); rv(); $('dAnk').showModal(); };
+$('ankHar').onclick = () => { $('dAnk').close(); if (!last) return say('Ingen säker position än, vänta på GPS', true); ankare = {lat:last.lat, lon:last.lon, r:S.radie, t:Date.now(), d:0}; ankSett = Date.now(); tystad = false; visaSlut(); ankSpara(); folja(); };
+const ankR = d => { ankare.r = Math.max(10, Math.min(200, ankare.r+d)); S.radie = ankare.r; spara(); larmSlut(); ankSpara(); }; $('ankMinus').onclick = () => ankR(-5); $('ankPlus').onclick = () => ankR(5); $('ankUpp').onclick = e => tva(e.currentTarget, () => { ankare = null; larmSlut(); ankSpara(); });
+$('tyst').onclick = () => { tystad = true; larmSlut(); };
+$('mob').onclick = () => { const p = last || hist[0]; if (!p) return say('Ingen position att markera. Nöd: VHF 16 eller 112.', true); if (mob) return folja(); mob = {lat:p.lat, lon:p.lon, t:Date.now(), demo:!!demoT}; if (!demoT) store.set('mob', mob); pling(); malKort(); nalar(); ritaLinjer(); folja(); };
+$('mobSlut').onclick = e => tva(e.currentTarget, mobBort); $('malSlut').onclick = malBort; $('visaSlut').onclick = visaSlut;
+$('pGa').onclick = () => gaTill(punkt, 'Vald punkt'); $('pBort').onclick = punktBort; $('pSpara').onclick = () => { $('namn').value = ''; $('dNamn').showModal(); $('namn').focus(); };
+$('namnOk').onclick = () => { if (!punkt) return; platser.unshift({lat:punkt.lat, lon:punkt.lon, namn:$('namn').value.trim() || 'Plats ' + (platser.length+1)}); store.set('platser', platser); $('dNamn').close(); punktBort(); };
+$('namn').onkeydown = e => { if (e.key === 'Enter') $('namnOk').click(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden){ if (tur && !demoT) store.set('cur', tur); } else { vaken(); lyssna(); } });
+addEventListener('pagehide', () => { if (tur && !demoT) store.set('cur', tur); });
+let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { matt(); batNyckel = ''; placera(); if (last && foljer) folj(last, true); }, 120); });
+let tick = 0;
+setInterval(() => {
+  tick++; rutor(); malKort(); ankKort(); if (larmar && tick%2 === 0) siren(); if (tick%60 === 0) tema(); if (kartF && !map && tick%20 === 0){ stilNu = ''; tema(); }
+  if (!foljer && S.hem && !visad && !punkt && last && Date.now()-rorT > 20000 && !document.querySelector('dialog[open]')) folja();
+  if (demoT) return; const still = Date.now()-lastFix;
+  if (ankare && Date.now()-ankSett > 30000 && !tystad && !larmar) larm('GPS-signalen är borta', 'Ankarlarmet ser inte var båten är');
+  if (still > 3000 && tick%3 === 0 && navigator.geolocation) navigator.geolocation.getCurrentPosition(gps, () => {}, {...OPT, timeout:5000});
+  if (still > 12000 && tick%12 === 0) lyssna(); if (still > 8000 && last) lose('Ingen ny GPS-signal …');
+}, 1000);
 
-/* ---------- Webbapp ---------- */
+/* ---------- Startanimation ---------- */
+function intro(igen){
+  let I = $('intro'); if (igen){ I?.remove(); I = document.createElement('div'); I.id = 'intro'; I.innerHTML = '<canvas></canvas><b></b>'; document.body.append(I); } if (!I) return; const bort = () => { I.remove(); };
+  if (!igen && (!S.intro || matchMedia('(prefers-reduced-motion:reduce)').matches) || !har3D()) return bort();
+  const b = I.querySelector('b'), cv = I.querySelector('canvas'), id = S.bat === 'pil' ? 'day' : S.bat; b.innerHTML = ORDM; const ps = [...b.querySelectorAll('path')]; ps.forEach(p => p.style.strokeDashoffset = 1); let t0 = 0, slut = false; const mj = (a, c, t) => { t = Math.max(0, Math.min(1, (t-a)/(c-a))); return t*t*(3-2*t); }; I.onclick = () => slut = true;
+  const bild = nu => { if (!I.isConnected) return; if (!t0) t0 = nu; const t = (nu-t0)/1000, W = innerWidth, H = innerHeight, d = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(W*d)){ cv.width = Math.round(W*d); cv.height = Math.round(H*d); }
+    const Q = Math.min(1500, Math.max(W, H)*1.25*d), e = mj(0, 3.4, t), vin = -150+e*112+mj(3.4, 5, t)*6, ut = mj(4, 4.8, t); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+    Bat3D.rita(cv, {px:Q, modell:id, farg:LACK[S.farg], accent:ACC[S.accent][0], vinkel:vin, hojd:11+(1-e)*16, skala:(id === 'segel' ? .6 : .56)*(1+.25*e+ut*.6), mitt:id === 'segel' ? 5 : 1.1, vatten:mj(0, .8, t), fart:mj(.1, .8, t)*(1-mj(2.2, 3.6, t))*.9, stamp:Math.sin(t*1.9)*.7, rull:Math.sin(t*1.4)*1.6-mj(.3, 1.2, t)*(1-mj(2, 3.2, t))*9, tid:t*1.2, mjuk:1, x:(cv.width-Q)/2, y:(cv.height-Q)/2-H*d*.06, w:Q, alfa:mj(0, .5, t)});
+    b.style.opacity = mj(1.5, 1.9, t); ps.forEach((p, i) => p.style.strokeDashoffset = 1-mj(1.5+i*.09, 2.3+i*.09, t)); I.style.opacity = 1-ut; if (slut || t > 4.8) return bort(); requestAnimationFrame(bild); }; requestAnimationFrame(bild);
+}
+
+/* ---------- Start ---------- */
+let instEv = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; });
 if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
-if (matchMedia('(display-mode: fullscreen)').matches) $('full').hidden = true; // installerad app är redan i helskärm
-let installEvent = null;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; $('install').hidden = false; });
-addEventListener('appinstalled', () => { $('install').hidden = true; say('Knopmätaren är installerad'); });
-$('install').onclick = async () => { const e = installEvent; installEvent = null; $('install').hidden = true; if (e) await e.prompt(); };
-
-store.del('key'); // tidigare Google-nyckel används inte längre
-initMap(); theme(store.get('ljus', '')); draw();
-const cur = store.get('cur', null); // Räddar en tur om sidan stängdes mitt i
-if (cur && archive(cur) !== false){ store.del('cur'); if (hasTrack(cur)) say('Förra turen räddades till Logg'); }
+const cur = store.get('cur', null);
+if (cur){ const s = (cur.segs || []).flat().pop(); if (s && Date.now()-s[2] < 18e5 && !cur.end){ tur = cur; turKnapp(); } else if (arkivera(cur) !== false) store.del('cur'); } // en tur som avbröts nyss fortsätter, en äldre läggs i Logg
+bruk(); ankKort(); malKort(); intro(); lyssna();
 </script>
 </body>
 </html>
