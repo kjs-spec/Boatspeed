@@ -1,5 +1,5 @@
 // Sparar appen på surfplattan så att den startar utan internet, och kartan där du redan varit
-const CACHE = 'boatspeed-v5', KARTA = 'boatspeed-karta', MAX = 4000;
+const CACHE = 'boatspeed-v6', KARTA = 'boatspeed-karta', MAX = 4000;
 const LOCAL = ['./', 'bat3d.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const CDN = ['https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css', 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js'];
 self.addEventListener('install', e => e.waitUntil((async () => {
@@ -24,7 +24,7 @@ async function karta(url){
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   if (CDN.includes(req.url)) return e.respondWith((async () => await caches.match(req.url) || save(req.url, await fetch(req.url)))());
-  if (/^https:\/\/tiles\.(openfreemap|openseamap)\.org\//.test(req.url) && req.mode !== 'no-cors') return e.respondWith(karta(req.url));
+  if (/^https:\/\/(tiles\.(openfreemap|openseamap)|tile\.openstreetmap)\.org\//.test(req.url) && req.mode !== 'no-cors') return e.respondWith(karta(req.url));
   if (req.url.startsWith(self.registration.scope)) e.respondWith((async () => {
     const c = await caches.open(CACHE), old = await c.match(req, {ignoreSearch:true}) || (req.mode === 'navigate' ? await c.match('./') : null);
     return natetForst(fetch(req, {cache:'no-cache'}).then(res => save(req, res)), old, 4000);

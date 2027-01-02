@@ -102,6 +102,13 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .hel .main{container-type:normal}.hel #siffra{display:block!important}.hel #rund,.hel .stapel,.hel .ruta:nth-child(n+4){display:none}
 .hel #speed{font-size:104px}.hel #status{font-size:14px;max-width:270px}.hel .rutor{margin-top:12px;grid-template-columns:repeat(3,auto);gap:16px}.hel .ruta b{font-size:20px}.hel .ruta b.tva{font-size:14px}.hel .ruta span{font-size:13px}
 .hel .korten{left:330px}.vanster.hel .korten{right:330px}
+/* Kartan som egen del, med ram i stället för toning */
+.egen:not(.hel) #mapbox{top:16px;bottom:16px;right:16px;left:calc(var(--p)*1% + 14px);border-radius:26px;overflow:hidden;isolation:isolate;box-shadow:0 0 0 1px var(--line),0 6px 26px #0003}
+.egen.vanster:not(.hel) #mapbox{left:16px;right:calc(var(--p)*1% + 14px)}
+.egen:not(.hel) .docka{right:30px;bottom:46px}.egen:not(.hel) .hoger{right:30px;top:30px}.egen:not(.hel) .att{right:34px;bottom:25px}
+.egen.vanster:not(.hel) .docka,.egen.vanster:not(.hel) .hoger{right:auto;left:30px}.egen.vanster:not(.hel) .att{right:auto;left:34px}
+.egen:not(.hel) .korten{top:30px;right:96px;left:calc(var(--p)*1% + 30px)}.egen.vanster:not(.hel) .korten{left:96px;right:calc(var(--p)*1% + 30px)}
+.klassisk .att{color:#26343f;text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 4px #fff}
 /* Inställningar: ett sidoblad, så att ändringarna syns bredvid */
 dialog{border:0;color:var(--ink);background:var(--bg);box-shadow:0 10px 60px #0007;padding:0}
 dialog::backdrop{background:#0000}
@@ -170,10 +177,13 @@ dialog[open].blad{display:flex;flex-direction:column}
  .korten,.vanster .korten{left:18px;right:18px;top:calc(var(--ph) + 8px);align-items:flex-start}
  .hel .korten,.vanster.hel .korten{top:270px;left:18px;right:18px}
  .hel .panel,.vanster.hel .panel{inset:max(18px,env(safe-area-inset-top)) auto auto 18px;padding:14px 22px 16px}
+ .egen:not(.hel) #mapbox,.egen.vanster:not(.hel) #mapbox{left:14px;right:14px;top:calc(var(--ph) + 2px);bottom:max(14px,env(safe-area-inset-bottom))}
+ .egen:not(.hel) .docka,.egen.vanster:not(.hel) .docka{left:24px;right:24px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 30px)}.egen:not(.hel) .hoger,.egen.vanster:not(.hel) .hoger{left:auto;right:24px;top:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 122px)}
+ .egen:not(.hel) .att,.egen.vanster:not(.hel) .att{left:auto;right:28px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 9px)}.egen:not(.hel) .korten,.egen.vanster:not(.hel) .korten{left:26px;right:26px;top:calc(var(--ph) + 14px)}
  #inst,#logg,.vanster #inst,.vanster #logg{inset:auto 0 0 0;width:100vw;height:56dvh;border-radius:26px 26px 0 0}
  #logg{height:80dvh}.topp{padding-top:18px}
 }
-@media(max-width:600px){.rutor{gap:10px}.ruta b{font-size:19px}.ruta b.tva{font-size:13px}.ruta span{font-size:13px}.docka button{font-size:min(12px,2.85vw);min-height:58px}#status{font-size:15px}.ruta:nth-child(n+7){display:none}.val button{padding:0 10px;font-size:15px}.sida{padding:4px 18px 30px}.rad{font-size:17px}}
+@media(max-width:600px){.korten{z-index:2}.rutor{gap:10px}.ruta b{font-size:19px}.ruta b.tva{font-size:13px}.ruta span{font-size:13px}.docka button{font-size:min(12px,2.85vw);min-height:58px}#status{font-size:15px}.ruta:nth-child(n+7){display:none}.val button{padding:0 10px;font-size:15px}.sida{padding:4px 18px 30px}.rad{font-size:17px}}
 @media(min-aspect-ratio:1/1) and (max-height:520px){
  .ruta:nth-child(n+4){display:none}.ruta b{font-size:19px}.ruta b.tva{font-size:13px}.ruta span{font-size:13px}.skala{display:none}#status{font-size:14px}.unit{font-size:16px;margin:0}
  .docka button{min-width:60px;min-height:50px;font-size:12px;gap:2px}.docka svg.i{width:22px;height:22px}.hoger{gap:6px}.hoger button{min-height:44px;min-width:44px}.hel #speed{font-size:64px}
@@ -218,7 +228,7 @@ dialog[open].blad{display:flex;flex-direction:column}
   <button id="log"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h7a3.500 3.500 0 0 0 0-7h-4a3.500 3.500 0 0 1 0-7h3"/></svg>Logg</button>
   <button id="set"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Inställningar</button>
  </div>
- <div class="att">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · OpenFreeMap<span id="attk"></span> · Ej för navigation</div>
+ <div class="att">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a><span id="attk"></span> · Ej för navigation</div>
 </div>
 <dialog id="inst" class="blad"><div class="topp"><h2>Inställningar</h2><button data-stang>Klar</button></div><div class="flikar" id="flikar" role="tablist"></div><div class="sida" id="sida"></div></dialog>
 <dialog id="logg" class="blad"><div class="topp"><h2>Logg</h2><button data-stang>Klar</button></div><div class="flikar" id="lflikar"><button data-l="turer">Turer</button><button data-l="platser">Platser</button></div><div class="sida" id="lsida"></div></dialog>
@@ -243,7 +253,7 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>
 const ORDM = '<svg class="ordm" viewBox="-3 -6 223 32" role="img" aria-label="Boatspeed"><g class="o1"><path pathLength="1" d="M1.300 10H11A4.350 4.350 0 0 0 11 1.300H1.300V18.700H12A4.350 4.350 0 0 0 12 10H11"/><path pathLength="1" transform="translate(24 0)" d="M9.500 1.300H8.700A8.700 8.700 0 0 0 8.700 18.700H10.300A8.700 8.700 0 0 0 10.300 1.300H9.500"/><path pathLength="1" transform="translate(49 0)" d="M.6 20L9.500 1.600L18.400 20"/><path class="vag" pathLength="1" transform="translate(49 0)" d="M4.800 16.200q2.350-2.600 4.700 0t4.700 0"/><path pathLength="1" transform="translate(72 0)" d="M0 1.300H17M8.500 1.300V20"/></g><g class="o2"><path pathLength="1" transform="translate(102 0)" d="M16.500 1.300H5.600A4.350 4.350 0 0 0 5.600 10H12.400A4.350 4.350 0 0 1 12.400 18.700H1"/><path pathLength="1" transform="translate(127 0)" d="M1.300 20V1.300H11.500A4.900 4.900 0 0 1 11.500 11.100H1.300"/><path pathLength="1" transform="translate(152 0)" d="M15.500 1.300H1.300V18.700H15.500M1.300 10H11.500"/><path pathLength="1" transform="translate(176 0)" d="M15.500 1.300H1.300V18.700H15.500M1.300 10H11.500"/><path pathLength="1" transform="translate(200 0)" d="M1.300 1.300H7.800A8.700 8.700 0 0 1 7.800 18.700H1.300Z"/></g></svg>';
 
 /* ---------- Inställningar: värden ---------- */
-const STD = {tema:'auto', accent:'Blå', sida:'hoger', bredd:56, toning:60, intro:true,
+const STD = {tema:'auto', accent:'Blå', sida:'hoger', bredd:56, ram:'fade', toning:60, intro:true,
   inst:'siffra', storlek:'normal', dec:true, skala:40, enhF:'kn', enhS:'m', lugn:false, rutor:['max', 'str', 'tid', 'kurs', 'djup', 'vind'],
   karta:'sjo', marken:true, djup:false, djupa:55, norr:false, vy:'nara', zoom:0, autozoom:true, hem:true, spar:'en', sparb:5,
   bat:'day', farg:'Vit', svall:true, batst:100, fartl:false, fartg:5, ljud:true, radie:40, autolog:true, vaken:true};
@@ -447,7 +457,7 @@ function linjeData(){
 }
 const ritaSpar = () => map?.getSource('spar')?.setData(sparData()), ritaLinjer = () => map?.getSource('linjer')?.setData(linjeData());
 async function stil(){
-  const sat = S.karta === 'sat', s = await (await fetch('https://tiles.openfreemap.org/styles/' + (morkt || sat ? 'dark' : 'positron'))).json(), c = natt ? NATT : morkt ? MORK : LJUS, r = {'raster-brightness-max':natt ? .35 : morkt ? .8 : 1};
+  const sat = S.karta === 'sat', s = S.karta === 'klassisk' ? {version:8, sources:{osm:{type:'raster', tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize:256, maxzoom:19}}, layers:[{id:'background', type:'background', paint:{}}, {id:'osm', type:'raster', source:'osm', paint:{'raster-brightness-max':natt ? .3 : 1, 'raster-saturation':natt ? -.6 : 0}}]} : await (await fetch('https://tiles.openfreemap.org/styles/' + (morkt || sat ? 'dark' : 'positron'))).json(), c = natt ? NATT : morkt ? MORK : LJUS, r = {'raster-brightness-max':natt ? .35 : morkt ? .8 : 1};
   if (sat) s.layers = s.layers.filter(l => l.type === 'symbol');
   for (const l of s.layers){ const p = l.paint = l.paint || {};
     if (l.type === 'background') p['background-color'] = c.bg;
@@ -471,7 +481,7 @@ async function tema(){
   const p = last || {lat:57.67, lon:11.76}; natt = S.tema === 'natt'; morkt = natt || S.tema === 'morkt' || S.tema === 'auto' && sol(Date.now(), p.lat, p.lon) < -2;
   const b = document.body.classList; b.toggle('dark', morkt && !natt); b.toggle('natt', natt); natt ? document.body.style.removeProperty('--acc') : document.body.style.setProperty('--acc', (ACC[S.accent] || ACC.Blå)[morkt ? 1 : 0]); document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--bg').trim();
   const nyckel = [morkt, natt, S.accent, S.karta, S.djup, S.djupa, S.marken, S.spar, S.sparb].join(); if (nyckel === stilNu) return; stilNu = nyckel; batNyckel = '';
-  $('attk').textContent = (S.karta === 'sat' ? ' · Bild: Esri, Maxar' : '') + (S.marken ? ' · OpenSeaMap' : '') + (S.djup ? ' · EMODnet' : ''); ritaBat();
+  $('attk').textContent = (S.karta === 'klassisk' ? '' : ' · OpenFreeMap') + (S.karta === 'sat' ? ' · Bild: Esri, Maxar' : '') + (S.marken ? ' · OpenSeaMap' : '') + (S.djup ? ' · EMODnet' : ''); ritaBat();
   if (!window.maplibregl) return kartfel(); const no = ++stilNo;
   try {
     const s = await stil(); if (no !== stilNo) return; if (map) return map.setStyle(s, {diff:false});
@@ -517,6 +527,7 @@ const FLIKAR = {
   Utseende:[
     ['val', 'tema', 'Färger', {auto:'Auto', ljust:'Ljust', morkt:'Mörkt', natt:'Rött nattljus'}, 'Auto blir mörkt när solen går ner. Rött nattljus skonar ögonen i mörker.'],
     ['farg', 'accent', 'Accentfärg', Object.fromEntries(Object.entries(ACC).map(([k, v]) => [k, v[0]]))],
+    ['val', 'ram', 'Så ligger kartan', {fade:'Tonas in', egen:'Egen del'}],
     ['drag', 'toning', 'Hur kartan tonas in', [0, 100, 5], v => v ? v + ' %' : 'Av'],
     ['drag', 'bredd', 'Kartans bredd', [35, 75, 1], v => v + ' %', 'Gäller när skärmen ligger ner.'],
     ['val', 'sida', 'Kartan ligger till', {vanster:'Vänster', hoger:'Höger'}],
@@ -526,7 +537,7 @@ const FLIKAR = {
     ['val', 'enhF', 'Fart i', {kn:'Knop', kmh:'km/h', ms:'m/s'}], ['val', 'enhS', 'Sträcka i', {m:'Meter', km:'Kilometer', M:'Sjömil'}], ['val', 'skala', 'Skalan går till', {20:'20', 40:'40', 60:'60', 80:'80'}, 'Växer av sig själv om du kör fortare.'],
     ['pa', 'dec', 'Visa tiondelar'], ['pa', 'lugn', 'Lugnare siffror', 'Jämnar ut farten över några sekunder'], ['chips', 'rutor', 'Värden under farten', 'Välj upp till 9. De visas i den ordning du trycker.']],
   Karta:[
-    ['val', 'karta', 'Karta', {sjo:'Ritad karta', sat:'Satellit'}], ['pa', 'marken', 'Sjömärken', 'Bojar, fyrar och prickar från OpenSeaMap'], ['pa', 'djup', 'Djup i färg', 'Ungefärligt djup, inte för navigation'], ['drag', 'djupa', 'Djupfärgernas styrka', [20, 90, 5], v => v + ' %'],
+    ['val', 'karta', 'Karta', {klassisk:'Klassisk sjökarta', sjo:'Modern', sat:'Satellit'}, 'Den klassiska visas platt med norr uppåt. Det går att ändra nedanför.'], ['pa', 'marken', 'Sjömärken', 'Bojar, fyrar och prickar från OpenSeaMap'], ['pa', 'djup', 'Djup i färg', 'Ungefärligt djup, inte för navigation'], ['drag', 'djupa', 'Djupfärgernas styrka', [20, 90, 5], v => v + ' %'],
     ['val', 'vy', 'Kameran', {nara:'Snett ovanifrån', dronare:'Drönare', ovan:'Rakt ovanifrån'}], ['val', 'norr', 'Uppåt på kartan', {false:'Färdriktning', true:'Norr'}, 'Med norr uppåt är text på sjömärkena lättast att läsa.'],
     ['pa', 'autozoom', 'Zooma efter farten', 'Visar mer av vattnet framför när det går fort'], ['pa', 'hem', 'Hoppa tillbaka till båten', '20 sekunder efter att du flyttat kartan'],
     ['val', 'spar', 'Spårets färg', {en:'Accent', rod:'Röd', fart:'Efter fart'}], ['val', 'sparb', 'Spårets bredd', {3:'Smal', 5:'Mellan', 8:'Bred'}]],
@@ -540,11 +551,14 @@ const FLIKAR = {
     ['text', 'Boatspeed är en hjälp, inte ett godkänt sjökort. Djup, sjömärken och väder kan vara fel, gamla eller saknas. Använd alltid riktigt sjökort och egen uppsikt.'], ['knapp', 'Återställ alla inställningar', e => tva(e, () => { S = {...STD, rutor:[...STD.rutor]}; bruk(); rita('Allmänt'); })], ['text', 'Dina turer och platser påverkas inte av en återställning.'], ['logga']]
 };
 let flik = 'Utseende';
+function bytKarta(v){ // kartbilden har färdigritad text, så den klassiska börjar platt med norr uppåt. Det förra valet kommer tillbaka när man byter
+  if (v === 'klassisk' && S.karta !== v){ S.forra = {norr:S.norr, vy:S.vy}; S.norr = true; S.vy = 'ovan'; } else if (v !== 'klassisk' && S.forra){ Object.assign(S, S.forra); delete S.forra; }
+}
 function rita(f = flik){
   flik = f; $('flikar').innerHTML = Object.keys(FLIKAR).map(k => `<button role="tab" aria-selected="${k === f}" class="${k === f ? 'sel' : ''}">${k}</button>`).join(''); [...$('flikar').children].forEach(b => b.onclick = () => { rita(b.textContent); $('sida').scrollTop = 0; });
   const sida = $('sida'), y = sida.scrollTop; sida.innerHTML = '';
-  for (const r of FLIKAR[f]){
-    const [typ, k, namn, a, b, c] = r, e = document.createElement(typ === 'pa' ? 'label' : 'div'), satt = v => { S[k] = v; bruk(k); }; e.className = 'rad'; const hint = t => t ? `<small>${t}</small>` : '';
+  for (const r of FLIKAR[f].filter(r => !(r[1] === 'toning' && S.ram === 'egen'))){
+    const [typ, k, namn, a, b, c] = r, e = document.createElement(typ === 'pa' ? 'label' : 'div'), satt = v => { if (k === 'karta') bytKarta(v); S[k] = v; bruk(k); if (k === 'karta' || k === 'ram') rita(); }; e.className = 'rad'; const hint = t => t ? `<small>${t}</small>` : '';
     if (typ === 'val'){ const n = Object.keys(a).length; if (n > 2 && Object.values(a).join('').length > 15 || n > 3) e.classList.add('hog'); e.innerHTML = `<span>${namn}${hint(b)}</span><div class="val">${Object.entries(a).sort((x, y) => k === 'sparb' || k === 'skala' ? x[0]-y[0] : 0).map(([v, t]) => `<button data-v="${v}" class="${String(S[k]) === v ? 'sel' : ''}">${t}</button>`).join('')}</div>`;
       e.querySelectorAll('button').forEach(x => x.onclick = () => { const v = x.dataset.v; satt(typeof STD[k] === 'number' ? +v : typeof STD[k] === 'boolean' ? v === 'true' : v); e.querySelectorAll('button').forEach(z => z.classList.toggle('sel', z === x)); }); }
     else if (typ === 'pa'){ e.innerHTML = `<span>${namn}${hint(a)}</span><input type="checkbox" ${S[k] ? 'checked' : ''}>`; e.querySelector('input').onchange = ev => satt(ev.target.checked); }
@@ -565,14 +579,14 @@ function rita(f = flik){
 let provR = 0, provV = -38;
 function prov(){ cancelAnimationFrame(provR); const c = $('prov')?.querySelector('canvas'); if (!c || !$('inst').open) return; if (S.bat === 'pil' || !har3D()){ $('prov').hidden = true; } else { $('prov').hidden = false; provV += .25; Bat3D.rita(c, {px:840, modell:S.bat, farg:LACK[S.farg], accent:ACC[S.accent][0], vinkel:provV, hojd:17, skala:S.bat === 'segel' ? .5 : .92, mitt:S.bat === 'segel' ? 5.2 : .6, skugga:.35, fart:S.svall ? .25 : 0, tid:performance.now()/1000, mjuk:1}); } provR = requestAnimationFrame(prov); }
 function bruk(k){ // verkställ alla val. Snabbt nog att göra helt varje gång
-  spara(); const b = document.body.classList, st = document.body.style, T = S.toning/100; b.toggle('vanster', S.sida === 'vanster'); b.toggle('rund', S.inst === 'rund'); b.toggle('utan', !T);
+  spara(); const b = document.body.classList, st = document.body.style, T = S.ram === 'egen' ? 0 : S.toning/100; b.toggle('egen', S.ram === 'egen'); b.toggle('klassisk', S.karta === 'klassisk' && S.tema !== 'natt'); b.toggle('vanster', S.sida === 'vanster'); b.toggle('rund', S.inst === 'rund'); b.toggle('utan', !T);
   st.setProperty('--p', 100-S.bredd); st.setProperty('--o', T*16); st.setProperty('--f', T*16+6+T*16); st.setProperty('--st', {normal:1, stor:1.12, storst:1.24}[S.storlek]); const [, u] = FART[S.enhF]; $('unit').textContent = u; $('ru').textContent = u;
   if (!k || k === 'rutor' || /^enh/.test(k)) bygRutor(); if (k === 'rutor' && last){ vadTid = 0; djupTid = 0; vader2(last); batDjup(last); }
-  skalaNu = ''; draw(); tema(); matt(); if (k === 'vaken' || !k) vaken(); if (k === 'spar') ritaSpar(); batNyckel = ''; if (map) map.resize(); placera(); if (last && foljer) folj(last, /^(bredd|sida|toning)$/.test(k));
+  skalaNu = ''; draw(); tema(); matt(); if (k === 'vaken' || !k) vaken(); if (k === 'spar') ritaSpar(); batNyckel = ''; if (map) map.resize(); placera(); if (last && foljer) folj(last, /^(bredd|sida|toning|ram)$/.test(k));
 }
 function matt(){ if (!document.body.classList.contains('hel')) document.body.style.setProperty('--ph', $('panel').offsetHeight + 'px'); }
 async function kollaKallor(){
-  const e = $('kallor'); e.hidden = false; e.style.whiteSpace = 'pre-line'; const L = {'Karta':'https://tiles.openfreemap.org/styles/dark', 'Sjömärken':'https://tiles.openseamap.org/seamark/13/4364/2496.png', 'Satellit':'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/10/312/545', 'Djup i färg':'https://ows.emodnet-bathymetry.eu/wms?service=WMS&version=1.1.1&request=GetMap&layers=emodnet:mean_multicolour&styles=&format=image/png&transparent=true&srs=EPSG:3857&width=256&height=256&bbox=1252344,7827151,1291480,7866287', 'Djup vid båten':'https://rest.emodnet-bathymetry.eu/depth_sample?geom=POINT(11.50000%2057.60000)', 'Vind':'https://api.open-meteo.com/v1/forecast?latitude=57.6&longitude=11.5&current=wind_speed_10m', 'Vågor':'https://marine-api.open-meteo.com/v1/marine?latitude=57.6&longitude=11.5&current=wave_height'}, ut = {}; const visa = () => e.textContent = Object.keys(L).map(k => `${k}: ${ut[k] || 'kontrollerar …'}`).join('\n'); visa();
+  const e = $('kallor'); e.hidden = false; e.style.whiteSpace = 'pre-line'; const L = {'Klassisk sjökarta':'https://tile.openstreetmap.org/10/545/312.png', 'Modern karta':'https://tiles.openfreemap.org/styles/dark', 'Sjömärken':'https://tiles.openseamap.org/seamark/13/4364/2496.png', 'Satellit':'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/10/312/545', 'Djup i färg':'https://ows.emodnet-bathymetry.eu/wms?service=WMS&version=1.1.1&request=GetMap&layers=emodnet:mean_multicolour&styles=&format=image/png&transparent=true&srs=EPSG:3857&width=256&height=256&bbox=1252344,7827151,1291480,7866287', 'Djup vid båten':'https://rest.emodnet-bathymetry.eu/depth_sample?geom=POINT(11.50000%2057.60000)', 'Vind':'https://api.open-meteo.com/v1/forecast?latitude=57.6&longitude=11.5&current=wind_speed_10m', 'Vågor':'https://marine-api.open-meteo.com/v1/marine?latitude=57.6&longitude=11.5&current=wave_height'}, ut = {}; const visa = () => e.textContent = Object.keys(L).map(k => `${k}: ${ut[k] || 'kontrollerar …'}`).join('\n'); visa();
   await Promise.all(Object.entries(L).map(async ([k, u]) => { try { const r = await fetch(u, {signal:AbortSignal.timeout(15000), cache:'no-store'}); ut[k] = r.ok ? 'fungerar' : 'svarar med fel ' + r.status; } catch(x){ ut[k] = 'går inte att nå'; } visa(); }));
 }
 function oppna(f){ $('inst').showModal(); rita(f); if (f) $('sida').scrollTop = 0; }
